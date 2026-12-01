@@ -1,3 +1,4 @@
+import { toLatin } from '../../core/script/serbian-script';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
@@ -18,7 +19,7 @@ const PAGE_SIZE = 30;
 const TAB_FOR: Record<InstitutionType, DirectoryTab> = { osnovna: 'osnovne', srednja: 'srednje', fakultet: 'fakulteti' };
 
 function fold(text: string | null | undefined): string {
-  return (text ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'dj');
+  return toLatin(text ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'dj');
 }
 
 function municipalityOf(item: Institution): string {

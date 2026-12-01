@@ -1,3 +1,4 @@
+import { toLatin } from '../../core/script/serbian-script';
 import { ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, input, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
@@ -25,7 +26,7 @@ const EMPTY = { empty: true };
 const CUSTOM = { custom: true };
 
 function normalize(text: string): string {
-  return text
+  return toLatin(text)
     .toLocaleLowerCase('sr-Latn')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')

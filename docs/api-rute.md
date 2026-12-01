@@ -16,6 +16,7 @@ Osnova: `/api`. Odgovori su JSON, ključevi `snake_case`. Greške validacije: `4
 | POST | `/auth/logout` | javno | `refresh_token` → poništava ga |
 | GET | `/auth/me` | `jwt` | trenutni korisnik |
 | PATCH | `/auth/me` | `jwt` | ime, škola, opština, okrug; `service_info` (da/ne, servisne informacije mejlom) |
+| PATCH | `/auth/me/script` | `jwt` | `script`: `lat` / `cir` — pismo prikaza, pamti se u profilu (`user.script`) |
 | PATCH | `/institutions/{id}/email` | `jwt`, 20/min | `email` škole za servisne informacije (sekretarijat ili opšti); sme kolega kome je škola u profilu (`email_source = kolega`) ili urednik |
 | POST | `/auth/change-password` | `jwt` | `current_password`, `password` (+ potvrda), poništava sve sesije |
 | POST | `/auth/logout-all` | `jwt` | poništava sve refresh tokene (odjava sa svih uređaja) |

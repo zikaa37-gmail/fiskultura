@@ -81,6 +81,11 @@ export class AuthService {
     );
   }
 
+  storeUser(user: User): void {
+    this.#storage?.setItem(USER_KEY, JSON.stringify(user));
+    this.#currentUser.set(user);
+  }
+
   reloadUser(): Observable<User> {
     return this.#http.get<User>(`${this.#apiUrl}/auth/me`).pipe(
       tap((user) => {

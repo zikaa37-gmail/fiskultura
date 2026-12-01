@@ -40,9 +40,11 @@
       @if (auth.isStaff()) {
         <a routerLink="/admin" routerLinkActive="topnav-active" (click)="closeMenu()">Admin</a>
       }
+      <app-script-toggle class="script-toggle-menu" [wide]="true" />
     </nav>
 
     <div class="topbar-actions">
+      <app-script-toggle class="script-toggle-top" />
       @if (auth.currentUser(); as user) {
         <app-mail-badge />
         @if (auth.isEditor()) {

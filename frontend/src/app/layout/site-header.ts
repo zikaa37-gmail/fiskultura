@@ -9,10 +9,11 @@ import { MailBadge } from '../shared/mail-badge/mail-badge';
 import { SuggestionsBadge } from '../shared/suggestions-badge/suggestions-badge';
 import { AccountMenu } from './account-menu';
 import { AdminNavService } from './admin-nav.service';
+import { ScriptToggle } from './script-toggle';
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, Icon, AccountMenu, MailBadge, SuggestionsBadge],
+  imports: [RouterLink, RouterLinkActive, Icon, AccountMenu, MailBadge, SuggestionsBadge, ScriptToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './site-header.html',
 })
