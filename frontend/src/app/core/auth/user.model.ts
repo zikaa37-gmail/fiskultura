@@ -1,3 +1,5 @@
+import { Script } from '../script/serbian-script';
+
 export type UserRole = 'user' | 'author' | 'editor' | 'admin';
 
 export type MemberStatus = 'nastavnik-os' | 'nastavnik-ss' | 'pripravnik' | 'student' | 'penzija' | 'drugo';
@@ -20,6 +22,7 @@ export interface User {
   district: string | null;
   byline?: string | null;
   bio?: string | null;
+  script?: Script;
   directory_consent: boolean;
   surveys_consent: boolean;
 }

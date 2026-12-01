@@ -219,6 +219,14 @@ class AuthController extends Controller
         return response()->json($this->presentUser($user));
     }
 
+    public function updateScript(Request $request)
+    {
+        $data = $request->validate(['script' => ['required', Rule::in(User::SCRIPTS)]]);
+        $request->user()->forceFill(['script' => $data['script']])->save();
+
+        return response()->json($this->presentUser($request->user()));
+    }
+
     public function changePassword(Request $request)
     {
         $data = $request->validate([
@@ -332,6 +340,7 @@ class AuthController extends Controller
             'district' => $user->district,
             'byline' => $user->byline,
             'bio' => $user->bio,
+            'script' => $user->script ?? User::LATIN,
             'directory_consent' => $user->directory_consent_at !== null,
             'surveys_consent' => $user->surveys_consent_at !== null,
         ];

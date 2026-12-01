@@ -22,6 +22,7 @@ import {
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { NotificationService } from '../../core/notification.service';
 import { THEME_OPTIONS, ThemeService } from '../../core/theme.service';
+import { SCRIPT_OPTIONS, ScriptService } from '../../core/script/script.service';
 import { DISTRICTS } from '../../content/districts';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
 import { Icon } from '../../shared/icon/icon';
@@ -181,6 +182,22 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
                     <mat-button-toggle [value]="option.value">{{ option.label }}</mat-button-toggle>
                   }
                 </mat-button-toggle-group>
+                <h3 class="mb-1">Pismo</h3>
+                <p class="small muted mb-2">
+                  Pismo se pamti u profilu i važi na svakom uređaju na kome ste prijavljeni. Menja se i dugmetom u
+                  zaglavlju.
+                </p>
+                <mat-button-toggle-group
+                  class="theme-toggle"
+                  hideSingleSelectionIndicator
+                  [value]="script.script()"
+                  (change)="script.set($event.value)"
+                  aria-label="Pismo"
+                >
+                  @for (option of scriptOptions; track option.value) {
+                    <mat-button-toggle [value]="option.value"><span translate="no">{{ option.label }}</span></mat-button-toggle>
+                  }
+                </mat-button-toggle-group>
               </div>
 
               <form class="auth-card" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
@@ -261,6 +278,8 @@ export class Profile {
 
   protected readonly roleLabels = ROLE_LABELS;
   protected readonly themeOptions = THEME_OPTIONS;
+  protected readonly script = inject(ScriptService);
+  protected readonly scriptOptions = SCRIPT_OPTIONS;
   protected readonly statuses = MEMBER_STATUSES;
   protected readonly statusLabels = MEMBER_STATUS_LABELS;
   protected pickSchool(school: Institution): void {

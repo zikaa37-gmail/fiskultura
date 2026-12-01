@@ -92,6 +92,7 @@ sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano.
 - Ikonice: `<app-icon name="...">` (`shared/icon/icon.ts`): SVG fajlovi u `frontend/public/icons/`, prikaz kroz CSS masku (boja = `currentColor`,
   radi i u SSR-u); nova ikonica = fajl + ime u `ICON_NAMES`. Isti set kao u zakazivanju (Unicons line stil iz cln-spa, gde postoji).
 - Prenete objave udruženja: sažetak svojim rečima + link na izvor, nikad kopiran tekst.
+- Ćirilica/latinica: tekst se piše i čuva latinicom; `ScriptService` (`core/script`) pri prikazu pretvara stranicu u izabrano pismo (DOM + MutationObserver, latinica→ćirilica i obrnuto), izbor se pamti u profilu (`user.script`, `PATCH /auth/me/script`) i u `localStorage`. Ono što ne sme da se pretvara (kod, oznake pisma, strani nazivi) dobija `translate="no"`; linkovi, mejlovi i domeni se ne diraju. Pretraga ćirilicom radi preko `toLatin` (filteri i `latinSearchInterceptor`).
 - Ne dodavati tajne u repozitorijum.
 
 ## Local development

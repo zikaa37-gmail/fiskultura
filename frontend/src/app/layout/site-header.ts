@@ -8,10 +8,11 @@ import { Icon } from '../shared/icon/icon';
 import { MailBadge } from '../shared/mail-badge/mail-badge';
 import { AccountMenu } from './account-menu';
 import { AdminNavService } from './admin-nav.service';
+import { ScriptToggle } from './script-toggle';
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, Icon, AccountMenu, MailBadge],
+  imports: [RouterLink, RouterLinkActive, Icon, AccountMenu, MailBadge, ScriptToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './site-header.html',
 })

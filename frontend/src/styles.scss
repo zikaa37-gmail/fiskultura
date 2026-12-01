@@ -697,6 +697,24 @@ h1 {
   cursor: pointer;
 }
 
+html.script-pending app-root {
+  visibility: hidden;
+}
+
+.script-toggle-top {
+  display: none !important;
+}
+
+@media (min-width: 480px) {
+  .script-toggle-top {
+    display: inline-flex !important;
+  }
+
+  .script-toggle-menu {
+    display: none !important;
+  }
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;

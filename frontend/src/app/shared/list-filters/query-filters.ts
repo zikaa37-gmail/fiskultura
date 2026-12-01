@@ -1,3 +1,4 @@
+import { toLatin } from '../../core/script/serbian-script';
 import { computed, inject, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -20,6 +21,6 @@ export function queryFilters(keys: readonly string[]): QueryFilters {
 }
 
 export function matchesSearch(term: string, values: (string | null | undefined)[]): boolean {
-  const needle = term.trim().toLowerCase();
-  return !needle || values.some((value) => value?.toLowerCase().includes(needle));
+  const needle = toLatin(term).trim().toLowerCase();
+  return !needle || values.some((value) => (value ? toLatin(value) : value)?.toLowerCase().includes(needle));
 }
