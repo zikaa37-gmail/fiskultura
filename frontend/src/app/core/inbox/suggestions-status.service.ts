@@ -18,6 +18,8 @@ export class SuggestionsStatusService {
   readonly #document = inject(DOCUMENT);
 
   readonly open = signal(0);
+  readonly suggestions = signal(0);
+  readonly drafts = signal(0);
   readonly remote = signal<RemoteSuggestions | null>(null);
 
   constructor() {
@@ -29,6 +31,8 @@ export class SuggestionsStatusService {
         untracked(() => this.refresh());
       } else {
         this.open.set(0);
+        this.suggestions.set(0);
+        this.drafts.set(0);
         this.remote.set(null);
       }
     });
@@ -45,9 +49,11 @@ export class SuggestionsStatusService {
     if (!this.#auth.isEditor()) {
       return;
     }
-    this.#http.get<{ open: number; remote: RemoteSuggestions | null }>(`${API_URL}/admin/news-suggestions/pending`).subscribe({
-      next: ({ open, remote }) => {
+    this.#http.get<{ open: number; suggestions: number; drafts: number; remote: RemoteSuggestions | null }>(`${API_URL}/admin/news-suggestions/pending`).subscribe({
+      next: ({ open, suggestions, drafts, remote }) => {
         this.open.set(open);
+        this.suggestions.set(suggestions);
+        this.drafts.set(drafts);
         this.remote.set(remote);
       },
       error: () => undefined,

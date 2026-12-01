@@ -10,6 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
+import { aiBusy } from '../../core/http/busy';
 import { NotificationService } from '../../core/notification.service';
 import { formatDateTime, NEWS_CATEGORY_LABELS, NewsCategory, organizationLabel, SOURCE_TYPE_LABELS, SourceType } from '../../core/content/content.model';
 import { DISTRICTS } from '../../content/districts';
@@ -36,6 +37,12 @@ import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, 
         }
       </div>
 
+      @if (canWrite()) {
+        <div class="list-hint mb-3">
+          <p class="small mb-2">Vesti fali sažetak ili tekst. AI ih piše iz izvora svojim rečima; ono što je već napisano ne menja.</p>
+          <button type="button" mat-stroked-button size="sm" (click)="write()">Napiši tekst (AI)</button>
+        </div>
+      }
       <mat-form-field appearance="outline">
         <mat-label>Naslov</mat-label>
         <input matInput formControlName="title" maxlength="255" />
@@ -173,6 +180,10 @@ export class AdminNewsForm {
     return 'Takmičenja, seminari i konkursi se posle objave odmah šalju kolegama i školama izabranog nivoa i okruga. Bez izbora „Za škole” ide samo kolegama.';
   });
   protected readonly loaded = computed(() => (this.resource.hasValue() ? this.resource.value() : null));
+  protected readonly canWrite = computed(() => {
+    const item = this.loaded();
+    return !!item && item.status === 'draft' && (!item.summary?.trim() || !item.body?.trim());
+  });
   readonly #organizationsResource = httpResource<AdminOrganization[]>(() => `${API_URL}/admin/organizations`);
   protected readonly organizations = computed(() =>
     (this.#organizationsResource.hasValue() ? this.#organizationsResource.value() : []).slice().sort((a, b) => this.label(a).localeCompare(this.label(b), 'sr')),
@@ -226,6 +237,20 @@ export class AdminNewsForm {
           slug: item.slug,
         });
       }
+    });
+  }
+
+  protected write(): void {
+    const id = this.id();
+    if (!id) {
+      return;
+    }
+    this.#http.post<AdminNews & { filled: string[] }>(`${API_URL}/admin/news/${id}/write`, {}, { context: aiBusy() }).subscribe({
+      next: (saved) => {
+        this.resource.set(saved);
+        this.#notifications.show(saved.filled.length ? 'Tekst je napisan. Pročitajte ga pre objave.' : 'AI nije imao šta da dopuni.');
+      },
+      error: (error) => this.#notifications.show(apiErrorMessage(error)),
     });
   }
 

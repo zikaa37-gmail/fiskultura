@@ -13,6 +13,7 @@ import { queryFilters } from '../../shared/list-filters/query-filters';
 import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { Pagination } from '../../shared/pagination/pagination';
+import { StatusTab, StatusTabs } from '../../shared/status-tabs/status-tabs';
 import { newsShare } from '../../shared/social-share/share-data';
 import { SocialShareService } from '../../shared/social-share/social-share.service';
 import { NewsSuggestion, SUGGESTION_ORIGIN_LABELS, SUGGESTION_STATUS_LABELS, SuggestionListStatus, SuggestionPage } from './sources.model';
@@ -21,7 +22,7 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'r
 
 @Component({
   selector: 'app-admin-suggestions',
-  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination],
+  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .suggestion-excerpt {
@@ -50,6 +51,7 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'r
       „Napravi vest” ga čuva kao nacrt, a „Objavi” ga objavljuje. Pre objave vest možete otvoriti i izmeniti.
       Izvore podešavate na stranici <a class="inline-link" routerLink="/admin/izvori">Izvori organizacija</a>.
     </p>
+    <app-status-tabs param="tab" [tabs]="tabs()" [active]="tab()" label="Predlozi po stanju" />
     <app-list-filters [fields]="fields()" [values]="filters.values()" emptySummary="Čekaju pregled" (filterChange)="change($event)" (clearAll)="filters.clear()" />
     <app-list-header [count]="meta()?.total ?? null" [page]="page()" [lastPage]="meta()?.last_page ?? null" />
     @if (resource.isLoading()) {
@@ -134,10 +136,24 @@ export class AdminSuggestions {
   protected readonly originLabels = SUGGESTION_ORIGIN_LABELS;
   protected readonly statusLabels = SUGGESTION_STATUS_LABELS;
   protected readonly categoryLabels = NEWS_CATEGORY_LABELS;
-  protected readonly filters = queryFilters(['status', 'vrsta', 'izvor', 'pretraga']);
+  protected readonly filters = queryFilters(['tab', 'stanje', 'vrsta', 'izvor', 'pretraga']);
+  protected readonly tab = computed(() => {
+    const tab = this.filters.values()['tab'];
+    return tab === 'nacrti' || tab === 'ostalo' ? tab : '';
+  });
   protected readonly page = signal(1);
   protected readonly busy = signal<number | null>(null);
-  protected readonly status = computed(() => (this.filters.values()['status'] || 'open') as SuggestionListStatus);
+  protected readonly status = computed<SuggestionListStatus>(() => {
+    const tab = this.tab();
+    if (tab === 'nacrti') {
+      return 'drafts';
+    }
+    if (tab === 'ostalo') {
+      const stanje = this.filters.values()['stanje'];
+      return stanje === 'irrelevant' || stanje === 'old' || stanje === 'dismissed' ? stanje : 'accepted';
+    }
+    return 'open';
+  });
 
   protected readonly resource = httpResource<SuggestionPage>(() => {
     const { vrsta, izvor, pretraga } = this.filters.values();
@@ -155,13 +171,19 @@ export class AdminSuggestions {
   protected readonly meta = computed(() => this.#last()?.meta ?? null);
   protected readonly fields = computed<FilterField[]>(() => {
     const counts = this.#last()?.counts ?? {};
+    const stanje: FilterField[] =
+      this.tab() === 'ostalo'
+        ? [
+            {
+              key: 'stanje',
+              label: 'Stanje',
+              allLabel: `${SUGGESTION_STATUS_LABELS.accepted} (${counts.accepted ?? 0})`,
+              options: (['irrelevant', 'old', 'dismissed'] as const).map((value) => ({ value, label: `${SUGGESTION_STATUS_LABELS[value]} (${counts[value] ?? 0})` })),
+            },
+          ]
+        : [];
     return [
-      {
-        key: 'status',
-        label: 'Stanje',
-        allLabel: `${SUGGESTION_STATUS_LABELS.open} (${counts.open ?? 0})`,
-        options: (['irrelevant', 'old', 'accepted', 'dismissed'] as const).map((value) => ({ value, label: `${SUGGESTION_STATUS_LABELS[value]} (${counts[value] ?? 0})` })),
-      },
+      ...stanje,
       {
         key: 'vrsta',
         label: 'Vrsta',
@@ -170,6 +192,15 @@ export class AdminSuggestions {
       },
       { key: 'izvor', label: 'Odakle', allLabel: 'Sve', options: Object.entries(SUGGESTION_ORIGIN_LABELS).map(([value, label]) => ({ value, label })) },
       { key: 'pretraga', label: 'Pretraga (naslov, opis)', type: 'search' },
+    ];
+  });
+
+  protected readonly tabs = computed<StatusTab[]>(() => {
+    const counts = this.#last()?.counts ?? {};
+    return [
+      { value: '', label: SUGGESTION_STATUS_LABELS.open, count: counts.open ?? this.#status.suggestions(), alert: true },
+      { value: 'nacrti', label: SUGGESTION_STATUS_LABELS.drafts, count: counts.drafts ?? this.#status.drafts(), alert: true },
+      { value: 'ostalo', label: 'Ostalo' },
     ];
   });
 

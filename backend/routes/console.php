@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminNewsController;
 use App\Mail\RegulationChangesMail;
 use App\Models\Institution;
+use App\Models\News;
 use App\Models\Organization;
 use App\Models\OrganizationSource;
 use App\Models\Regulation;
@@ -132,6 +134,25 @@ Artisan::command('suggestions:draft {--limit=20}', function (NewsDrafter $drafte
 })->purpose('Pravi nacrte vesti za predloge koji čekaju (AI) i javlja uredništvu za nove predloge');
 
 Schedule::command('suggestions:draft')->hourlyAt(40)->withoutOverlapping(30);
+
+Artisan::command('news:fill-drafts {--limit=10}', function (NewsDrafter $drafter) {
+    $done = 0;
+    AdminNewsController::emptyDrafts()
+        ->with('organization')
+        ->orderBy('id')
+        ->limit((int) $this->option('limit'))
+        ->get()
+        ->each(function (News $news) use ($drafter, &$done) {
+            if ($drafter->fillNews($news)) {
+                $done++;
+            }
+        });
+    $this->info("Nacrti vesti: dopunjeno {$done}.");
+
+    return 0;
+})->purpose('Nacrtima vesti bez sažetka ili teksta AI piše ono što fali (postojeći tekst ne dira)');
+
+Schedule::command('news:fill-drafts')->hourlyAt(50)->withoutOverlapping(30);
 
 Artisan::command('debates:intros {--limit=2}', function (DebateIntroWriter $writer) {
     $done = $writer->runPending((int) $this->option('limit'));
