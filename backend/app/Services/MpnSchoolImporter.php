@@ -17,18 +17,70 @@ class MpnSchoolImporter
 
     private const DATASETS = ['osnovna' => 'Oo', 'srednja' => 'So'];
 
+    private int $timeout = 120;
+
+    private int $attempts = 3;
+
     public function __construct(private readonly InstitutionImporter $importer) {}
 
-    public function import(?string $directory = null): array
+    public function quick(int $timeout): static
+    {
+        $this->timeout = $timeout;
+        $this->attempts = 1;
+
+        return $this;
+    }
+
+    public function import(?string $directory = null, ?string $only = null): array
     {
         $result = [];
-        foreach (self::DATASETS as $type => $code) {
+        foreach ($this->datasets($only) as $type => $code) {
             $contacts = $this->read($directory, $code, 'kontaktPodaciJSON', 'KontaktPodaci');
             $locations = $this->read($directory, $code, 'PodaciOLOPJSON', 'PodaciLokacije');
             $result[$type] = $this->importer->import($this->rows($contacts, $locations), $type, self::SOURCE_KEY);
         }
 
         return $result;
+    }
+
+    public function importEmails(?string $directory = null, ?string $only = null): array
+    {
+        $result = [];
+        foreach ($this->datasets($only) as $type => $code) {
+            $missing = Institution::where('type', $type)->where(fn ($query) => $query->whereNull('email')->orWhere('email', ''))->get();
+            $counts = ['missing' => $missing->count(), 'found' => 0];
+            if ($missing->isEmpty()) {
+                $result[$type] = $counts;
+
+                continue;
+            }
+            $byRegistry = $missing->filter(fn (Institution $school) => (string) $school->registry_number !== '')->keyBy('registry_number');
+            $byName = $missing->keyBy(fn (Institution $school) => SerbianText::fold($school->name.'|'.$school->place));
+
+            foreach ($this->rows($this->read($directory, $code, 'kontaktPodaciJSON', 'KontaktPodaci'), []) as $row) {
+                if (! isset($row['email'])) {
+                    continue;
+                }
+                $school = $byRegistry->get($row['registry_number'] ?? '') ?? $byName->get(SerbianText::fold(SerbianText::latin($row['name']).'|'.SerbianText::latin($row['place'] ?? '')));
+                if (! $school || (string) $school->email !== '') {
+                    continue;
+                }
+                $school->forceFill([
+                    'email' => $row['email'],
+                    'email_source' => 'mpn',
+                    ...((string) $school->website === '' && isset($row['website']) ? ['website' => $row['website']] : []),
+                ])->save();
+                $counts['found']++;
+            }
+            $result[$type] = $counts;
+        }
+
+        return $result;
+    }
+
+    private function datasets(?string $only): array
+    {
+        return $only ? array_intersect_key(self::DATASETS, [$only => true]) : self::DATASETS;
     }
 
     public function rows(array $contacts, array $locations): array
@@ -104,7 +156,7 @@ class MpnSchoolImporter
             $file = rtrim($directory, '/\\').'/'.strtolower($code).($endpoint === 'PodaciOLOPJSON' ? '_lop' : '').'.json';
             $data = json_decode((string) @file_get_contents($file), true);
         } else {
-            $response = Http::timeout(120)->retry(2, 2000)->get(self::BASE."/{$code}/{$endpoint}");
+            $response = Http::timeout($this->timeout)->retry($this->attempts, 2000, throw: false)->get(self::BASE."/{$code}/{$endpoint}");
             $data = $response->successful() ? $response->json() : null;
         }
         if (! is_array($data[$root] ?? null)) {

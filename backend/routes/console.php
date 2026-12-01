@@ -344,8 +344,19 @@ Artisan::command('facilities:report', function (App\Services\Facilities\Facility
 
 Schedule::command('facilities:report')->monthlyOn(1, '05:00')->withoutOverlapping(30);
 
-Artisan::command('institutions:import-mpn {--dir=}', function (App\Services\MpnSchoolImporter $importer) {
-    foreach ($importer->import($this->option('dir')) as $type => $counts) {
+Artisan::command('institutions:import-mpn {--dir=} {--emails : samo mejlovi za škole koje ih još nemaju} {--type= : osnovna ili srednja} {--timeout= : jedan pokušaj preuzimanja sa ovoliko sekundi (za deploy)}', function (App\Services\MpnSchoolImporter $importer) {
+    if ($this->option('timeout')) {
+        $importer->quick((int) $this->option('timeout'));
+    }
+    $type = $this->option('type') ?: null;
+    if ($this->option('emails')) {
+        foreach ($importer->importEmails($this->option('dir'), $type) as $type => $counts) {
+            $this->info("Mejlovi škola ({$type}): bez mejla {$counts['missing']}, pronađeno u podacima MPN {$counts['found']}.");
+        }
+
+        return 0;
+    }
+    foreach ($importer->import($this->option('dir'), $type) as $type => $counts) {
         $this->info("Škole ({$type}): novih {$counts['created']}, dopunjenih {$counts['updated']}, preskočenih {$counts['skipped']}.");
     }
 })->purpose('Uvoz osnovnih i srednjih škola iz otvorenih podataka Ministarstva prosvete (opendata.mpn.gov.rs)');
