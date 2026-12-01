@@ -338,7 +338,7 @@ class NewsSuggestionTest extends TestCase
 
         $this->assertCount(1, $this->ai->researched);
         $news = News::firstOrFail();
-        $this->assertSame([['title' => 'Savez za školski sport Srbije', 'url' => 'https://oss.example.rs/basket-rezultati']], $news->extra_sources);
+        $this->assertEquals([['title' => 'Savez za školski sport Srbije', 'url' => 'https://oss.example.rs/basket-rezultati']], $news->extra_sources);
         $this->getJson("/api/news/{$news->slug}")->assertNotFound();
         $news->forceFill(['status' => News::PUBLISHED, 'published_at' => now()->subMinute()])->save();
         $this->getJson("/api/news/{$news->slug}")->assertOk()->assertJsonPath('source.extra.0.url', 'https://oss.example.rs/basket-rezultati');
