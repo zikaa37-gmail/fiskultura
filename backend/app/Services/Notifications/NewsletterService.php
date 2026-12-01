@@ -29,6 +29,10 @@ class NewsletterService
 
     public const REMIND_AFTER_MONTHS = 6;
 
+    private const NOMINATIVE = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
+
+    private const CATEGORY_LABELS = ['vest' => 'Vest', 'seminar' => 'Seminar', 'takmicenje' => 'Takmičenje', 'propis' => 'Propis', 'konkurs' => 'Konkurs', 'saopstenje' => 'Saopštenje', 'ostalo' => 'Ostalo'];
+
     private const MONTHS = ['januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
 
     public function __construct(private readonly Inbox $inbox) {}
@@ -140,35 +144,78 @@ class NewsletterService
     {
         $site = rtrim((string) config('app.frontend_url'), '/');
         $news = News::visible()
+            ->with('organization')
             ->where('published_at', '>', $from)
             ->where('published_at', '<=', $to)
             ->orderByDesc('featured')
             ->orderByDesc('published_at')
             ->get();
-        $item = fn (string $title, ?string $summary, string $url) => ['title' => $title, 'summary' => $summary ? Str::limit(trim($summary), 220) : null, 'url' => $url];
+        $item = fn (string $title, ?string $summary, string $url, ?string $meta = null) => ['title' => $title, 'summary' => $summary ? Str::limit(trim($summary), 220) : null, 'url' => $url, 'meta' => $meta];
+        $newsItem = fn (News $entry) => $item($entry->title, $entry->summary, "{$site}/vesti/{$entry->slug}", trim((self::CATEGORY_LABELS[$entry->category] ?? 'Vest').($entry->organization ? ' · '.($entry->organization->short_name ?: $entry->organization->name) : '')));
 
         $sections = [
             [
+                'key' => 'events',
+                'icon' => '📅',
                 'title' => 'Seminari, takmičenja i konkursi',
                 'items' => $news->filter(fn (News $entry) => in_array($entry->category, self::EVENTS, true))->take(self::PER_SECTION)
-                    ->map(fn (News $entry) => $item($entry->title, $entry->summary, "{$site}/vesti/{$entry->slug}"))->values()->all(),
+                    ->map($newsItem)->values()->all(),
                 'more' => ['label' => 'Sve vesti', 'url' => "{$site}/vesti"],
             ],
             [
-                'title' => 'Vesti',
+                'key' => 'news',
+                'icon' => '📰',
+                'title' => 'Vesti iz struke i prosvete',
                 'items' => $news->reject(fn (News $entry) => in_array($entry->category, self::EVENTS, true))->take(self::PER_SECTION)
-                    ->map(fn (News $entry) => $item($entry->title, $entry->summary, "{$site}/vesti/{$entry->slug}"))->values()->all(),
+                    ->map($newsItem)->values()->all(),
                 'more' => ['label' => 'Sve vesti', 'url' => "{$site}/vesti"],
             ],
             [
-                'title' => 'Tekstovi kolega',
-                'items' => Article::visible()->where('published_at', '>', $from)->where('published_at', '<=', $to)->orderByDesc('published_at')->limit(self::PER_SECTION)->get()
-                    ->map(fn (Article $article) => $item($article->title, $article->summary, "{$site}/tekstovi/{$article->slug}"))->values()->all(),
+                'key' => 'articles',
+                'icon' => '✍️',
+                'title' => 'Priče kolega',
+                'items' => Article::visible()->with('author')->where('published_at', '>', $from)->where('published_at', '<=', $to)->orderByDesc('published_at')->limit(self::PER_SECTION)->get()
+                    ->map(fn (Article $article) => $item($article->title, $article->summary, "{$site}/tekstovi/{$article->slug}", trim(($article->kind === Article::COLUMN ? 'Kolumna' : 'Tekst').($article->author ? ' · '.($article->byline ?? $article->author->byline ?? $article->author->name) : ''))))->values()->all(),
                 'more' => ['label' => 'Svi tekstovi', 'url' => "{$site}/tekstovi"],
             ],
         ];
 
         return array_values(array_filter($sections, fn (array $section) => $section['items'] !== []));
+    }
+
+    public static function periodLabel(Carbon $start): string
+    {
+        $covered = $start->copy()->subDay();
+
+        return Str::ucfirst(self::NOMINATIVE[$covered->month - 1]).' '.$covered->year.' · '.($covered->day < 15 ? 'prvi deo' : 'drugi deo');
+    }
+
+    public static function intro(array $sections): string
+    {
+        $parts = [];
+        foreach ($sections as $section) {
+            $count = count($section['items']);
+            $parts[] = match ($section['key'] ?? '') {
+                'events' => $count.' '.self::plural($count, 'najavu seminara ili takmičenja', 'najave seminara i takmičenja', 'najava seminara i takmičenja'),
+                'articles' => $count.' '.self::plural($count, 'tekst kolega', 'teksta kolega', 'tekstova kolega'),
+                default => $count.' '.self::plural($count, 'vest', 'vesti', 'vesti'),
+            };
+        }
+        $list = count($parts) > 1 ? implode(', ', array_slice($parts, 0, -1)).' i '.end($parts) : ($parts[0] ?? '');
+
+        return "Za protekle dve nedelje izdvojili smo {$list}. Sve je kratko, sa linkom na ceo tekst.";
+    }
+
+    private static function plural(int $count, string $one, string $few, string $many): string
+    {
+        $mod10 = $count % 10;
+        $mod100 = $count % 100;
+
+        return match (true) {
+            $mod10 === 1 && $mod100 !== 11 => $one,
+            $mod10 >= 2 && $mod10 <= 4 && ($mod100 < 12 || $mod100 > 14) => $few,
+            default => $many,
+        };
     }
 
     public function subject(Carbon $start, array $sections): string

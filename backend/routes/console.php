@@ -197,10 +197,10 @@ Artisan::command('notifications:send {--dry-run}', function (NewsNotifier $notif
 
 Schedule::command('notifications:send')->everyTenMinutes()->withoutOverlapping();
 
-Artisan::command('newsletter:send {--to= : pošalji pregled samo na ovu adresu, bez upisa}', function (NewsletterService $service) {
+Artisan::command('newsletter:send {--to= : pošalji pregled samo na ovu adresu, bez upisa} {--days=15 : za probu, koliko dana unazad}', function (NewsletterService $service) {
     if ($to = $this->option('to')) {
         $now = now();
-        $from = $now->copy()->subDays(15);
+        $from = $now->copy()->subDays((int) $this->option('days'));
         $sections = $service->sections($from, $now);
         $newsletter = new Newsletter(['subject' => $service->subject(NewsletterService::issueStart($now), $sections), 'sections' => $sections]);
         Mail::to($to)->send(new NewsletterMail($newsletter));

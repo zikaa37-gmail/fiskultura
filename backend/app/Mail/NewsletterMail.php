@@ -10,6 +10,8 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class NewsletterMail extends Mailable
 {
@@ -37,10 +39,19 @@ class NewsletterMail extends Mailable
     public function content(): Content
     {
         $site = rtrim((string) config('app.frontend_url'), '/');
+        $sections = $this->newsletter->sections ?? [];
+        $start = $this->newsletter->period_key ? Carbon::parse($this->newsletter->period_key) : NewsletterService::issueStart(now());
+        $name = $this->user ? Str::before(trim($this->user->name), ' ') : '';
 
         return new Content(view: 'mail.newsletter', with: [
             'heading' => $this->newsletter->subject,
-            'sections' => $this->newsletter->sections ?? [],
+            'number' => $this->newsletter->exists
+                ? Newsletter::where('status', '!=', Newsletter::SKIPPED)->where('id', '<=', $this->newsletter->id)->count()
+                : Newsletter::where('status', Newsletter::SENT)->count() + 1,
+            'period' => NewsletterService::periodLabel($start),
+            'greeting' => $name !== '' ? "Zdravo {$name}," : 'Zdravo,',
+            'intro' => NewsletterService::intro($sections),
+            'sections' => $sections,
             'site' => $site,
             'socials' => [
                 ['label' => 'Sajt fiskultura.rs', 'url' => $site],

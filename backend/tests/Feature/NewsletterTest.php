@@ -62,7 +62,7 @@ class NewsletterTest extends TestCase
         $this->assertSame('2026-12-15', $newsletter->period_key);
         $this->assertSame(Newsletter::SENT, $newsletter->status);
         $this->assertSame(1, $newsletter->recipients_count);
-        $this->assertSame(['Seminari, takmičenja i konkursi', 'Vesti'], array_column($newsletter->sections, 'title'));
+        $this->assertSame(['Seminari, takmičenja i konkursi', 'Vesti iz struke i prosvete'], array_column($newsletter->sections, 'title'));
         $this->assertSame('Novi pravilnik o ocenjivanju', $newsletter->sections[1]['items'][0]['title']);
         $this->assertStringStartsWith('Fiskultura, prva polovina decembra: Seminar o odbojci', $newsletter->subject);
         Mail::assertSent(NewsletterMail::class, 1);
@@ -92,7 +92,8 @@ class NewsletterTest extends TestCase
 
         $this->artisan('newsletter:send')->assertSuccessful();
         $issue = Newsletter::where('period_key', '2027-01-15')->sole();
-        $this->assertSame('Tekstovi kolega', $issue->sections[0]['title']);
+        $this->assertSame('Priče kolega', $issue->sections[0]['title']);
+        $this->assertSame('Kolumna · Kolega autor@example.com', $issue->sections[0]['items'][0]['meta']);
         $this->assertSame(Newsletter::SENDING, $issue->status);
         Mail::assertSent(NewsletterMail::class, 2);
 

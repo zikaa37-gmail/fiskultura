@@ -12,9 +12,14 @@
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #dfe5f0;border-radius:16px;">
           <tr>
             <td style="padding:20px 28px;border-bottom:1px solid #dfe5f0;font-size:20px;font-weight:900;letter-spacing:-0.03em;">
-              <span style="color:#1d4ed8;">●</span> Fiskultura
+              <span style="color:#4d7c0f;">●</span> Fiskultura
             </td>
           </tr>
+          @hasSection('banner')
+            <tr>
+              <td style="padding:0;">@yield('banner')</td>
+            </tr>
+          @endif
           <tr>
             <td style="padding:28px;font-size:16px;line-height:1.6;">
               @yield('content')
@@ -22,8 +27,8 @@
           </tr>
           <tr>
             <td style="padding:16px 28px;border-top:1px solid #dfe5f0;font-size:13px;color:#55617a;">
-              Fiskultura — portal za fizičko vaspitanje i školski sport u Srbiji · <a href="{{ config('app.frontend_url') }}" style="color:#1d4ed8;">fiskultura.rs</a><br>
-              Pratite nas: <a href="{{ config('social.links.instagram') }}" style="color:#1d4ed8;">Instagram</a> · <a href="{{ config('social.links.facebook') }}" style="color:#1d4ed8;">Facebook</a>
+              Fiskultura — portal za fizičko vaspitanje i školski sport u Srbiji · <a href="{{ config('app.frontend_url') }}" style="color:#1a2d66;">fiskultura.rs</a><br>
+              Pratite nas: <a href="{{ config('social.links.instagram') }}" style="color:#1a2d66;">Instagram</a> · <a href="{{ config('social.links.facebook') }}" style="color:#1a2d66;">Facebook</a>
             </td>
           </tr>
         </table>
