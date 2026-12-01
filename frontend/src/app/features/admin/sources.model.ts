@@ -1,7 +1,7 @@
 import { NewsCategory } from '../../core/content/content.model';
 
 export type SuggestionStatus = 'new' | 'accepted' | 'dismissed';
-export type SuggestionListStatus = SuggestionStatus | 'open' | 'old';
+export type SuggestionListStatus = SuggestionStatus | 'open' | 'old' | 'irrelevant';
 export type SuggestionDraftStatus = 'pending' | 'ready' | 'failed';
 export type SuggestionOrigin = 'feed' | 'form';
 export type FeedSourceType = 'sajt' | 'rss' | 'facebook' | 'instagram' | 'youtube';
@@ -16,6 +16,8 @@ export interface NewsSuggestion {
   url: string | null;
   excerpt: string | null;
   category: NewsCategory | null;
+  relevant: boolean | null;
+  relevance_reason: string | null;
   draft: { title: string | null; summary: string | null; ai: boolean } | null;
   draft_status: SuggestionDraftStatus | null;
   draft_error: string | null;
@@ -52,6 +54,7 @@ export interface OrganizationSource {
 export const SUGGESTION_STATUS_LABELS: Record<SuggestionListStatus, string> = {
   open: 'Za obradu',
   old: 'Stariji od 3 meseca',
+  irrelevant: 'Nije za portal (AI)',
   new: 'Čeka pregled',
   accepted: 'Napravljena vest',
   dismissed: 'Odbačeno',

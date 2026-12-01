@@ -41,6 +41,8 @@ class NewsSuggestionTest extends TestCase
 
             public bool $on = true;
 
+            public array $override = [];
+
             public function available(): bool
             {
                 return $this->on;
@@ -50,7 +52,7 @@ class NewsSuggestionTest extends TestCase
             {
                 $this->prompts[] = $prompt;
 
-                return ['title' => 'Plivanje: prijave za školsko takmičenje', 'summary' => 'Savez školskog sporta poziva škole da prijave plivače do 10. decembra.', 'body' => "Prijave su otvorene.\n\nRok je 10. decembar.", 'category' => 'takmicenje'];
+                return ['title' => 'Plivanje: prijave za školsko takmičenje', 'summary' => 'Savez školskog sporta poziva škole da prijave plivače do 10. decembra.', 'body' => "Prijave su otvorene.\n\nRok je 10. decembar.", 'category' => 'takmicenje', 'relevant' => true, 'reason' => 'Školsko takmičenje.', ...$this->override];
             }
 
             public function research(string $system, string $prompt): array
@@ -243,5 +245,44 @@ class NewsSuggestionTest extends TestCase
         $this->assertSame('Plivanje – informacije i prijave', $news->title);
         $this->assertStringContainsString('Plivanje – informacije i prijave', $news->summary);
         $this->assertSame([], $this->ai->prompts);
+    }
+
+    public function test_irrelevant_suggestions_are_set_aside_and_skip_the_mail(): void
+    {
+        $this->ai->override = ['relevant' => false, 'reason' => 'Uverenja za obuku iz digitalnog sveta, ne tiče se fizičkog.'];
+        $suggestion = NewsSuggestion::create(['origin' => NewsSuggestion::FEED, 'title' => 'Уверења за полазнике обуке Дигитални свет', 'url' => 'https://zuov.example.org/uverenja', 'draft_status' => NewsSuggestion::DRAFT_PENDING]);
+        Http::fake(['*' => Http::response('', 404)]);
+
+        $this->artisan('suggestions:draft')->assertSuccessful();
+
+        $suggestion->refresh();
+        $this->assertFalse($suggestion->relevant);
+        $this->assertNotNull($suggestion->notified_at);
+        Mail::assertNotSent(NewsSuggestionsDigestMail::class);
+        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 0)->assertJsonPath('counts.irrelevant', 1);
+        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list', ['status' => 'irrelevant'])
+            ->assertJsonPath('data.0.relevance_reason', 'Uverenja za obuku iz digitalnog sveta, ne tiče se fizičkog.');
+
+        $this->withJwt($this->editor)->patchJson("/api/admin/news-suggestions/{$suggestion->id}", ['relevant' => true])->assertOk()->assertJsonPath('relevant', true);
+        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 1);
+    }
+
+    public function test_pending_count_for_badge_and_remote_count_with_token(): void
+    {
+        NewsSuggestion::create(['origin' => NewsSuggestion::FEED, 'title' => 'Kros', 'url' => 'https://a.example.org/kros']);
+        config(['notifications.suggestions_count_token' => 'tajna', 'notifications.remote_suggestions_url' => 'https://prod.example.org']);
+        Http::fake(['prod.example.org/api/public/news-suggestions/count' => Http::response(['open' => 14])]);
+
+        $this->getJson('/api/public/news-suggestions/count')->assertNotFound();
+        $this->getJson('/api/public/news-suggestions/count', ['X-Suggestions-Token' => 'pogresna'])->assertNotFound();
+        $this->getJson('/api/public/news-suggestions/count', ['X-Suggestions-Token' => 'tajna'])->assertOk()->assertExactJson(['open' => 1]);
+
+        $this->withJwt(User::where('email', 'korisnik@fiskultura.test')->firstOrFail())->getJson('/api/admin/news-suggestions/pending')->assertForbidden();
+        $this->withJwt($this->editor)->getJson('/api/admin/news-suggestions/pending')
+            ->assertOk()
+            ->assertJsonPath('open', 1)
+            ->assertJsonPath('remote.open', 14)
+            ->assertJsonPath('remote.url', 'https://prod.example.org/admin/predlozi');
+        Http::assertSent(fn ($request) => $request->hasHeader('X-Suggestions-Token', 'tajna'));
     }
 }

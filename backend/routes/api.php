@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,60');
 Route::post('/news-suggestions', [NewsSuggestionController::class, 'store'])->middleware('throttle:5,60');
+Route::get('/public/news-suggestions/count', [AdminNewsSuggestionController::class, 'publicCount'])->middleware('throttle:30,1');
 Route::get('/public/instagram-media/{token}.jpg', [AdminInstagramController::class, 'media'])->where('token', '[A-Za-z0-9]{40}');
 Route::get('/public/social/{network}/callback', [AdminInstagramController::class, 'callback'])->whereIn('network', ['instagram', 'facebook'])->middleware('throttle:20,10');
 
@@ -147,6 +148,7 @@ Route::middleware('jwt')->group(function () {
         Route::patch('/news/{news}/publish', [AdminNewsController::class, 'publish']);
         Route::delete('/news/{news}', [AdminNewsController::class, 'destroy']);
         Route::post('/news-suggestions/list', [AdminNewsSuggestionController::class, 'list']);
+        Route::get('/news-suggestions/pending', [AdminNewsSuggestionController::class, 'pending']);
         Route::post('/news-suggestions/{suggestion}/accept', [AdminNewsSuggestionController::class, 'accept']);
         Route::post('/news-suggestions/{suggestion}/redraft', [AdminNewsSuggestionController::class, 'redraft']);
         Route::patch('/news-suggestions/{suggestion}', [AdminNewsSuggestionController::class, 'update']);

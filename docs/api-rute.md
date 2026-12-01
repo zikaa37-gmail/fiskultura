@@ -69,7 +69,8 @@ postojeće organizacije po slug-u i vesti po izvoru + naslovu se preskaču).
 | POST | `/admin/news-suggestions/list` | editor, admin | red predloga vesti: `status` (`open` podrazumevano = čekaju ili imaju nacrt vesti / `new` / `accepted` / `dismissed`), `category`, `origin` (`feed` / `form`), `organization`, `search`, `page`; uz listu `counts` po stanju; predlog nosi `category`, `draft` (naslov i sažetak nacrta) i `draft_status` |
 | POST | `/admin/news-suggestions/{id}/accept` | editor, admin | pravi vest u stanju nacrta iz AI nacrta predloga (naslov, sažetak, tekst, vrsta, organizacija, izvor, datum originala; bez AI nacrt pravi iz izvora) i vraća `news_id` i `suggestion` |
 | POST | `/admin/news-suggestions/{id}/redraft` | editor, admin | ponovo piše AI nacrt za predlog koji čeka |
-| PATCH | `/admin/news-suggestions/{id}` | editor, admin | `status`: `dismissed` (odbaci) ili `new` (vrati u red) |
+| GET | `/admin/news-suggestions/pending` | editor, admin | broj predloga „Za obradu” za bedž (`open`) i, ako su podešeni `REMOTE_SUGGESTIONS_URL` i `SUGGESTIONS_COUNT_TOKEN`, broj sa produkcije (`remote.open`, `remote.url`; keš 5 min) |
+| PATCH | `/admin/news-suggestions/{id}` | editor, admin | `status`: `dismissed` (odbaci) ili `new` (vrati u red); `relevant`: `true` / `false` (ručno ispravlja AI procenu „za portal”) |
 | GET | `/admin/sources` | editor, admin | izvori organizacija (sajt / rss / facebook / instagram / youtube, praćenje `auto` / `manual`, poslednja provera) |
 | POST / PATCH / DELETE | `/admin/sources[/{id}]` | editor, admin | unos, izmena i brisanje izvora; Facebook i Instagram samo ručno |
 | POST | `/admin/sources/{id}/check` | editor, admin | proveri izvor odmah (isto što i `sources:check`) |
@@ -145,6 +146,7 @@ imaju datum provere; posle 6 meseci, i leti ako nisu provereni od juna, stoje u 
 | Metod | Ruta | Pristup | Opis |
 |---|---|---|---|
 | POST | `/news-suggestions` | javno (5 na sat) | „Pošalji objavu”: `organization_id` ili `sender_organization`, `title`, `url` ili `excerpt`, `sender_name`, `sender_email`, prazno `website`; mejl i notifikacija urednicima i adresama iz `NEWS_SUGGESTIONS_NOTIFY`, AI nacrt posle odgovora, ista adresa se ne prima dva puta |
+| GET | `/public/news-suggestions/count` | zaglavlje `X-Suggestions-Token` (30/min) | `{ open }` za bedž na lokalu; bez ispravnog tokena 404 |
 | POST | `/contact` | javno (5 na sat) | `name`, `email`, `topic` (`pitanje`, `greska`, `predlog`, `saradnja`, `drugo`), `message`, prazno polje `website`; mejl urednicima i adminima, odgovor ide pošiljaocu (`Reply-To`) |
 
 ## Pitanja i odgovori (#40)
