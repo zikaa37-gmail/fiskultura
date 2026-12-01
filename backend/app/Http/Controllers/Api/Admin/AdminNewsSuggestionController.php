@@ -8,9 +8,12 @@ use App\Models\NewsSuggestion;
 use App\Services\Ai\NewsDrafter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class AdminNewsSuggestionController extends Controller
 {
@@ -18,12 +21,14 @@ class AdminNewsSuggestionController extends Controller
 
     private const OLD = 'old';
 
+    private const IRRELEVANT = 'irrelevant';
+
     public function __construct(private readonly NewsDrafter $drafter) {}
 
     public function list(Request $request)
     {
         $filters = $request->validate([
-            'status' => ['nullable', Rule::in([...NewsSuggestion::STATUSES, self::OPEN, self::OLD])],
+            'status' => ['nullable', Rule::in([...NewsSuggestion::STATUSES, self::OPEN, self::OLD, self::IRRELEVANT])],
             'category' => ['nullable', Rule::in(News::CATEGORIES)],
             'origin' => ['nullable', Rule::in([NewsSuggestion::FEED, NewsSuggestion::FORM])],
             'organization' => ['nullable', 'string', 'max:100'],
@@ -56,6 +61,7 @@ class AdminNewsSuggestionController extends Controller
                 ...NewsSuggestion::query()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status')->all(),
                 self::OPEN => $this->whereStatus(NewsSuggestion::query(), self::OPEN)->count(),
                 self::OLD => $this->whereStatus(NewsSuggestion::query(), self::OLD)->count(),
+                self::IRRELEVANT => $this->whereStatus(NewsSuggestion::query(), self::IRRELEVANT)->count(),
             ],
         ]);
     }
@@ -94,11 +100,59 @@ class AdminNewsSuggestionController extends Controller
 
     public function update(Request $request, NewsSuggestion $suggestion)
     {
-        $data = $request->validate(['status' => ['required', Rule::in([NewsSuggestion::NEW, NewsSuggestion::DISMISSED])]]);
+        $data = $request->validate([
+            'status' => ['required_without:relevant', Rule::in([NewsSuggestion::NEW, NewsSuggestion::DISMISSED])],
+            'relevant' => ['sometimes', 'boolean'],
+        ]);
 
-        $this->review($suggestion, $data['status'], $data['status'] === NewsSuggestion::NEW ? null : $request->user()->id);
+        if (array_key_exists('relevant', $data)) {
+            $suggestion->forceFill(['relevant' => $data['relevant']])->save();
+        }
+        if (isset($data['status'])) {
+            $this->review($suggestion, $data['status'], $data['status'] === NewsSuggestion::NEW ? null : $request->user()->id);
+        }
 
         return response()->json($this->present($suggestion->fresh(['organization', 'source', 'news', 'reviewer'])));
+    }
+
+    public function pending()
+    {
+        return response()->json([
+            'open' => $this->openCount(),
+            'remote' => $this->remoteCount(),
+        ]);
+    }
+
+    public function publicCount(Request $request)
+    {
+        $token = (string) config('notifications.suggestions_count_token');
+        abort_if($token === '' || ! hash_equals($token, (string) $request->header('X-Suggestions-Token')), 404);
+
+        return response()->json(['open' => $this->openCount()]);
+    }
+
+    private function openCount(): int
+    {
+        return $this->whereStatus(NewsSuggestion::query(), self::OPEN)->count();
+    }
+
+    private function remoteCount(): ?array
+    {
+        $base = rtrim((string) config('notifications.remote_suggestions_url'), '/');
+        $token = (string) config('notifications.suggestions_count_token');
+        if ($base === '' || $token === '') {
+            return null;
+        }
+
+        return Cache::remember('remote-suggestions-count', 300, function () use ($base, $token) {
+            try {
+                $response = Http::withHeaders(['X-Suggestions-Token' => $token, 'Accept' => 'application/json'])->timeout(8)->get("{$base}/api/public/news-suggestions/count");
+
+                return $response->successful() ? ['open' => (int) $response->json('open'), 'url' => "{$base}/admin/predlozi"] : null;
+            } catch (Throwable) {
+                return null;
+            }
+        });
     }
 
     public function redraft(NewsSuggestion $suggestion)
@@ -115,9 +169,10 @@ class AdminNewsSuggestionController extends Controller
 
         return match ($status) {
             self::OPEN => $query->where(fn (Builder $inner) => $inner
-                ->where(fn (Builder $fresh) => $fresh->where('status', NewsSuggestion::NEW)->whereRaw('coalesce(published_on, date(created_at)) >= ?', [$cutoff]))
+                ->where(fn (Builder $fresh) => $fresh->where('status', NewsSuggestion::NEW)->where(fn (Builder $relevant) => $relevant->whereNull('relevant')->orWhere('relevant', true))->whereRaw('coalesce(published_on, date(created_at)) >= ?', [$cutoff]))
                 ->orWhere(fn (Builder $accepted) => $accepted->where('status', NewsSuggestion::ACCEPTED)->whereHas('news', fn (Builder $news) => $news->where('status', News::DRAFT)))),
-            self::OLD => $query->where('status', NewsSuggestion::NEW)->whereRaw('coalesce(published_on, date(created_at)) < ?', [$cutoff]),
+            self::OLD => $query->where('status', NewsSuggestion::NEW)->where(fn (Builder $relevant) => $relevant->whereNull('relevant')->orWhere('relevant', true))->whereRaw('coalesce(published_on, date(created_at)) < ?', [$cutoff]),
+            self::IRRELEVANT => $query->where('status', NewsSuggestion::NEW)->where('relevant', false),
             default => $query->where('status', $status),
         };
     }
@@ -142,6 +197,8 @@ class AdminNewsSuggestionController extends Controller
             'url' => $suggestion->url,
             'excerpt' => $suggestion->excerpt,
             'category' => $suggestion->category,
+            'relevant' => $suggestion->relevant,
+            'relevance_reason' => $suggestion->relevance_reason,
             'draft' => $suggestion->draft ? ['title' => $suggestion->draft['title'] ?? null, 'summary' => $suggestion->draft['summary'] ?? null, 'ai' => (bool) ($suggestion->draft['ai'] ?? false)] : null,
             'draft_status' => $suggestion->draft_status,
             'draft_error' => $suggestion->draft_error,

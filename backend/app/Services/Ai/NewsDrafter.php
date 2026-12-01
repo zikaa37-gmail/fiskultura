@@ -16,6 +16,12 @@ class NewsDrafter
     Pišeš kratku vest za portal Fiskultura, koji čitaju nastavnici fizičkog vaspitanja u Srbiji.
     Dobijaš naslov i tekst objave sa sajta organizacije (savez, udruženje, ministarstvo, sindikat). Vest prenosi objavu svojim rečima i upućuje na izvor.
 
+    Prvo proceni da li je objava za portal (polje relevant):
+    - Da: sve što se tiče fizičkog vaspitanja i školskog sporta (takmičenja i prijave, rezultati, seminari i obuke za nastavnike fizičkog, pravila sportova, program nastave fizičkog i zdravstvenog vaspitanja, fizička aktivnost i zdravlje dece) i opšte školske stvari koje važe za sve nastavnike (zakoni i pravilnici o obrazovanju, promene u ministarstvu, plate i prava zaposlenih, školski kalendar, ocenjivanje, štrajkovi i saopštenja sindikata).
+    - Ne: obuke, uverenja i materijali za druge predmete ili samo za razrednu nastavu (npr. digitalni svet, matematika, jezik), interni poslovi jedne škole, reklame, čestitke i lokalni događaji bez veze sa fizičkim ili sa svim nastavnicima.
+    - Prednost imaju servisne informacije: šta se organizuje, za koga, do kada i kako se prijavljuje.
+    - U polju reason jednom kratkom rečenicom napiši zašto (npr. „Uverenja za obuku iz digitalnog sveta za razrednu nastavu, ne tiče se fizičkog.”). Nacrt vesti napiši u svakom slučaju.
+
     Pravila:
     - Piši na srpskom, latinicom, jednostavnim rečima. Ako je izvor na ćirilici, prenesi ga na latinicu.
     - Naslov: kratak i jasan, najviše 90 znakova, bez velikih slova u celom naslovu, bez uzvičnika.
@@ -34,8 +40,10 @@ class NewsDrafter
             'summary' => ['type' => 'string'],
             'body' => ['type' => 'string'],
             'category' => ['type' => 'string', 'enum' => News::CATEGORIES],
+            'relevant' => ['type' => 'boolean'],
+            'reason' => ['type' => 'string'],
         ],
-        'required' => ['title', 'summary', 'body', 'category'],
+        'required' => ['relevant', 'reason', 'title', 'summary', 'body', 'category'],
         'additionalProperties' => false,
     ];
 
@@ -50,6 +58,8 @@ class NewsDrafter
             $suggestion->forceFill([
                 'draft' => $draft,
                 'category' => $draft['category'],
+                'relevant' => array_key_exists('relevant', $draft) ? $draft['relevant'] : $suggestion->relevant,
+                'relevance_reason' => array_key_exists('relevant', $draft) ? ($draft['reason'] ?: null) : $suggestion->relevance_reason,
                 'draft_status' => NewsSuggestion::DRAFT_READY,
                 'draft_error' => null,
             ])->save();
@@ -120,6 +130,8 @@ class NewsDrafter
             'summary' => Str::limit($summary, 1000, ''),
             'body' => Str::limit(trim((string) ($result['body'] ?? '')), 50000, ''),
             'category' => in_array($result['category'] ?? null, News::CATEGORIES, true) ? $result['category'] : 'vest',
+            'relevant' => (bool) ($result['relevant'] ?? true),
+            'reason' => Str::limit(trim((string) ($result['reason'] ?? '')), 250, ''),
             'ai' => true,
         ];
     }

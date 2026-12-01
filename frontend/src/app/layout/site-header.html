@@ -45,6 +45,9 @@
     <div class="topbar-actions">
       @if (auth.currentUser(); as user) {
         <app-mail-badge />
+        @if (auth.isEditor()) {
+          <app-suggestions-badge />
+        }
         <a
           class="bell-button"
           routerLink="/notifikacije"

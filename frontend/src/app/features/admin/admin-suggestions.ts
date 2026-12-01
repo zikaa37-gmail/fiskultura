@@ -6,6 +6,7 @@ import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { aiBusy } from '../../core/http/busy';
 import { NotificationService } from '../../core/notification.service';
+import { SuggestionsStatusService } from '../../core/inbox/suggestions-status.service';
 import { NEWS_CATEGORY_LABELS, NewsCategory, formatDate } from '../../core/content/content.model';
 import { FilterField, ListFilters } from '../../shared/list-filters/list-filters';
 import { queryFilters } from '../../shared/list-filters/query-filters';
@@ -16,7 +17,7 @@ import { newsShare } from '../../shared/social-share/share-data';
 import { SocialShareService } from '../../shared/social-share/social-share.service';
 import { NewsSuggestion, SUGGESTION_ORIGIN_LABELS, SUGGESTION_STATUS_LABELS, SuggestionListStatus, SuggestionPage } from './sources.model';
 
-type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit';
+type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'relevant' | 'irrelevant';
 
 @Component({
   selector: 'app-admin-suggestions',
@@ -86,6 +87,9 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit';
             } @else if (item.draft_status === 'pending') {
               <span class="small muted">Nacrt vesti se priprema.</span>
             }
+            @if (item.relevant === false && item.relevance_reason) {
+              <span class="small"><span class="state-chip state-warn">Nije za portal</span> {{ item.relevance_reason }}</span>
+            }
             @if (item.sender; as sender) {
               <span class="small">Poslao/la: {{ sender.name }} · <a class="inline-link" [href]="'mailto:' + sender.email">{{ sender.email }}</a></span>
             }
@@ -125,6 +129,7 @@ export class AdminSuggestions {
   readonly #router = inject(Router);
   readonly #notifications = inject(NotificationService);
   readonly #share = inject(SocialShareService);
+  readonly #status = inject(SuggestionsStatusService);
 
   protected readonly originLabels = SUGGESTION_ORIGIN_LABELS;
   protected readonly statusLabels = SUGGESTION_STATUS_LABELS;
@@ -155,7 +160,7 @@ export class AdminSuggestions {
         key: 'status',
         label: 'Stanje',
         allLabel: `${SUGGESTION_STATUS_LABELS.open} (${counts.open ?? 0})`,
-        options: (['old', 'accepted', 'dismissed'] as const).map((value) => ({ value, label: `${SUGGESTION_STATUS_LABELS[value]} (${counts[value] ?? 0})` })),
+        options: (['irrelevant', 'old', 'accepted', 'dismissed'] as const).map((value) => ({ value, label: `${SUGGESTION_STATUS_LABELS[value]} (${counts[value] ?? 0})` })),
       },
       {
         key: 'vrsta',
@@ -189,6 +194,7 @@ export class AdminSuggestions {
         this.busy.set(null);
         this.#notifications.show('Vest je sačuvana kao nacrt. Pregledajte je i objavite.');
         this.resource.reload();
+        this.#status.refresh();
       },
       error: (error) => {
         this.busy.set(null);
@@ -208,6 +214,7 @@ export class AdminSuggestions {
         this.busy.set(null);
         this.#notifications.show('Vest je objavljena. Sada je možete objaviti i na mrežama.');
         this.resource.reload();
+        this.#status.refresh();
       },
       error: (error) => {
         this.busy.set(null);
@@ -226,6 +233,11 @@ export class AdminSuggestions {
     }
     if (item.status === 'new') {
       options.push({ value: 'redraft', label: 'Napiši nacrt ponovo', icon: 'news' });
+      options.push(
+        item.relevant === false
+          ? { value: 'relevant', label: 'Ipak je za portal', icon: 'check-circle' }
+          : { value: 'irrelevant', label: 'Nije za portal', icon: 'ban' },
+      );
       options.push({ value: 'dismiss', label: 'Odbaci', icon: 'x-circle', dividerBefore: true });
     } else if (!item.news) {
       options.push({ value: 'restore', label: 'Vrati u red', icon: 'arrow-left' });
@@ -238,11 +250,23 @@ export class AdminSuggestions {
       this.#router.navigate(['/admin/vesti', item.news.id]);
       return;
     }
+    if (action === 'relevant' || action === 'irrelevant') {
+      this.#http.patch<NewsSuggestion>(`${API_URL}/admin/news-suggestions/${item.id}`, { relevant: action === 'relevant' }).subscribe({
+        next: () => {
+          this.#notifications.show(action === 'relevant' ? 'Predlog je vraćen u red za obradu.' : 'Predlog je sklonjen među one koji nisu za portal.');
+          this.resource.reload();
+        this.#status.refresh();
+        },
+        error: (error) => this.#notifications.show(apiErrorMessage(error)),
+      });
+      return;
+    }
     if (action === 'redraft') {
       this.#http.post<NewsSuggestion>(`${API_URL}/admin/news-suggestions/${item.id}/redraft`, {}, { context: aiBusy() }).subscribe({
         next: (updated) => {
           this.#notifications.show(updated.draft_status === 'ready' ? 'Nacrt je napisan ponovo.' : updated.draft_error || 'AI nije dostupan, nacrt je napravljen iz izvora.');
           this.resource.reload();
+        this.#status.refresh();
         },
         error: (error) => this.#notifications.show(apiErrorMessage(error)),
       });
@@ -254,6 +278,7 @@ export class AdminSuggestions {
         next: () => {
           this.#notifications.show(action === 'dismiss' ? 'Predlog je odbačen.' : 'Predlog je vraćen u red.');
           this.resource.reload();
+        this.#status.refresh();
         },
         error: (error) => this.#notifications.show(apiErrorMessage(error)),
       });

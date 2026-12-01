@@ -34,6 +34,11 @@ class SuggestionNotifier
             ->where(fn ($query) => $query->whereNull('draft_status')->orWhere('draft_status', '!=', NewsSuggestion::DRAFT_PENDING))
             ->orderByDesc('id')
             ->get();
+        $skipped = $suggestions->filter(fn (NewsSuggestion $suggestion) => $suggestion->relevant === false);
+        if ($skipped->isNotEmpty()) {
+            NewsSuggestion::whereKey($skipped->modelKeys())->update(['notified_at' => now()]);
+            $suggestions = $suggestions->diff($skipped)->values();
+        }
         if ($suggestions->isEmpty()) {
             return 0;
         }

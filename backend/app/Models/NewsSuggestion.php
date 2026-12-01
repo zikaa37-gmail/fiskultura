@@ -37,7 +37,7 @@ class NewsSuggestion extends Model
 
     protected function casts(): array
     {
-        return ['published_on' => 'date', 'reviewed_at' => 'datetime', 'notified_at' => 'datetime', 'draft' => 'array'];
+        return ['published_on' => 'date', 'reviewed_at' => 'datetime', 'notified_at' => 'datetime', 'draft' => 'array', 'relevant' => 'boolean'];
     }
 
     public function organization(): BelongsTo
