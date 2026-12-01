@@ -21,12 +21,14 @@ class AdminNewsController extends Controller
             'umbrella' => ['nullable', 'string', 'max:100'],
             'district' => ['nullable', 'string', 'max:100'],
             'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'month' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'period' => ['nullable', Rule::in(News::PERIODS)],
             'search' => ['nullable', 'string', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $page = News::with(['organization', 'author'])
+        $page = News::with(['organization', 'author', 'socialPosts'])
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => match ($status) {
                 'scheduled' => $query->where('status', News::PUBLISHED)->where('published_at', '>', now()),
                 News::PUBLISHED => $query->where('status', News::PUBLISHED)->where('published_at', '<=', now()),
@@ -40,6 +42,7 @@ class AdminNewsController extends Controller
                 ->orWhereHas('parent', fn (Builder $parent) => $parent->where('slug', $slug))))
             ->when($filters['district'] ?? null, fn (Builder $query, string $district) => $query->whereHas('organization', fn (Builder $organization) => $organization->where('district', $district)))
             ->when($filters['year'] ?? null, fn (Builder $query, int $year) => $query->whereYear('published_at', $year))
+            ->period($filters['period'] ?? null, $filters['month'] ?? null)
             ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where(fn (Builder $inner) => $inner
                 ->where('title', 'like', "%{$search}%")
                 ->orWhere('summary', 'like', "%{$search}%")))
@@ -144,6 +147,23 @@ class AdminNewsController extends Controller
         return $news?->published_at;
     }
 
+    private function social(News $news): ?array
+    {
+        $posts = $news->relationLoaded('socialPosts') ? $news->socialPosts : $news->socialPosts()->get();
+        $post = $posts->sortByDesc('id')->first();
+        if (! $post) {
+            return null;
+        }
+
+        return [
+            'status' => $post->status,
+            'networks' => $post->networks ?? ['instagram'],
+            'facebook_status' => $post->facebook_status,
+            'scheduled_at' => $post->scheduled_at?->toIso8601String(),
+            'published_at' => $post->published_at?->toIso8601String(),
+        ];
+    }
+
     private function present(News $news): array
     {
         return [
@@ -163,6 +183,7 @@ class AdminNewsController extends Controller
             'published_at' => $news->published_at?->toIso8601String(),
             'featured' => $news->featured,
             'author' => $news->author?->name,
+            'social' => $this->social($news),
             'updated_at' => $news->updated_at?->toIso8601String(),
         ];
     }

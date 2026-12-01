@@ -29,6 +29,9 @@ export interface NewsCardState {
         @if (state(); as current) {
           <span class="state-chip" [class]="'state-' + current.tone">{{ current.label }}</span>
         }
+        @if (social(); as current) {
+          <span class="state-chip" [class]="'state-' + current.tone">{{ current.label }}</span>
+        }
         @if (item.featured) {
           <span class="featured-label"><app-icon name="star" [size]="14" /> Istaknuto</span>
         }
@@ -56,6 +59,9 @@ export interface NewsCardState {
           Preuzeto sa: {{ item.source.type ? sourceLabels[item.source.type] : 'izvor' }} →
         </a>
       }
+      @if (shareButton()) {
+        <button type="button" mat-stroked-button theme="tertiary" size="sm" (click)="share()">Objavi na mreže</button>
+      }
       @if (item.featured && auth.isEditor() && !menu()) {
         <button type="button" mat-button theme="tertiary" [disabled]="busy()" (click)="unfeature()">Ukloni isticanje</button>
       }
@@ -65,6 +71,8 @@ export interface NewsCardState {
 export class NewsCard {
   readonly news = input.required<NewsItem>();
   readonly state = input<NewsCardState | null>(null);
+  readonly social = input<NewsCardState | null>(null);
+  readonly shareButton = input(false);
   readonly menu = input<MenuOption[] | null>(null);
   readonly shareable = input(true);
   readonly editLink = input<(string | number)[] | null>(null);
@@ -89,6 +97,10 @@ export class NewsCard {
     if (!this.#share.handle(action, newsShare(this.news()))) {
       this.menuSelected.emit(action);
     }
+  }
+
+  protected share(): void {
+    this.#share.open(newsShare(this.news())).subscribe((post) => post && this.changed.emit());
   }
 
   protected open(event: MouseEvent): void {

@@ -16,12 +16,14 @@ class AdminNewsSuggestionController extends Controller
 {
     private const OPEN = 'open';
 
+    private const OLD = 'old';
+
     public function __construct(private readonly NewsDrafter $drafter) {}
 
     public function list(Request $request)
     {
         $filters = $request->validate([
-            'status' => ['nullable', Rule::in([...NewsSuggestion::STATUSES, self::OPEN])],
+            'status' => ['nullable', Rule::in([...NewsSuggestion::STATUSES, self::OPEN, self::OLD])],
             'category' => ['nullable', Rule::in(News::CATEGORIES)],
             'origin' => ['nullable', Rule::in([NewsSuggestion::FEED, NewsSuggestion::FORM])],
             'organization' => ['nullable', 'string', 'max:100'],
@@ -53,6 +55,7 @@ class AdminNewsSuggestionController extends Controller
             'counts' => [
                 ...NewsSuggestion::query()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status')->all(),
                 self::OPEN => $this->whereStatus(NewsSuggestion::query(), self::OPEN)->count(),
+                self::OLD => $this->whereStatus(NewsSuggestion::query(), self::OLD)->count(),
             ],
         ]);
     }
@@ -108,11 +111,15 @@ class AdminNewsSuggestionController extends Controller
 
     private function whereStatus(Builder $query, string $status): Builder
     {
-        return $status === self::OPEN
-            ? $query->where(fn (Builder $inner) => $inner
-                ->where('status', NewsSuggestion::NEW)
-                ->orWhere(fn (Builder $accepted) => $accepted->where('status', NewsSuggestion::ACCEPTED)->whereHas('news', fn (Builder $news) => $news->where('status', News::DRAFT))))
-            : $query->where('status', $status);
+        $cutoff = News::archiveCutoff()->toDateString();
+
+        return match ($status) {
+            self::OPEN => $query->where(fn (Builder $inner) => $inner
+                ->where(fn (Builder $fresh) => $fresh->where('status', NewsSuggestion::NEW)->whereRaw('coalesce(published_on, date(created_at)) >= ?', [$cutoff]))
+                ->orWhere(fn (Builder $accepted) => $accepted->where('status', NewsSuggestion::ACCEPTED)->whereHas('news', fn (Builder $news) => $news->where('status', News::DRAFT)))),
+            self::OLD => $query->where('status', NewsSuggestion::NEW)->whereRaw('coalesce(published_on, date(created_at)) < ?', [$cutoff]),
+            default => $query->where('status', $status),
+        };
     }
 
     private function review(NewsSuggestion $suggestion, string $status, ?int $reviewer, ?int $newsId = null): void
@@ -147,7 +154,7 @@ class AdminNewsSuggestionController extends Controller
                 'email' => $suggestion->sender_email,
                 'organization' => $suggestion->sender_organization,
             ] : null,
-            'news' => $suggestion->news ? ['id' => $suggestion->news->id, 'slug' => $suggestion->news->slug, 'title' => $suggestion->news->title, 'summary' => $suggestion->news->summary, 'status' => $suggestion->news->status] : null,
+            'news' => $suggestion->news ? ['id' => $suggestion->news->id, 'slug' => $suggestion->news->slug, 'title' => $suggestion->news->title, 'summary' => $suggestion->news->summary, 'category' => $suggestion->news->category, 'status' => $suggestion->news->status, 'on_social' => $suggestion->news->socialPosts()->exists()] : null,
             'reviewer' => $suggestion->reviewer?->name,
             'reviewed_at' => $suggestion->reviewed_at?->toIso8601String(),
             'host' => $suggestion->url ? Str::after((string) parse_url($suggestion->url, PHP_URL_HOST), 'www.') : null,

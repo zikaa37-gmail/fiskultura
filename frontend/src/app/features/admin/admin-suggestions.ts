@@ -12,6 +12,8 @@ import { queryFilters } from '../../shared/list-filters/query-filters';
 import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { Pagination } from '../../shared/pagination/pagination';
+import { newsShare } from '../../shared/social-share/share-data';
+import { SocialShareService } from '../../shared/social-share/social-share.service';
 import { NewsSuggestion, SUGGESTION_ORIGIN_LABELS, SUGGESTION_STATUS_LABELS, SuggestionListStatus, SuggestionPage } from './sources.model';
 
 type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit';
@@ -98,6 +100,8 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit';
               @if (news.status === 'draft') {
                 <a mat-stroked-button theme="tertiary" size="sm" [routerLink]="['/admin/vesti', news.id]">Izmeni</a>
                 <button type="button" mat-flat-button size="sm" [disabled]="busy() === item.id" (click)="publish(item, news.id)">Objavi</button>
+              } @else if (!news.on_social) {
+                <button type="button" mat-flat-button size="sm" (click)="share(news)">Objavi na mreže</button>
               } @else {
                 <a mat-stroked-button theme="tertiary" size="sm" [routerLink]="['/admin/vesti', news.id]">Otvori vest</a>
               }
@@ -120,6 +124,7 @@ export class AdminSuggestions {
   readonly #http = inject(HttpClient);
   readonly #router = inject(Router);
   readonly #notifications = inject(NotificationService);
+  readonly #share = inject(SocialShareService);
 
   protected readonly originLabels = SUGGESTION_ORIGIN_LABELS;
   protected readonly statusLabels = SUGGESTION_STATUS_LABELS;
@@ -150,7 +155,7 @@ export class AdminSuggestions {
         key: 'status',
         label: 'Stanje',
         allLabel: `${SUGGESTION_STATUS_LABELS.open} (${counts.open ?? 0})`,
-        options: (['accepted', 'dismissed'] as const).map((value) => ({ value, label: `${SUGGESTION_STATUS_LABELS[value]} (${counts[value] ?? 0})` })),
+        options: (['old', 'accepted', 'dismissed'] as const).map((value) => ({ value, label: `${SUGGESTION_STATUS_LABELS[value]} (${counts[value] ?? 0})` })),
       },
       {
         key: 'vrsta',
@@ -192,12 +197,16 @@ export class AdminSuggestions {
     });
   }
 
+  protected share(news: NonNullable<NewsSuggestion['news']>): void {
+    this.#share.open(newsShare(news)).subscribe((post) => post && this.resource.reload());
+  }
+
   protected publish(item: NewsSuggestion, newsId: number): void {
     this.busy.set(item.id);
     this.#http.patch(`${API_URL}/admin/news/${newsId}/publish`, {}).subscribe({
       next: () => {
         this.busy.set(null);
-        this.#notifications.show('Vest je objavljena.');
+        this.#notifications.show('Vest je objavljena. Sada je možete objaviti i na mrežama.');
         this.resource.reload();
       },
       error: (error) => {
