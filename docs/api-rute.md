@@ -64,9 +64,11 @@ postojeće organizacije po slug-u i vesti po izvoru + naslovu se preskaču).
 | GET | `/admin/news/{id}` | editor, admin | vest sa svim poljima (`status`, `is_visible`, `author`) |
 | POST | `/admin/news` | editor, admin | nova vest; `slug` iz naslova ako nije zadat; `published_at` prazno + objavljeno = sada, budućnost = zakazano; autor = prijavljeni |
 | PATCH | `/admin/news/{id}` | editor, admin | izmena |
+| PATCH | `/admin/news/{id}/publish` | editor, admin | objavljuje nacrt (mora imati sažetak) |
 | DELETE | `/admin/news/{id}` | editor, admin | brisanje |
-| POST | `/admin/news-suggestions/list` | editor, admin | red predloga vesti: `status` (`new` podrazumevano / `accepted` / `dismissed`), `origin` (`feed` / `form`), `organization`, `search`, `page`; uz listu `counts` po stanju |
-| POST | `/admin/news-suggestions/{id}/accept` | editor, admin | pravi nacrt vesti (naslov, organizacija, izvor, datum originala) i vraća `news_id`; sažetak urednik piše sam |
+| POST | `/admin/news-suggestions/list` | editor, admin | red predloga vesti: `status` (`open` podrazumevano = čekaju ili imaju nacrt vesti / `new` / `accepted` / `dismissed`), `category`, `origin` (`feed` / `form`), `organization`, `search`, `page`; uz listu `counts` po stanju; predlog nosi `category`, `draft` (naslov i sažetak nacrta) i `draft_status` |
+| POST | `/admin/news-suggestions/{id}/accept` | editor, admin | pravi vest u stanju nacrta iz AI nacrta predloga (naslov, sažetak, tekst, vrsta, organizacija, izvor, datum originala; bez AI nacrt pravi iz izvora) i vraća `news_id` i `suggestion` |
+| POST | `/admin/news-suggestions/{id}/redraft` | editor, admin | ponovo piše AI nacrt za predlog koji čeka |
 | PATCH | `/admin/news-suggestions/{id}` | editor, admin | `status`: `dismissed` (odbaci) ili `new` (vrati u red) |
 | GET | `/admin/sources` | editor, admin | izvori organizacija (sajt / rss / facebook / instagram / youtube, praćenje `auto` / `manual`, poslednja provera) |
 | POST / PATCH / DELETE | `/admin/sources[/{id}]` | editor, admin | unos, izmena i brisanje izvora; Facebook i Instagram samo ručno |
@@ -142,7 +144,7 @@ imaju datum provere; posle 6 meseci, i leti ako nisu provereni od juna, stoje u 
 
 | Metod | Ruta | Pristup | Opis |
 |---|---|---|---|
-| POST | `/news-suggestions` | javno (5 na sat) | „Pošalji objavu”: `organization_id` ili `sender_organization`, `title`, `url` ili `excerpt`, `sender_name`, `sender_email`, prazno `website`; mejl i notifikacija urednicima, ista adresa se ne prima dva puta |
+| POST | `/news-suggestions` | javno (5 na sat) | „Pošalji objavu”: `organization_id` ili `sender_organization`, `title`, `url` ili `excerpt`, `sender_name`, `sender_email`, prazno `website`; mejl i notifikacija urednicima i adresama iz `NEWS_SUGGESTIONS_NOTIFY`, AI nacrt posle odgovora, ista adresa se ne prima dva puta |
 | POST | `/contact` | javno (5 na sat) | `name`, `email`, `topic` (`pitanje`, `greska`, `predlog`, `saradnja`, `drugo`), `message`, prazno polje `website`; mejl urednicima i adminima, odgovor ide pošiljaocu (`Reply-To`) |
 
 ## Pitanja i odgovori (#40)

@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Mail\NewsSuggestionMail;
+use App\Mail\NewsSuggestionsDigestMail;
 use App\Models\News;
 use App\Models\NewsSuggestion;
 use App\Models\Organization;
 use App\Models\OrganizationSource;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Services\Ai\Assistant;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -23,12 +25,39 @@ class NewsSuggestionTest extends TestCase
 
     private User $editor;
 
+    private object $ai;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(UserSeeder::class);
         $this->editor = User::where('email', 'urednik@fiskultura.test')->firstOrFail();
         Mail::fake();
+        config(['notifications.suggestion_recipients' => ['Glavni@Example.com']]);
+        $this->ai = new class implements Assistant
+        {
+            public array $prompts = [];
+
+            public bool $on = true;
+
+            public function available(): bool
+            {
+                return $this->on;
+            }
+
+            public function json(string $system, string $prompt, array $schema): array
+            {
+                $this->prompts[] = $prompt;
+
+                return ['title' => 'Plivanje: prijave za školsko takmičenje', 'summary' => 'Savez školskog sporta poziva škole da prijave plivače do 10. decembra.', 'body' => "Prijave su otvorene.\n\nRok je 10. decembar.", 'category' => 'takmicenje'];
+            }
+
+            public function research(string $system, string $prompt): array
+            {
+                return ['text' => '', 'sources' => []];
+            }
+        };
+        $this->app->instance(Assistant::class, $this->ai);
     }
 
     private function organization(array $overrides = []): Organization
@@ -86,9 +115,15 @@ class NewsSuggestionTest extends TestCase
         $this->assertSame(['Seminar o igrama'], NewsSuggestion::pluck('title')->all());
         $this->assertSame('Opis & detalji objave.', NewsSuggestion::where('title', 'Seminar o igrama')->value('excerpt'));
         $this->assertTrue(UserNotification::where('user_id', $this->editor->id)->where('kind', 'news_suggestion')->exists());
+        $suggestion = NewsSuggestion::firstOrFail();
+        $this->assertSame(NewsSuggestion::DRAFT_READY, $suggestion->draft_status);
+        $this->assertSame('takmicenje', $suggestion->category);
+        $this->assertNotNull($suggestion->notified_at);
+        Mail::assertSent(NewsSuggestionsDigestMail::class, fn (NewsSuggestionsDigestMail $mail) => $mail->hasTo($this->editor->email) && $mail->hasTo('glavni@example.com'));
 
         $this->artisan('sources:check')->assertSuccessful();
         $this->assertSame(1, NewsSuggestion::count());
+        Mail::assertSentCount(1);
         $this->assertSame(3, OrganizationSource::count());
     }
 
@@ -124,7 +159,10 @@ class NewsSuggestionTest extends TestCase
 
         $this->assertSame(1, NewsSuggestion::count());
         $this->assertSame('ana@example.com', NewsSuggestion::value('sender_email'));
-        Mail::assertSent(NewsSuggestionMail::class, fn (NewsSuggestionMail $mail) => $mail->hasTo($this->editor->email) && $mail->hasReplyTo('ana@example.com'));
+        Mail::assertSent(NewsSuggestionMail::class, fn (NewsSuggestionMail $mail) => $mail->hasTo($this->editor->email) && $mail->hasTo('glavni@example.com') && $mail->hasReplyTo('ana@example.com'));
+        $this->assertSame(NewsSuggestion::DRAFT_READY, NewsSuggestion::value('draft_status'));
+        $this->artisan('suggestions:draft')->assertSuccessful();
+        Mail::assertNotSent(NewsSuggestionsDigestMail::class);
         $this->assertTrue(UserNotification::where('user_id', $this->editor->id)->where('kind', 'news_suggestion')->exists());
     }
 
@@ -142,9 +180,16 @@ class NewsSuggestionTest extends TestCase
             ->assertJsonPath('data.0.sender.email', 'ana@example.com')
             ->assertJsonPath('data.1.title', 'Seminar o igrama');
 
-        $newsId = $this->withJwt($this->editor)->postJson("/api/admin/news-suggestions/{$suggestion->id}/accept")->assertCreated()->json('news_id');
+        $newsId = $this->withJwt($this->editor)->postJson("/api/admin/news-suggestions/{$suggestion->id}/accept")
+            ->assertCreated()
+            ->assertJsonPath('suggestion.news.status', News::DRAFT)
+            ->json('news_id');
         $news = News::findOrFail($newsId);
         $this->assertSame(News::DRAFT, $news->status);
+        $this->assertSame('Plivanje: prijave za školsko takmičenje', $news->title);
+        $this->assertSame('Savez školskog sporta poziva škole da prijave plivače do 10. decembra.', $news->summary);
+        $this->assertStringContainsString('Rok je 10. decembar.', $news->body);
+        $this->assertSame('takmicenje', $news->category);
         $this->assertSame($organization->id, $news->organization_id);
         $this->assertSame('sajt', $news->source_type);
         $this->assertSame('2026-11-20', $news->source_published_at->toDateString());
@@ -152,7 +197,9 @@ class NewsSuggestionTest extends TestCase
         $this->withJwt($this->editor)->postJson("/api/admin/news-suggestions/{$suggestion->id}/accept")->assertOk()->assertJsonPath('news_id', $newsId);
 
         $this->withJwt($this->editor)->patchJson("/api/admin/news-suggestions/{$other->id}", ['status' => 'dismissed'])->assertOk()->assertJsonPath('status', 'dismissed');
-        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 0)->assertJsonPath('counts.accepted', 1);
+        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.news.id', $newsId)->assertJsonPath('counts.accepted', 1);
+        $this->withJwt($this->editor)->patchJson("/api/admin/news/{$newsId}/publish")->assertOk()->assertJsonPath('status', News::PUBLISHED)->assertJsonPath('is_visible', true);
+        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 0);
         $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list', ['status' => 'dismissed'])->assertJsonPath('data.0.title', 'Kros');
         $this->withJwt($this->editor)->patchJson("/api/admin/news-suggestions/{$other->id}", ['status' => 'new'])->assertOk()->assertJsonPath('reviewer', null);
     }
@@ -171,5 +218,26 @@ class NewsSuggestionTest extends TestCase
         $this->withJwt($this->editor)->getJson('/api/admin/sources')->assertOk()->assertJsonCount(1)->assertJsonPath('0.organization.slug', 'upfk-test');
         $this->withJwt($this->editor)->deleteJson("/api/admin/sources/{$id}")->assertOk();
         $this->assertSame(0, OrganizationSource::count());
+    }
+
+    public function test_excerpt_drops_repeated_download_links(): void
+    {
+        $this->assertNull(NewsSuggestion::cleanExcerpt('Преузмите фајл Преузмите фајл Преузмите фајл Преузмите фајл'));
+        $this->assertSame('Prijave su otvorene do 10. decembra.', NewsSuggestion::cleanExcerpt('<p>Prijave su otvorene do 10. decembra.</p> Opširnije »'));
+        $this->assertSame('Prijave do 10. decembra za sve škole', NewsSuggestion::cleanExcerpt('Prijave Prijave Prijave do 10. decembra za sve škole'));
+    }
+
+    public function test_without_ai_draft_falls_back_to_latin_title(): void
+    {
+        $this->ai->on = false;
+        $suggestion = NewsSuggestion::create(['origin' => NewsSuggestion::FEED, 'title' => 'Пливање – ИНФОРМАЦИЈЕ И ПРИЈАВЕ', 'url' => 'https://bass.example.org/plivanje', 'draft_status' => NewsSuggestion::DRAFT_PENDING]);
+        Http::fake(['*' => Http::response('<html><body><a>Преузмите фајл</a></body></html>', 200, ['Content-Type' => 'text/html'])]);
+
+        $newsId = $this->withJwt($this->editor)->postJson("/api/admin/news-suggestions/{$suggestion->id}/accept")->assertCreated()->json('news_id');
+
+        $news = News::findOrFail($newsId);
+        $this->assertSame('Plivanje – informacije i prijave', $news->title);
+        $this->assertStringContainsString('Plivanje – informacije i prijave', $news->summary);
+        $this->assertSame([], $this->ai->prompts);
     }
 }

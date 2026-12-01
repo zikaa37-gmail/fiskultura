@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\News;
 use App\Models\NewsSuggestion;
+use App\Services\Ai\NewsDrafter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,10 +14,15 @@ use Illuminate\Validation\Rule;
 
 class AdminNewsSuggestionController extends Controller
 {
+    private const OPEN = 'open';
+
+    public function __construct(private readonly NewsDrafter $drafter) {}
+
     public function list(Request $request)
     {
         $filters = $request->validate([
-            'status' => ['nullable', Rule::in(NewsSuggestion::STATUSES)],
+            'status' => ['nullable', Rule::in([...NewsSuggestion::STATUSES, self::OPEN])],
+            'category' => ['nullable', Rule::in(News::CATEGORIES)],
             'origin' => ['nullable', Rule::in([NewsSuggestion::FEED, NewsSuggestion::FORM])],
             'organization' => ['nullable', 'string', 'max:100'],
             'search' => ['nullable', 'string', 'max:100'],
@@ -24,7 +30,8 @@ class AdminNewsSuggestionController extends Controller
         ]);
 
         $page = NewsSuggestion::with(['organization', 'source', 'news', 'reviewer'])
-            ->where('status', $filters['status'] ?? NewsSuggestion::NEW)
+            ->tap(fn (Builder $query) => $this->whereStatus($query, $filters['status'] ?? self::OPEN))
+            ->when($filters['category'] ?? null, fn (Builder $query, string $category) => $query->where('category', $category))
             ->when($filters['origin'] ?? null, fn (Builder $query, string $origin) => $query->where('origin', $origin))
             ->when($filters['organization'] ?? null, fn (Builder $query, string $slug) => $query->whereHas('organization', fn (Builder $organization) => $organization->where('slug', $slug)))
             ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where(fn (Builder $inner) => $inner
@@ -43,23 +50,30 @@ class AdminNewsSuggestionController extends Controller
                 'total' => $page->total(),
                 'last_page' => $page->lastPage(),
             ],
-            'counts' => NewsSuggestion::query()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status'),
+            'counts' => [
+                ...NewsSuggestion::query()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status')->all(),
+                self::OPEN => $this->whereStatus(NewsSuggestion::query(), self::OPEN)->count(),
+            ],
         ]);
     }
 
     public function accept(Request $request, NewsSuggestion $suggestion)
     {
         if ($suggestion->status === NewsSuggestion::ACCEPTED && $suggestion->news) {
-            return response()->json(['news_id' => $suggestion->news_id]);
+            return response()->json(['news_id' => $suggestion->news_id, 'suggestion' => $this->present($suggestion)]);
         }
 
-        $news = DB::transaction(function () use ($request, $suggestion) {
+        $draft = $suggestion->draft_status === NewsSuggestion::DRAFT_READY && $suggestion->draft ? $suggestion->draft : $this->drafter->draft($suggestion);
+
+        $news = DB::transaction(function () use ($request, $suggestion, $draft) {
             $organization = $suggestion->organization;
+            $title = ($draft['title'] ?? '') ?: $suggestion->title;
             $news = News::create([
-                'slug' => News::uniqueSlug($suggestion->title),
-                'title' => $suggestion->title,
-                'summary' => '',
-                'category' => 'vest',
+                'slug' => News::uniqueSlug($title),
+                'title' => $title,
+                'summary' => $draft['summary'] ?? '',
+                'body' => ($draft['body'] ?? '') ?: null,
+                'category' => $draft['category'] ?? 'vest',
                 'organization_id' => $organization?->id,
                 'source_url' => $suggestion->url,
                 'source_type' => News::sourceTypeFor($suggestion->url, $organization),
@@ -72,7 +86,7 @@ class AdminNewsSuggestionController extends Controller
             return $news;
         });
 
-        return response()->json(['news_id' => $news->id], 201);
+        return response()->json(['news_id' => $news->id, 'suggestion' => $this->present($suggestion->fresh(['organization', 'source', 'news', 'reviewer']))], 201);
     }
 
     public function update(Request $request, NewsSuggestion $suggestion)
@@ -82,6 +96,23 @@ class AdminNewsSuggestionController extends Controller
         $this->review($suggestion, $data['status'], $data['status'] === NewsSuggestion::NEW ? null : $request->user()->id);
 
         return response()->json($this->present($suggestion->fresh(['organization', 'source', 'news', 'reviewer'])));
+    }
+
+    public function redraft(NewsSuggestion $suggestion)
+    {
+        abort_if($suggestion->status !== NewsSuggestion::NEW, 422, 'Nacrt se pravi samo za predloge koji čekaju.');
+        $this->drafter->draft($suggestion);
+
+        return response()->json($this->present($suggestion->fresh(['organization', 'source', 'news', 'reviewer'])));
+    }
+
+    private function whereStatus(Builder $query, string $status): Builder
+    {
+        return $status === self::OPEN
+            ? $query->where(fn (Builder $inner) => $inner
+                ->where('status', NewsSuggestion::NEW)
+                ->orWhere(fn (Builder $accepted) => $accepted->where('status', NewsSuggestion::ACCEPTED)->whereHas('news', fn (Builder $news) => $news->where('status', News::DRAFT))))
+            : $query->where('status', $status);
     }
 
     private function review(NewsSuggestion $suggestion, string $status, ?int $reviewer, ?int $newsId = null): void
@@ -103,6 +134,10 @@ class AdminNewsSuggestionController extends Controller
             'title' => $suggestion->title,
             'url' => $suggestion->url,
             'excerpt' => $suggestion->excerpt,
+            'category' => $suggestion->category,
+            'draft' => $suggestion->draft ? ['title' => $suggestion->draft['title'] ?? null, 'summary' => $suggestion->draft['summary'] ?? null, 'ai' => (bool) ($suggestion->draft['ai'] ?? false)] : null,
+            'draft_status' => $suggestion->draft_status,
+            'draft_error' => $suggestion->draft_error,
             'published_on' => $suggestion->published_on?->toDateString(),
             'created_at' => $suggestion->created_at?->toIso8601String(),
             'organization' => $suggestion->organization ? ['id' => $suggestion->organization->id, 'slug' => $suggestion->organization->slug, 'name' => $suggestion->organization->short_name ?: $suggestion->organization->name] : null,
@@ -112,7 +147,7 @@ class AdminNewsSuggestionController extends Controller
                 'email' => $suggestion->sender_email,
                 'organization' => $suggestion->sender_organization,
             ] : null,
-            'news' => $suggestion->news ? ['id' => $suggestion->news->id, 'title' => $suggestion->news->title, 'status' => $suggestion->news->status] : null,
+            'news' => $suggestion->news ? ['id' => $suggestion->news->id, 'slug' => $suggestion->news->slug, 'title' => $suggestion->news->title, 'summary' => $suggestion->news->summary, 'status' => $suggestion->news->status] : null,
             'reviewer' => $suggestion->reviewer?->name,
             'reviewed_at' => $suggestion->reviewed_at?->toIso8601String(),
             'host' => $suggestion->url ? Str::after((string) parse_url($suggestion->url, PHP_URL_HOST), 'www.') : null,

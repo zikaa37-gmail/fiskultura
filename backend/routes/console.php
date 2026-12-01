@@ -7,12 +7,14 @@ use App\Models\Regulation;
 use App\Models\Topic;
 use App\Models\User;
 use App\Services\Ai\DebateIntroWriter;
+use App\Services\Ai\NewsDrafter;
 use App\Services\Inbox;
 use App\Services\Instagram\InstagramAccount;
 use App\Services\Instagram\InstagramPublisher;
 use App\Services\LinkChecker;
 use App\Services\PisChecker;
 use App\Services\SourceChecker;
+use App\Services\SuggestionNotifier;
 use App\Services\Mailbox\Mailbox;
 use App\Services\Mailbox\MailboxUnavailableException;
 use App\Services\Notifications\DebatePromoter;
@@ -85,7 +87,7 @@ Artisan::command('organizations:check-links {--slug=}', function (LinkChecker $c
 
 Schedule::command('organizations:check-links')->weeklyOn(1, '04:00');
 
-Artisan::command('sources:check {--organization=}', function (SourceChecker $checker, Inbox $inbox) {
+Artisan::command('sources:check {--organization=}', function (SourceChecker $checker, NewsDrafter $drafter, SuggestionNotifier $notifier) {
     $organizations = Organization::query()->when($this->option('organization'), fn ($query, string $slug) => $query->where('slug', $slug))->get();
     $added = $organizations->sum(fn (Organization $organization) => OrganizationSource::syncFor($organization));
     $counts = [SourceChecker::OK => 0, SourceChecker::NO_FEED => 0, SourceChecker::BLOCKED => 0, SourceChecker::ERROR => 0];
@@ -108,14 +110,25 @@ Artisan::command('sources:check {--organization=}', function (SourceChecker $che
     $this->info("Izvori: novih {$added}, sa fidom {$counts['ok']}, bez fida {$counts['no_feed']}, zabranjeno u robots.txt {$counts['blocked']}, greška {$counts['error']}. Novih predloga vesti: {$found}.");
 
     if ($found > 0) {
-        $editors = User::query()->whereIn('role', [User::EDITOR, User::ADMIN])->whereNull('blocked_at')->whereNotNull('email_verified_at')->get();
-        $inbox->record($editors, 'news_suggestion', "Novi predlozi vesti iz izvora organizacija ({$found})", 'Pregledajte ih i od važnih napravite kratku vest sa linkom na izvor.', '/admin/predlozi', ['site']);
+        $drafted = $drafter->runPending(30);
+        $sent = $notifier->notify();
+        $this->info("Nacrta vesti: {$drafted}. Predloga u obaveštenju: {$sent}.");
     }
 
     return 0;
-})->purpose('Čita RSS i javne fidove organizacija i nove objave stavlja u red predloga za urednika');
+})->purpose('Čita RSS i javne fidove organizacija, nove objave stavlja u red predloga, pravi nacrte vesti i javlja uredništvu');
 
 Schedule::command('sources:check')->dailyAt('06:15')->withoutOverlapping(60);
+
+Artisan::command('suggestions:draft {--limit=20}', function (NewsDrafter $drafter, SuggestionNotifier $notifier) {
+    $drafted = $drafter->runPending((int) $this->option('limit'));
+    $sent = $notifier->notify();
+    $this->info("Nacrta vesti: {$drafted}. Predloga u obaveštenju: {$sent}.");
+
+    return 0;
+})->purpose('Pravi nacrte vesti za predloge koji čekaju (AI) i javlja uredništvu za nove predloge');
+
+Schedule::command('suggestions:draft')->hourlyAt(40)->withoutOverlapping(30);
 
 Artisan::command('debates:intros {--limit=2}', function (DebateIntroWriter $writer) {
     $done = $writer->runPending((int) $this->option('limit'));

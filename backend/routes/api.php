@@ -144,9 +144,11 @@ Route::middleware('jwt')->group(function () {
         Route::post('/news', [AdminNewsController::class, 'store']);
         Route::patch('/news/{news}', [AdminNewsController::class, 'update']);
         Route::patch('/news/{news}/featured', [AdminNewsController::class, 'feature']);
+        Route::patch('/news/{news}/publish', [AdminNewsController::class, 'publish']);
         Route::delete('/news/{news}', [AdminNewsController::class, 'destroy']);
         Route::post('/news-suggestions/list', [AdminNewsSuggestionController::class, 'list']);
         Route::post('/news-suggestions/{suggestion}/accept', [AdminNewsSuggestionController::class, 'accept']);
+        Route::post('/news-suggestions/{suggestion}/redraft', [AdminNewsSuggestionController::class, 'redraft']);
         Route::patch('/news-suggestions/{suggestion}', [AdminNewsSuggestionController::class, 'update']);
         Route::get('/sources', [AdminSourceController::class, 'index']);
         Route::post('/sources', [AdminSourceController::class, 'store']);
