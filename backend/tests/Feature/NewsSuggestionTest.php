@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\NewsSuggestionMail;
 use App\Mail\NewsSuggestionsDigestMail;
+use App\Models\InstagramPost;
 use App\Models\News;
 use App\Models\NewsSuggestion;
 use App\Models\Organization;
@@ -200,6 +201,9 @@ class NewsSuggestionTest extends TestCase
         $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.news.id', $newsId)->assertJsonPath('counts.accepted', 1);
         $this->withJwt($this->editor)->patchJson("/api/admin/news/{$newsId}/publish")->assertOk()->assertJsonPath('status', News::PUBLISHED)->assertJsonPath('is_visible', true);
         $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 0);
+        $this->withJwt($this->editor)->getJson("/api/admin/news/{$newsId}")->assertJsonPath('social', null);
+        InstagramPost::create(['kind' => 'post', 'status' => 'published', 'scheduled_at' => now(), 'published_at' => now(), 'networks' => ['instagram', 'facebook'], 'facebook_status' => 'published', 'source_type' => 'news', 'source_id' => $newsId]);
+        $this->withJwt($this->editor)->postJson('/api/admin/news/list')->assertJsonPath('data.0.social.status', 'published')->assertJsonPath('data.0.social.networks.1', 'facebook');
         $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list', ['status' => 'dismissed'])->assertJsonPath('data.0.title', 'Kros');
         $this->withJwt($this->editor)->patchJson("/api/admin/news-suggestions/{$other->id}", ['status' => 'new'])->assertOk()->assertJsonPath('reviewer', null);
     }

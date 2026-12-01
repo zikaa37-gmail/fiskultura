@@ -21,6 +21,29 @@ export interface AdminNews {
   featured: boolean;
   author: string | null;
   updated_at: string | null;
+  social: NewsSocial | null;
+}
+
+export interface NewsSocial {
+  status: 'scheduled' | 'publishing' | 'published' | 'failed';
+  networks: ('instagram' | 'facebook')[];
+  facebook_status: string | null;
+  scheduled_at: string | null;
+  published_at: string | null;
+}
+
+export function socialState(social: NewsSocial): { label: string; tone: 'ok' | 'muted' | 'warn' } {
+  const networks = social.networks.map((network) => (network === 'instagram' ? 'Instagram' : 'Facebook')).join(' i ');
+  switch (social.status) {
+    case 'published':
+      return { label: `Na mrežama: ${networks}`, tone: 'ok' };
+    case 'scheduled':
+      return { label: `Zakazano: ${networks}`, tone: 'warn' };
+    case 'failed':
+      return { label: 'Mreže: nije uspelo', tone: 'warn' };
+    default:
+      return { label: 'Objavljuje se na mrežama', tone: 'muted' };
+  }
 }
 
 export interface AdminNewsPayload {

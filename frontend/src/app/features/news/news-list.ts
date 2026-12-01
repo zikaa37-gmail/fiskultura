@@ -15,11 +15,13 @@ import { MenuOption } from '../../shared/options-menu/options-menu';
 import { Icon } from '../../shared/icon/icon';
 import { Pagination } from '../../shared/pagination/pagination';
 import { ScrollArea } from '../../shared/scroll-area/scroll-area';
-import { AdminNews, newsState, Page } from '../admin/admin.model';
+import { AdminNews, newsState, Page, socialState } from '../admin/admin.model';
 
 const UMBRELLA_FILTER = 'sspfvs-mreza';
 const STATUS_LABELS: Record<string, string> = { draft: 'Nacrti', published: 'Objavljeno', scheduled: 'Zakazano' };
-const QUERY_KEYS = ['status', 'kategorija', 'udruzenje', 'okrug', 'godina', 'pretraga'] as const;
+const QUERY_KEYS = ['status', 'period', 'kategorija', 'udruzenje', 'okrug', 'godina', 'mesec', 'pretraga'] as const;
+
+const MONTHS = ['Januar', 'Februar', 'Mart', 'April', 'Maj', 'Jun', 'Jul', 'Avgust', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'];
 
 type NewsAction = 'view' | 'feature' | 'edit' | 'remove';
 
@@ -56,6 +58,8 @@ interface NewsRow {
             <app-news-card
               [news]="row.news"
               [state]="row.state"
+              [social]="row.admin?.social ? socialLabel(row.admin!.social!) : null"
+              [shareButton]="!!row.admin && row.admin.is_visible && !row.admin.social"
               [menu]="row.admin ? menuFor(row.admin) : null"
               [editLink]="row.admin ? ['/admin/vesti', row.admin.id] : null"
               (changed)="reload()"
@@ -77,6 +81,12 @@ interface NewsRow {
         [nextLabel]="admin() ? 'Sledeća strana' : 'Starije objave'"
         (pageChange)="goToPage($event)"
       />
+      @if (recentOnly() && info.page >= info.last_page) {
+        <div class="archive-hint mb-4">
+          <p class="muted small mb-2">Ovde su objave iz poslednja 3 meseca. Starije su u arhivi, sa pretragom po godini i mesecu.</p>
+          <button type="button" mat-stroked-button theme="tertiary" (click)="setFilter({ key: 'period', value: 'arhiva' })">Otvori arhivu</button>
+        </div>
+      }
     }
   `,
 })
@@ -100,6 +110,18 @@ export class NewsList {
     }
     return values;
   });
+  readonly #period = computed(() => {
+    const filters = this.filters();
+    const period = filters['period'];
+    if (period === 'novije' || period === 'arhiva') {
+      return period;
+    }
+    if (this.admin() || period === 'sve' || filters['godina'] || filters['mesec'] || filters['pretraga']) {
+      return null;
+    }
+    return 'novije';
+  });
+  protected readonly recentOnly = computed(() => !this.admin() && this.#period() === 'novije');
   readonly #page = computed(() => Math.max(1, Number(this.#query()?.get('strana')) || 1));
 
   readonly #organizationsResource = httpResource<Organization[]>(() => `${API_URL}/organizations`);
@@ -111,7 +133,11 @@ export class NewsList {
       .sort((a, b) => organizationLabel(a).localeCompare(organizationLabel(b), 'sr'));
     const districts = [...new Set(organizations.map((item) => item.district).filter((district): district is string => !!district))].sort((a, b) => a.localeCompare(b, 'sr'));
     const years = this.#yearsResource.hasValue() ? this.#yearsResource.value() : [];
+    const period: FilterField = this.admin()
+      ? { key: 'period', label: 'Period', allLabel: 'Sve', options: [{ value: 'novije', label: 'Poslednja 3 meseca' }, { value: 'arhiva', label: 'Arhiva (starije)' }] }
+      : { key: 'period', label: 'Period', allLabel: 'Poslednja 3 meseca', options: [{ value: 'arhiva', label: 'Arhiva (starije)' }, { value: 'sve', label: 'Sve objave' }] };
     const fields: FilterField[] = [
+      period,
       { key: 'kategorija', label: 'Kategorija', options: (Object.keys(NEWS_CATEGORY_LABELS) as NewsCategory[]).map((value) => ({ value, label: NEWS_CATEGORY_LABELS[value] })) },
       {
         key: 'udruzenje',
@@ -121,6 +147,7 @@ export class NewsList {
       },
       { key: 'okrug', label: 'Okrug', allLabel: 'Svi okruzi', options: districts.map((district) => ({ value: district, label: district })) },
       { key: 'godina', label: 'Godina', allLabel: 'Sve godine', options: years.map((year) => ({ value: `${year}`, label: `${year}` })) },
+      { key: 'mesec', label: 'Mesec', allLabel: 'Svi meseci', options: MONTHS.map((label, index) => ({ value: `${index + 1}`, label })) },
       { key: 'pretraga', label: 'Pretraga', type: 'search' },
     ];
     return this.admin()
@@ -141,6 +168,8 @@ export class NewsList {
         umbrella: organization === UMBRELLA_FILTER ? 'sspfvs' : null,
         district: filters['okrug'] || null,
         year: filters['godina'] ? Number(filters['godina']) : null,
+        month: filters['mesec'] ? Number(filters['mesec']) : null,
+        period: this.#period(),
         search: filters['pretraga'] || null,
         page: this.#page(),
         per_page: this.admin() ? 25 : 12,
@@ -177,6 +206,10 @@ export class NewsList {
 
   protected reload(): void {
     this.#resource.reload();
+  }
+
+  protected socialLabel(social: NonNullable<AdminNews['social']>): NewsCardState {
+    return socialState(social);
   }
 
   protected menuFor(item: AdminNews): MenuOption<NewsAction>[] {

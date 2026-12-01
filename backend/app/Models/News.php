@@ -19,6 +19,14 @@ class News extends Model
 
     public const PUBLISHED = 'published';
 
+    public const ARCHIVE_MONTHS = 3;
+
+    public const RECENT = 'novije';
+
+    public const ARCHIVE = 'arhiva';
+
+    public const PERIODS = [self::RECENT, self::ARCHIVE];
+
     protected function casts(): array
     {
         return [
@@ -41,6 +49,27 @@ class News extends Model
     public function scopeVisible(Builder $query): Builder
     {
         return $query->where('status', self::PUBLISHED)->where('published_at', '<=', now());
+    }
+
+    public static function archiveCutoff(): \Illuminate\Support\Carbon
+    {
+        return now()->subMonths(self::ARCHIVE_MONTHS)->startOfDay();
+    }
+
+    public function scopePeriod(Builder $query, ?string $period, ?int $month = null): Builder
+    {
+        return $query
+            ->when($period === self::RECENT, fn (Builder $inner) => $inner->where(fn (Builder $recent) => $recent
+                ->whereNull('published_at')
+                ->orWhere('published_at', '>=', self::archiveCutoff())
+                ->orWhere('featured', true)))
+            ->when($period === self::ARCHIVE, fn (Builder $inner) => $inner->where('published_at', '<', self::archiveCutoff()))
+            ->when($month, fn (Builder $inner, int $value) => $inner->whereMonth('published_at', $value));
+    }
+
+    public function socialPosts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(InstagramPost::class, 'source_id')->where('source_type', 'news');
     }
 
     public static function uniqueSlug(string $title, ?int $ignoreId = null): string
