@@ -81,6 +81,11 @@ class InstitutionImporter
                 if ($extra) {
                     $values['extra'] = [...($institution->extra ?? []), ...array_map(fn ($value) => SerbianText::latin((string) $value), $extra)];
                 }
+                if (isset($values['email']) && in_array($institution->email_source, ['kolega', 'urednik'], true)) {
+                    unset($values['email']);
+                } elseif (isset($values['email'])) {
+                    $values['email_source'] = $source === MpnSchoolImporter::SOURCE_KEY ? 'mpn' : ($source ?? 'uvoz');
+                }
                 $counts[$institution->exists ? 'updated' : 'created']++;
                 $institution->fill($values)->save();
             }

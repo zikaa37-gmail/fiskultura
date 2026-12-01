@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\AuthorRequestController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\NewsSuggestionController;
+use App\Http\Controllers\Api\ServiceInfoController;
 use App\Http\Controllers\Api\OrganizationController;
 use App\Http\Controllers\Api\InstitutionController;
 use App\Http\Controllers\Api\FacilityController;
@@ -36,6 +37,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,60');
 Route::post('/news-suggestions', [NewsSuggestionController::class, 'store'])->middleware('throttle:5,60');
+Route::match(['get', 'post'], '/service-info/unsubscribe/school/{institution}', [ServiceInfoController::class, 'unsubscribeSchool'])->name('service-info.school-unsubscribe')->middleware(['signed', 'throttle:20,1']);
+Route::match(['get', 'post'], '/service-info/unsubscribe/user/{user}', [ServiceInfoController::class, 'unsubscribeUser'])->name('service-info.user-unsubscribe')->middleware(['signed', 'throttle:20,1']);
 Route::get('/public/news-suggestions/count', [AdminNewsSuggestionController::class, 'publicCount'])->middleware('throttle:30,1');
 Route::get('/public/instagram-media/{token}.jpg', [AdminInstagramController::class, 'media'])->where('token', '[A-Za-z0-9]{40}');
 Route::get('/public/social/{network}/callback', [AdminInstagramController::class, 'callback'])->whereIn('network', ['instagram', 'facebook'])->middleware('throttle:20,10');
@@ -108,6 +111,7 @@ Route::middleware('jwt')->group(function () {
 
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::patch('/auth/me', [AuthController::class, 'updateProfile']);
+    Route::patch('/institutions/{institution}/email', [ServiceInfoController::class, 'schoolEmail'])->middleware('throttle:20,1');
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
     Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
     Route::get('/me/export', [AuthController::class, 'export']);

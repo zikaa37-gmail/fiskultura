@@ -22,6 +22,7 @@ export interface User {
   bio?: string | null;
   directory_consent: boolean;
   surveys_consent: boolean;
+  service_info?: boolean;
 }
 
 export interface TokenResponse {
@@ -44,6 +45,7 @@ export interface ProfilePayload {
   bio?: string | null;
   directory_consent?: boolean;
   surveys_consent?: boolean;
+  service_info?: boolean;
 }
 
 export interface RegisterPayload {

@@ -10,6 +10,9 @@ export interface AdminNews {
   summary: string;
   body: string | null;
   category: NewsCategory;
+  audience_level: AudienceLevel | null;
+  audience_district: string | null;
+  service_queued_at: string | null;
   organization_id: number | null;
   organization: OrganizationRef | null;
   source_url: string | null;
@@ -52,6 +55,8 @@ export interface AdminNewsPayload {
   summary: string;
   body: string | null;
   category: NewsCategory;
+  audience_level: AudienceLevel | null;
+  audience_district: string | null;
   organization_id: number | null;
   source_url: string | null;
   source_type: SourceType | null;
@@ -59,6 +64,14 @@ export interface AdminNewsPayload {
   status: NewsStatus;
   featured: boolean;
 }
+
+export type AudienceLevel = 'osnovna' | 'srednja' | 'obe';
+
+export const AUDIENCE_LEVEL_LABELS: Record<AudienceLevel, string> = {
+  osnovna: 'Osnovne škole',
+  srednja: 'Srednje škole',
+  obe: 'Osnovne i srednje škole',
+};
 
 export interface AdminOrganization extends Organization {
   parent_id: number | null;

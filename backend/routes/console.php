@@ -1,6 +1,7 @@
 <?php
 
 use App\Mail\RegulationChangesMail;
+use App\Models\Institution;
 use App\Models\Organization;
 use App\Models\OrganizationSource;
 use App\Models\Regulation;
@@ -19,6 +20,8 @@ use App\Services\Mailbox\Mailbox;
 use App\Services\Mailbox\MailboxUnavailableException;
 use App\Services\Notifications\DebatePromoter;
 use App\Services\Notifications\NewsNotifier;
+use App\Services\Notifications\ServiceInfoService;
+use App\Services\SchoolEmailFinder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schedule;
@@ -206,6 +209,40 @@ Artisan::command('notifications:send {--dry-run}', function (NewsNotifier $notif
 })->purpose('Šalje obaveštenja o istaknutim vestima i nedeljni pregled pretplatnicima');
 
 Schedule::command('notifications:send')->everyTenMinutes()->withoutOverlapping();
+
+Artisan::command('service-info:send', function (ServiceInfoService $service) {
+    $result = $service->run();
+    $this->info("Servisne informacije: u red {$result['queued']}, poslato {$result['sent']}.");
+
+    return 0;
+})->purpose('Čim se objavi takmičenje, seminar ili konkurs, šalje ga kolegama (prekidač u profilu) i školama tog nivoa i okruga (SCHOOL_MAILING)');
+
+Schedule::command('service-info:send')->everyFiveMinutes()->withoutOverlapping(30);
+
+Artisan::command('institutions:find-emails {--limit=40} {--type=}', function (SchoolEmailFinder $finder) {
+    $schools = Institution::query()
+        ->whereIn('type', $this->option('type') ? [$this->option('type')] : ['osnovna', 'srednja'])
+        ->where(fn ($query) => $query->whereNull('email')->orWhere('email', ''))
+        ->whereNotNull('website')
+        ->where('website', '!=', '')
+        ->where(fn ($query) => $query->whereNull('email_checked_at')->orWhere('email_checked_at', '<', now()->subDays(60)))
+        ->orderBy('email_checked_at')
+        ->orderBy('id')
+        ->limit((int) $this->option('limit'))
+        ->get();
+    $found = 0;
+    foreach ($schools as $school) {
+        $email = $finder->find($school);
+        $school->forceFill(['email_checked_at' => now(), ...($email ? ['email' => $email, 'email_source' => 'sajt'] : [])])->save();
+        $found += $email ? 1 : 0;
+    }
+    $missing = Institution::whereIn('type', ['osnovna', 'srednja'])->where(fn ($query) => $query->whereNull('email')->orWhere('email', ''))->count();
+    $this->info("Sajtovi škola: provereno {$schools->count()}, pronađen mejl {$found}. Škola bez mejla: {$missing}.");
+
+    return 0;
+})->purpose('Sa sajtova škola bez mejla čita kontakt mejl (sekretar ili opšti), uz poštovanje robots.txt');
+
+Schedule::command('institutions:find-emails')->hourlyAt(25)->withoutOverlapping(50);
 
 Artisan::command('regulations:check {--key=} {--no-mail}', function (PisChecker $checker) {
     $counts = ['baseline' => 0, 'same' => 0, 'changed' => 0, 'skipped' => 0, 'failed' => 0];

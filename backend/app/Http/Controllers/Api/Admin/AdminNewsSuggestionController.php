@@ -83,6 +83,8 @@ class AdminNewsSuggestionController extends Controller
                 'summary' => $draft['summary'] ?? '',
                 'body' => ($draft['body'] ?? '') ?: null,
                 'category' => $draft['category'] ?? 'vest',
+                'audience_level' => $draft['level'] ?? null,
+                'audience_district' => $draft['district'] ?? null,
                 'organization_id' => $organization?->id,
                 'source_url' => $suggestion->url,
                 'source_type' => News::sourceTypeFor($suggestion->url, $organization),

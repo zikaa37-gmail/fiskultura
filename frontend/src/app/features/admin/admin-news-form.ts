@@ -12,7 +12,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { NotificationService } from '../../core/notification.service';
 import { formatDateTime, NEWS_CATEGORY_LABELS, NewsCategory, organizationLabel, SOURCE_TYPE_LABELS, SourceType } from '../../core/content/content.model';
-import { AdminNews, AdminNewsPayload, AdminOrganization, newsState } from './admin.model';
+import { DISTRICTS } from '../../content/districts';
+import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, AudienceLevel, newsState } from './admin.model';
 
 @Component({
   selector: 'app-admin-news-form',
@@ -59,6 +60,30 @@ import { AdminNews, AdminNewsPayload, AdminOrganization, newsState } from './adm
             }
           </mat-select>
         </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Za škole</mat-label>
+          <mat-select formControlName="audience_level">
+            <mat-option [value]="null">— ne šalje se školama —</mat-option>
+            @for (option of audienceLevels; track option[0]) {
+              <mat-option [value]="option[0]">{{ option[1] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Okrug</mat-label>
+          <mat-select formControlName="audience_district">
+            <mat-option [value]="null">Cela Srbija</mat-option>
+            @for (district of districts; track district) {
+              <mat-option [value]="district">{{ district }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      @if (serviceNote(); as note) {
+        <p class="small muted mb-3">{{ note }}</p>
+      }
+
+      <div class="form-row">
         <mat-form-field appearance="outline">
           <mat-label>Organizacija (odakle je informacija)</mat-label>
           <mat-select formControlName="organization_id">
@@ -130,6 +155,8 @@ export class AdminNewsForm {
   readonly #notifications = inject(NotificationService);
 
   protected readonly categoryLabels = NEWS_CATEGORY_LABELS;
+  protected readonly audienceLevels = Object.entries(AUDIENCE_LEVEL_LABELS) as [AudienceLevel, string][];
+  protected readonly districts = DISTRICTS;
   protected readonly categories = Object.keys(NEWS_CATEGORY_LABELS) as NewsCategory[];
   protected readonly sourceLabels = SOURCE_TYPE_LABELS;
   protected readonly sourceTypes = Object.keys(SOURCE_TYPE_LABELS) as SourceType[];
@@ -138,6 +165,13 @@ export class AdminNewsForm {
 
   protected readonly isEdit = computed(() => !!this.id());
   protected readonly resource = httpResource<AdminNews>(() => (this.id() ? `${API_URL}/admin/news/${this.id()}` : undefined));
+  protected readonly serviceNote = computed(() => {
+    const item = this.resource.hasValue() ? this.resource.value() : null;
+    if (item?.service_queued_at) {
+      return `Poslato kao servisna informacija ${formatDateTime(item.service_queued_at)} (kolegama i školama sa mejlom).`;
+    }
+    return 'Takmičenja, seminari i konkursi se posle objave odmah šalju kolegama i školama izabranog nivoa i okruga. Bez izbora „Za škole” ide samo kolegama.';
+  });
   protected readonly loaded = computed(() => (this.resource.hasValue() ? this.resource.value() : null));
   readonly #organizationsResource = httpResource<AdminOrganization[]>(() => `${API_URL}/admin/organizations`);
   protected readonly organizations = computed(() =>
@@ -152,6 +186,8 @@ export class AdminNewsForm {
     summary: ['', Validators.required],
     body: [''],
     category: ['vest' as NewsCategory, Validators.required],
+    audience_level: [null as AudienceLevel | null],
+    audience_district: [null as string | null],
     organization_id: [null as number | null],
     source_url: [''],
     source_type: [null as SourceType | null],
@@ -179,6 +215,8 @@ export class AdminNewsForm {
           summary: item.summary,
           body: item.body ?? '',
           category: item.category,
+          audience_level: item.audience_level,
+          audience_district: item.audience_district,
           organization_id: item.organization_id,
           source_url: item.source_url ?? '',
           source_type: item.source_type,
