@@ -186,19 +186,13 @@ class SourceChecker
                 'url' => Str::limit($item['url'], 500, ''),
                 'url_hash' => $hash,
                 'published_on' => $item['date']?->toDateString(),
-                'excerpt' => $this->excerpt($item['excerpt']),
+                'excerpt' => NewsSuggestion::cleanExcerpt($item['excerpt']),
+                'draft_status' => NewsSuggestion::DRAFT_PENDING,
             ]);
             $created++;
         }
 
         return $created;
-    }
-
-    private function excerpt(string $html): ?string
-    {
-        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5)));
-
-        return $text === '' ? null : Str::limit($text, 500);
     }
 
     private function date(string $value): ?Carbon

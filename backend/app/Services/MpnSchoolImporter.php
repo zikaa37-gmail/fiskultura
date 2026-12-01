@@ -57,6 +57,8 @@ class MpnSchoolImporter
                 'registry_number' => trim((string) ($contact['maticniBroj'] ?? '')),
                 'pib' => trim((string) ($contact['PIB'] ?? '')),
                 'address' => $seat ? SerbianText::title($seat['ulica'] ?? '') : null,
+                'email' => $this->contactValue($contact, '/mail/i', fn (string $value) => $this->email($value)),
+                'website' => $this->contactValue($contact, '/(web|sajt|site|url|internet)/i', fn (string $value) => $this->website($value)),
                 'osnivač' => SerbianText::latin($contact['vrstaOsnivacaPoUstanovi'] ?? ''),
                 'broj lokacija (sa izdvojenim odeljenjima)' => count($own) > 1 ? (string) count($own) : null,
                 'facilities' => $classrooms > 0 ? ['sala' => array_filter(['ima' => $halls > 0, 'broj' => $halls ?: null, 'povrsina' => $area ?: null], fn ($value) => $value !== null)] : null,
@@ -65,6 +67,35 @@ class MpnSchoolImporter
         }
 
         return $rows;
+    }
+
+    private function contactValue(array $contact, string $pattern, callable $clean): ?string
+    {
+        foreach ($contact as $key => $value) {
+            if (is_string($value) && preg_match($pattern, (string) $key) && ($clean = $clean($value)) !== null) {
+                return $clean;
+            }
+        }
+
+        return null;
+    }
+
+    private function email(string $value): ?string
+    {
+        $emails = preg_match_all('/[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/i', $value, $matches) ? $matches[0] : [];
+
+        return $emails ? app(SchoolEmailFinder::class)->pick($emails) : null;
+    }
+
+    private function website(string $value): ?string
+    {
+        $value = trim($value);
+        if ($value === '' || str_contains($value, '@')) {
+            return null;
+        }
+        $url = preg_match('~^https?://~i', $value) ? $value : 'http://'.$value;
+
+        return filter_var($url, FILTER_VALIDATE_URL) && str_contains((string) parse_url($url, PHP_URL_HOST), '.') ? $url : null;
     }
 
     private function read(?string $directory, string $code, string $endpoint, string $root): array

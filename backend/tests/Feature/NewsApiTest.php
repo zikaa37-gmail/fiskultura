@@ -136,4 +136,29 @@ class NewsApiTest extends TestCase
         $this->assertContains(2024, $years);
         $this->assertSame($years, collect($years)->sortDesc()->values()->all());
     }
+
+    public function test_recent_period_hides_news_older_than_three_months_and_archive_shows_them(): void
+    {
+        News::query()->update(['featured' => false]);
+        $fresh = News::orderBy('id')->first();
+        $old = News::orderBy('id')->skip(1)->first();
+        $featuredOld = News::orderBy('id')->skip(2)->first();
+        News::query()->update(['published_at' => now()->subMonths(5)]);
+        $fresh->forceFill(['published_at' => now()->subDays(10)])->save();
+        $old->forceFill(['published_at' => now()->subMonths(4)->setMonth(now()->subMonths(4)->month)])->save();
+        $featuredOld->forceFill(['featured' => true])->save();
+
+        $recent = $this->postJson('/api/news/list', ['period' => 'novije', 'per_page' => 50])->assertOk()->json('data');
+        $this->assertEqualsCanonicalizing([$fresh->slug, $featuredOld->slug], array_column($recent, 'slug'));
+
+        $archive = $this->postJson('/api/news/list', ['period' => 'arhiva', 'per_page' => 50])->assertOk();
+        $archive->assertJsonPath('meta.total', 64);
+
+        $month = (int) $old->published_at->format('n');
+        $this->postJson('/api/news/list', ['period' => 'arhiva', 'year' => (int) $old->published_at->format('Y'), 'month' => $month, 'per_page' => 50])
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.slug', $old->slug);
+        $this->postJson('/api/news/list', ['period' => 'stare'])->assertUnprocessable();
+    }
 }

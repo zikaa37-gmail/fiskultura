@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'phone', 'role', 'member_status', 'school', 'schools', 'municipality', 'district', 'byline', 'bio', 'source', 'password'])]
+#[Fillable(['name', 'email', 'phone', 'role', 'member_status', 'school', 'schools', 'municipality', 'district', 'byline', 'bio', 'script', 'source', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -31,6 +31,12 @@ class User extends Authenticatable
     public const ROLES = [self::USER, self::AUTHOR, self::EDITOR, self::ADMIN];
 
     public const MEMBER_STATUSES = ['nastavnik-os', 'nastavnik-ss', 'pripravnik', 'student', 'penzija', 'drugo'];
+
+    public const LATIN = 'lat';
+
+    public const CYRILLIC = 'cir';
+
+    public const SCRIPTS = [self::LATIN, self::CYRILLIC];
 
     public const SOURCE_PATTERN = '/^[a-z0-9-]{2,40}$/';
 
@@ -69,6 +75,7 @@ class User extends Authenticatable
             'newsletter' => 'boolean',
             'newsletter_unsubscribed_at' => 'datetime',
             'newsletter_reminded_at' => 'datetime',
+            'service_info' => 'boolean',
             'author_requested_at' => 'datetime',
             'last_active_at' => 'datetime',
             'password' => 'hashed',

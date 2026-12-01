@@ -376,6 +376,12 @@ const allRoutes: Routes = [
     loadComponent: () => import('./features/notifications/newsletter-status').then((m) => m.NewsletterStatus),
   },
   {
+    path: 'servisne-informacije',
+    title: 'Servisne informacije — Fiskultura',
+    data: { seo: { noindex: true } },
+    loadComponent: () => import('./features/notifications/service-info-status').then((m) => m.ServiceInfoStatus),
+  },
+  {
     path: 'obavestenja',
     title: 'Obaveštenja mejlom — Fiskultura',
     data: {

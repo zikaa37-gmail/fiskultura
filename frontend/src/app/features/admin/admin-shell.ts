@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { MailboxStatusService } from '../../core/inbox/mailbox-status.service';
+import { SuggestionsStatusService } from '../../core/inbox/suggestions-status.service';
 import { AdminNavService } from '../../layout/admin-nav.service';
 import { Icon, IconName } from '../../shared/icon/icon';
 
@@ -12,6 +13,8 @@ interface AdminLink {
   exact?: boolean;
   editorOnly?: boolean;
   mail?: boolean;
+  suggestions?: boolean;
+  drafts?: boolean;
 }
 
 interface AdminGroup {
@@ -52,6 +55,12 @@ interface AdminGroup {
                       @if (link.mail && mailbox.unread()) {
                         <span class="admin-nav-count" [attr.aria-label]="'nepročitanih: ' + mailbox.unread()">{{ mailbox.unread() }}</span>
                       }
+                      @if (link.suggestions && suggestions.suggestions()) {
+                        <span class="admin-nav-count" [attr.aria-label]="'za obradu: ' + suggestions.suggestions()">{{ suggestions.suggestions() }}</span>
+                      }
+                      @if (link.drafts && suggestions.drafts()) {
+                        <span class="admin-nav-count" [attr.aria-label]="'nacrta: ' + suggestions.drafts()">{{ suggestions.drafts() }}</span>
+                      }
                     </a>
                   }
                 </div>
@@ -75,8 +84,8 @@ export class AdminShell {
     {
       title: 'Vesti',
       links: [
-        { route: 'vesti', label: 'Vesti', icon: 'news', editorOnly: true },
-        { route: 'predlozi', label: 'Predlozi vesti', icon: 'checklist', editorOnly: true },
+        { route: 'vesti', label: 'Vesti', icon: 'news', editorOnly: true, drafts: true },
+        { route: 'predlozi', label: 'Predlozi vesti', icon: 'checklist', editorOnly: true, suggestions: true },
         { route: 'izvori', label: 'Izvori organizacija', icon: 'link', editorOnly: true },
       ],
     },
@@ -106,6 +115,7 @@ export class AdminShell {
   ];
 
   protected readonly mailbox = inject(MailboxStatusService);
+  protected readonly suggestions = inject(SuggestionsStatusService);
 
   constructor() {
     this.adminNav.available.set(true);

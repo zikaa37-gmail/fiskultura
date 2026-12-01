@@ -15,7 +15,9 @@ Osnova: `/api`. Odgovori su JSON, ključevi `snake_case`. Greške validacije: `4
 | POST | `/auth/refresh` | javno | `refresh_token` → nov par tokena (stari refresh se poništava) |
 | POST | `/auth/logout` | javno | `refresh_token` → poništava ga |
 | GET | `/auth/me` | `jwt` | trenutni korisnik |
-| PATCH | `/auth/me` | `jwt` | ime, škola, opština, okrug; `newsletter` (da/ne, pregled novosti dva puta mesečno) |
+| PATCH | `/auth/me` | `jwt` | ime, škola, opština, okrug; `newsletter` (da/ne, pregled novosti dva puta mesečno); `service_info` (da/ne, servisne informacije mejlom) |
+| PATCH | `/auth/me/script` | `jwt` | `script`: `lat` / `cir` — pismo prikaza, pamti se u profilu (`user.script`) |
+| PATCH | `/institutions/{id}/email` | `jwt`, 20/min | `email` škole za servisne informacije (sekretarijat ili opšti); sme kolega kome je škola u profilu (`email_source = kolega`) ili urednik |
 | POST | `/auth/change-password` | `jwt` | `current_password`, `password` (+ potvrda), poništava sve sesije |
 | POST | `/auth/logout-all` | `jwt` | poništava sve refresh tokene (odjava sa svih uređaja) |
 | GET | `/me/export` | `jwt` | moji podaci: nalog, prijava na obaveštenja, moja pitanja (JSON) |
@@ -40,7 +42,7 @@ Middleware: `jwt` (bearer access token, odbija blokirane), `role:editor,admin` (
 
 | Metod | Ruta | Opis |
 |---|---|---|
-| POST | `/news/list` | `category`, `organization` (slug), `umbrella` (slug krovne — ona i članice), `district` (okrug organizacije), `year`, `search`, `featured`, `page`, `per_page` (≤ 50) → `{ data, meta: { page, per_page, total, last_page } }`; samo objavljene, najnovije prve |
+| POST | `/news/list` | `category`, `organization` (slug), `umbrella` (slug krovne — ona i članice), `district` (okrug organizacije), `year`, `month`, `period` (`novije` = poslednja 3 meseca i istaknute, `arhiva` = starije; frontend šalje `novije` dok nije izabrana godina, mesec ili pretraga), `search`, `featured`, `page`, `per_page` (≤ 50) → `{ data, meta: { page, per_page, total, last_page } }`; samo objavljene, najnovije prve |
 | GET | `/news/years` | godine za koje postoje objave |
 | GET | `/news/{slug}` | vest sa `body` i `related` (3 iz iste organizacije ili kategorije) |
 | GET | `/organizations` | sve organizacije sa `parent` i `news_count` |
@@ -60,14 +62,18 @@ postojeće organizacije po slug-u i vesti po izvoru + naslovu se preskaču).
 
 | Metod | Ruta | Uloga | Opis |
 |---|---|---|---|
-| POST | `/admin/news/list` | editor, admin | `status` (draft / published / scheduled), `category`, `organization_id`, `organization`, `umbrella`, `district`, `year`, `search`, `page`, `per_page`; nacrti prvi |
+| POST | `/admin/news/list` | editor, admin | `status` (draft / published / scheduled), `period` (`novije` = poslednja 3 meseca / `arhiva`), `month`, `category`, `organization_id`, `organization`, `umbrella`, `district`, `year`, `search`, `page`, `per_page`; uz listu `counts` (draft, published, scheduled, empty_drafts); svaka vest nosi `social` (poslednja objava na mrežama: `status`, `networks`) |
 | GET | `/admin/news/{id}` | editor, admin | vest sa svim poljima (`status`, `is_visible`, `author`) |
 | POST | `/admin/news` | editor, admin | nova vest; `slug` iz naslova ako nije zadat; `published_at` prazno + objavljeno = sada, budućnost = zakazano; autor = prijavljeni |
 | PATCH | `/admin/news/{id}` | editor, admin | izmena |
+| PATCH | `/admin/news/{id}/publish` | editor, admin | objavljuje nacrt (mora imati sažetak) |
+| POST | `/admin/news/{id}/write` | editor, admin, 20/min | AI dopunjuje nacrt: sažetak i tekst ako fale, naslov ako je ćirilicom ili velikim slovima, nivo i okrug; postojeći tekst ne dira; vraća vest i `filled` |
 | DELETE | `/admin/news/{id}` | editor, admin | brisanje |
-| POST | `/admin/news-suggestions/list` | editor, admin | red predloga vesti: `status` (`new` podrazumevano / `accepted` / `dismissed`), `origin` (`feed` / `form`), `organization`, `search`, `page`; uz listu `counts` po stanju |
-| POST | `/admin/news-suggestions/{id}/accept` | editor, admin | pravi nacrt vesti (naslov, organizacija, izvor, datum originala) i vraća `news_id`; sažetak urednik piše sam |
-| PATCH | `/admin/news-suggestions/{id}` | editor, admin | `status`: `dismissed` (odbaci) ili `new` (vrati u red) |
+| POST | `/admin/news-suggestions/list` | editor, admin | red predloga vesti: `status` (`open` podrazumevano = čekaju ili imaju nacrt vesti / `new` / `accepted` / `dismissed`), `category`, `origin` (`feed` / `form`), `organization`, `search`, `page`; uz listu `counts` po stanju; predlog nosi `category`, `draft` (naslov i sažetak nacrta) i `draft_status` |
+| POST | `/admin/news-suggestions/{id}/accept` | editor, admin | pravi vest u stanju nacrta iz AI nacrta predloga (naslov, sažetak, tekst, vrsta, organizacija, izvor, datum originala; bez AI nacrt pravi iz izvora) i vraća `news_id` i `suggestion` |
+| POST | `/admin/news-suggestions/{id}/redraft` | editor, admin | ponovo piše AI nacrt za predlog koji čeka |
+| GET | `/admin/news-suggestions/pending` | editor, admin | broj predloga „Za obradu” za bedž (`open`) i, ako su podešeni `REMOTE_SUGGESTIONS_URL` i `SUGGESTIONS_COUNT_TOKEN`, broj sa produkcije (`remote.open`, `remote.url`; keš 5 min) |
+| PATCH | `/admin/news-suggestions/{id}` | editor, admin | `status`: `dismissed` (odbaci) ili `new` (vrati u red); `relevant`: `true` / `false` (ručno ispravlja AI procenu „za portal”) |
 | GET | `/admin/sources` | editor, admin | izvori organizacija (sajt / rss / facebook / instagram / youtube, praćenje `auto` / `manual`, poslednja provera) |
 | POST / PATCH / DELETE | `/admin/sources[/{id}]` | editor, admin | unos, izmena i brisanje izvora; Facebook i Instagram samo ručno |
 | POST | `/admin/sources/{id}/check` | editor, admin | proveri izvor odmah (isto što i `sources:check`) |
@@ -142,9 +148,12 @@ imaju datum provere; posle 6 meseci, i leti ako nisu provereni od juna, stoje u 
 
 | Metod | Ruta | Pristup | Opis |
 |---|---|---|---|
-| POST | `/news-suggestions` | javno (5 na sat) | „Pošalji objavu”: `organization_id` ili `sender_organization`, `title`, `url` ili `excerpt`, `sender_name`, `sender_email`, prazno `website`; mejl i notifikacija urednicima, ista adresa se ne prima dva puta |
+| POST | `/news-suggestions` | javno (5 na sat) | „Pošalji objavu”: `organization_id` ili `sender_organization`, `title`, `url` ili `excerpt`, `sender_name`, `sender_email`, prazno `website`; mejl i notifikacija urednicima i adresama iz `NEWS_SUGGESTIONS_NOTIFY`, AI nacrt posle odgovora, ista adresa se ne prima dva puta |
 | GET, POST | `/newsletter/unsubscribe/{user}` | potpisan link (20/min) | odjava od pregleda novosti (`newsletter = false`); GET vodi na `/newsletter?stanje=odjava`, POST je „one-click” iz `List-Unsubscribe` |
 | GET | `/newsletter/resubscribe/{user}` | potpisan link, važi 60 dana | ponovo uključuje pregled (iz podsetnika na 6 meseci), vodi na `/newsletter?stanje=prijava` |
+| GET, POST | `/service-info/unsubscribe/school/{id}` | potpisan link | škola se odjavljuje od servisnih informacija (`mailing_unsubscribed_at`), vodi na `/servisne-informacije?stanje=skola-odjava` |
+| GET, POST | `/service-info/unsubscribe/user/{id}` | potpisan link | korisnik isključuje servisne informacije (`service_info = false`) |
+| GET | `/public/news-suggestions/count` | zaglavlje `X-Suggestions-Token` (30/min) | `{ open }` za bedž na lokalu; bez ispravnog tokena 404 |
 | POST | `/contact` | javno (5 na sat) | `name`, `email`, `topic` (`pitanje`, `greska`, `predlog`, `saradnja`, `drugo`), `message`, prazno polje `website`; mejl urednicima i adminima, odgovor ide pošiljaocu (`Reply-To`) |
 
 ## Pitanja i odgovori (#40)

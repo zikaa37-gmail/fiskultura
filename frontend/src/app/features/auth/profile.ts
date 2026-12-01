@@ -22,6 +22,8 @@ import {
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { NotificationService } from '../../core/notification.service';
 import { THEME_OPTIONS, ThemeService } from '../../core/theme.service';
+import { SCRIPT_OPTIONS, ScriptService } from '../../core/script/script.service';
+import { SchoolEmailRow } from './school-email-row';
 import { DISTRICTS } from '../../content/districts';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
 import { Icon } from '../../shared/icon/icon';
@@ -33,7 +35,7 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
 
 @Component({
   selector: 'app-profile',
-  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, MatCheckboxModule, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField],
+  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, MatCheckboxModule, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -166,6 +168,24 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
                   >Dva puta mesečno: seminari, takmičenja, vesti iz prosvete i tekstovi kolega, sa linkovima na portal.</span
                 >
               </mat-checkbox>
+              <mat-checkbox formControlName="service_info">
+                Šalji mi servisne informacije
+                <span class="small muted consent-note"
+                  >Mejl čim objavimo takmičenje, seminar ili konkurs za vaš nivo škole i okrug, da ništa ne propustite.</span
+                >
+              </mat-checkbox>
+              @if (schoolIds().length) {
+                <div class="mb-3">
+                  <h3 class="mb-1">Mejl škole za servisne informacije</h3>
+                  <p class="small muted mb-2">
+                    Takmičenja i seminari idu i školama, na mejl sekretarijata, za aktiv fizičkog. Ako škola nema mejl kod nas,
+                    upišite ga.
+                  </p>
+                  @for (id of schoolIds(); track id) {
+                    <app-school-email-row class="mb-2" [institutionId]="id" />
+                  }
+                </div>
+              }
               <button type="submit" mat-flat-button [disabled]="busy()">Sačuvaj podatke</button>
             </form>
 
@@ -185,6 +205,22 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
                 >
                   @for (option of themeOptions; track option.value) {
                     <mat-button-toggle [value]="option.value">{{ option.label }}</mat-button-toggle>
+                  }
+                </mat-button-toggle-group>
+                <h3 class="mb-1">Pismo</h3>
+                <p class="small muted mb-2">
+                  Pismo se pamti u profilu i važi na svakom uređaju na kome ste prijavljeni. Menja se i dugmetom u
+                  zaglavlju.
+                </p>
+                <mat-button-toggle-group
+                  class="theme-toggle"
+                  hideSingleSelectionIndicator
+                  [value]="script.script()"
+                  (change)="script.set($event.value)"
+                  aria-label="Pismo"
+                >
+                  @for (option of scriptOptions; track option.value) {
+                    <mat-button-toggle [value]="option.value"><span translate="no">{{ option.label }}</span></mat-button-toggle>
                   }
                 </mat-button-toggle-group>
               </div>
@@ -267,6 +303,9 @@ export class Profile {
 
   protected readonly roleLabels = ROLE_LABELS;
   protected readonly themeOptions = THEME_OPTIONS;
+  protected readonly script = inject(ScriptService);
+  protected readonly scriptOptions = SCRIPT_OPTIONS;
+  protected readonly schoolIds = computed(() => (this.auth.currentUser()?.schools ?? []).map((school) => school.institution_id).filter((id): id is number => !!id));
   protected readonly statuses = MEMBER_STATUSES;
   protected readonly statusLabels = MEMBER_STATUS_LABELS;
   protected pickSchool(school: Institution): void {
@@ -314,6 +353,7 @@ export class Profile {
     directory_consent: [false],
     surveys_consent: [false],
     newsletter: [true],
+    service_info: [true],
   });
 
   protected readonly passwordForm = this.#formBuilder.group({
@@ -366,6 +406,7 @@ export class Profile {
         directory_consent: value.directory_consent,
         surveys_consent: value.surveys_consent,
         newsletter: value.newsletter,
+        service_info: value.service_info,
       })
       .subscribe({
         next: () => {
@@ -468,6 +509,7 @@ export class Profile {
       directory_consent: !!user.directory_consent,
       surveys_consent: !!user.surveys_consent,
       newsletter: user.newsletter ?? true,
+      service_info: user.service_info ?? true,
     });
   }
 }

@@ -203,6 +203,7 @@ class AuthController extends Controller
             'directory_consent' => ['sometimes', 'boolean'],
             'surveys_consent' => ['sometimes', 'boolean'],
             'newsletter' => ['sometimes', 'boolean'],
+            'service_info' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();
@@ -214,6 +215,10 @@ class AuthController extends Controller
             ]);
         }
         unset($data['newsletter']);
+        if (array_key_exists('service_info', $data)) {
+            $user->forceFill(['service_info' => $data['service_info']]);
+            unset($data['service_info']);
+        }
         $user->fill(Arr::except($data, ['directory_consent', 'surveys_consent']));
 
         foreach (['directory_consent', 'surveys_consent'] as $consent) {
@@ -226,6 +231,14 @@ class AuthController extends Controller
         $user->save();
 
         return response()->json($this->presentUser($user));
+    }
+
+    public function updateScript(Request $request)
+    {
+        $data = $request->validate(['script' => ['required', Rule::in(User::SCRIPTS)]]);
+        $request->user()->forceFill(['script' => $data['script']])->save();
+
+        return response()->json($this->presentUser($request->user()));
     }
 
     public function changePassword(Request $request)
@@ -341,9 +354,11 @@ class AuthController extends Controller
             'district' => $user->district,
             'byline' => $user->byline,
             'bio' => $user->bio,
+            'script' => $user->script ?? User::LATIN,
             'directory_consent' => $user->directory_consent_at !== null,
             'surveys_consent' => $user->surveys_consent_at !== null,
             'newsletter' => (bool) ($user->newsletter ?? true),
+            'service_info' => (bool) ($user->service_info ?? true),
         ];
     }
 }

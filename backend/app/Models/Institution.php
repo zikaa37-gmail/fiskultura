@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['type', 'name', 'place', 'municipality', 'district', 'region', 'address', 'postal_code', 'phone', 'email', 'website', 'fax', 'director', 'pib', 'registry_number', 'bank_accounts', 'extra', 'facilities', 'facilities_origin', 'facilities_source', 'facilities_updated_at', 'facilities_updated_by', 'source'])]
+#[Fillable(['type', 'name', 'place', 'municipality', 'district', 'region', 'address', 'postal_code', 'phone', 'email', 'email_source', 'email_checked_at', 'mailing_unsubscribed_at', 'website', 'fax', 'director', 'pib', 'registry_number', 'bank_accounts', 'extra', 'facilities', 'facilities_origin', 'facilities_source', 'facilities_updated_at', 'facilities_updated_by', 'source'])]
 class Institution extends Model
 {
     public const PRIMARY = 'osnovna';
@@ -24,7 +24,7 @@ class Institution extends Model
 
     protected function casts(): array
     {
-        return ['extra' => 'array', 'facilities' => 'array', 'facilities_origin' => 'array', 'facilities_updated_at' => 'datetime'];
+        return ['extra' => 'array', 'facilities' => 'array', 'facilities_origin' => 'array', 'facilities_updated_at' => 'datetime', 'email_checked_at' => 'datetime', 'mailing_unsubscribed_at' => 'datetime'];
     }
 
     protected static function booted(): void

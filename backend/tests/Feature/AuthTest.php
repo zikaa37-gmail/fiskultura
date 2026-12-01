@@ -161,6 +161,19 @@ class AuthTest extends TestCase
             ->assertJsonPath('role', 'user');
     }
 
+    public function test_script_choice_is_saved_in_profile(): void
+    {
+        $user = User::where('email', 'korisnik@fiskultura.test')->firstOrFail();
+
+        $this->patchJson('/api/auth/me/script', ['script' => 'cir'])->assertUnauthorized();
+        $this->withJwt($user)->getJson('/api/auth/me')->assertJsonPath('script', 'lat');
+        $this->withJwt($user)->patchJson('/api/auth/me/script', ['script' => 'grc'])->assertUnprocessable();
+        $this->withJwt($user)->patchJson('/api/auth/me/script', ['script' => 'cir'])->assertOk()->assertJsonPath('script', 'cir');
+
+        $this->assertSame('cir', $user->fresh()->script);
+        $this->postJson('/api/auth/login', ['email' => 'korisnik@fiskultura.test', 'password' => UserSeeder::DEV_PASSWORD])->assertJsonPath('user.script', 'cir');
+    }
+
     public function test_blocked_user_cannot_use_token_or_log_in(): void
     {
         $user = User::where('email', 'korisnik@fiskultura.test')->firstOrFail();
