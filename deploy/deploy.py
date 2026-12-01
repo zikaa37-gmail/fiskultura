@@ -6,7 +6,9 @@
     python deploy/deploy.py --frontend      # samo ponovni prerender i upload frontenda (npr. posle novih vesti)
     python deploy/deploy.py --seed          # i db:seed (u produkciji samo osnovni podaci, bez probnih naloga)
     python deploy/deploy.py --check-links   # i provera linkova udruženja (organizations:check-links, 1–3 min)
-    python deploy/deploy.py --institutions  # i uvoz ustanova (institutions.json + škole iz otvorenih podataka MPN)
+    python deploy/deploy.py --institutions  # i uvoz ustanova (institutions.json + škole iz otvorenih podataka MPN), korak po korak
+    python deploy/deploy.py --school-emails # i mejlovi iz podataka MPN samo za škole koje ih još nemaju
+    python deploy/deploy.py --import-only --school-emails  # samo uvoz, bez slanja koda
     python deploy/deploy.py --users         # i nalozi iz DEPLOY_USERS (email:uloga:Ime, zarezom) sa DEPLOY_USERS_PASSWORD
 
 Dva prolaza: prvo backend (raspakivanje, migracije, seed), pa frontend build čije se stranice prerenderuju iz već
@@ -133,8 +135,36 @@ def ship(env: dict, lines: list[str], app_dir: str, web_dir: str, app_folder: st
             result = json.loads(response.read().decode('utf-8'))
     except urllib.error.HTTPError as error:
         result = {'ok': False, 'error': f'HTTP {error.code}: {error.read()[:300].decode("utf-8", "replace")}'}
+    except (urllib.error.URLError, TimeoutError) as error:
+        result = {'ok': False, 'error': str(error)}
     print('  ', result)
+    if not result.get('ok'):
+        remove_unpacker(env, f'{web_dir}/{unpacker_name}')
     return result
+
+
+def remove_unpacker(env: dict, remote: str) -> None:
+    try:
+        ftp = ftplib.FTP(timeout=60)
+        ftp.connect(env['FTP_HOST'], int(env.get('FTP_PORT') or 21))
+        ftp.login(env['FTP_USER'], env['FTP_PASSWORD'])
+        ftp.delete(remote)
+        ftp.quit()
+    except ftplib.all_errors:
+        pass
+
+
+def import_steps(args: set) -> list[str]:
+    steps = ['portal', 'mpn:srednja', 'mpn:osnovna'] if '--institutions' in args else []
+    if '--school-emails' in args:
+        steps += ['emails:srednja', 'emails:osnovna']
+    return steps
+
+
+def run_imports(env: dict, lines: list[str], app_dir: str, web_dir: str, app_folder: str, steps: list[str]) -> None:
+    for step in steps:
+        print(f'==> Uvoz: {step}')
+        ship(env, lines, app_dir, web_dir, app_folder, [], {'seed': '0', 'admin_email': '', 'admin_password': '', 'check_links': '0', 'users': '[]', 'import': step})
 
 
 def main() -> int:
@@ -158,6 +188,10 @@ def main() -> int:
     frontend_only = '--frontend' in args
     tests = ['--skip-tests'] if '--skip-tests' in args else []
 
+    if '--import-only' in args:
+        run_imports(env, lines, app_dir, web_dir, app_folder, import_steps(args))
+        return 0
+
     if not frontend_only:
         if build:
             run_build(['--backend', *tests])
@@ -170,11 +204,11 @@ def main() -> int:
             'admin_email': env.get('DEPLOY_ADMIN_EMAIL', ''),
             'admin_password': env.get('DEPLOY_ADMIN_PASSWORD', ''),
             'check_links': '1' if '--check-links' in args else '0',
-            'institutions': '1' if '--institutions' in args else '0',
             'users': json.dumps(deploy_users(env)) if '--users' in args else '[]',
         })
         if not result.get('ok'):
             return 1
+        run_imports(env, lines, app_dir, web_dir, app_folder, import_steps(args))
 
     if build:
         run_build(['--frontend'], {'SSR_API_ORIGIN': base})
@@ -187,7 +221,7 @@ def main() -> int:
         (web_zip, f'{web_dir}/_deploy-web.zip'),
         (index.encode('utf-8'), f'{web_dir}/index.php'),
         (DEPLOY / 'htaccess-production', f'{web_dir}/.htaccess'),
-    ], {'seed': '0', 'admin_email': '', 'admin_password': '', 'check_links': '0', 'institutions': '0', 'users': '[]'})
+    ], {'seed': '0', 'admin_email': '', 'admin_password': '', 'check_links': '0', 'users': '[]'})
     if not result.get('ok'):
         return 1
 

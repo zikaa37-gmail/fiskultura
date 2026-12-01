@@ -117,11 +117,20 @@ try {
             $result['links'] = trim($console->output()) ?: 'ok';
         }
 
-        if (($_POST['institutions'] ?? '') === '1') {
+        $import = (string) ($_POST['import'] ?? '');
+        if ($import !== '') {
             set_time_limit(600);
-            $console->call('institutions:import', ['file' => $laravel->databasePath('data/institutions.json'), '--source' => 'portal']);
-            $console->call('institutions:import-mpn');
-            $result['institutions'] = trim($console->output()) ?: 'ok';
+            [$step, $type] = array_pad(explode(':', $import, 2), 2, '');
+            try {
+                if ($step === 'portal') {
+                    $console->call('institutions:import', ['file' => $laravel->databasePath('data/institutions.json'), '--source' => 'portal']);
+                } elseif (in_array($step, ['mpn', 'emails'], true) && in_array($type, ['osnovna', 'srednja'], true)) {
+                    $console->call('institutions:import-mpn', ['--type' => $type, '--timeout' => 100, ...($step === 'emails' ? ['--emails' => true] : [])]);
+                }
+                $result['import'] = trim($console->output()) ?: 'ok';
+            } catch (Throwable $exception) {
+                $result['import'] = 'greška: '.$exception->getMessage();
+            }
         }
 
         if (($_POST['admin_email'] ?? '') !== '' && ($_POST['admin_password'] ?? '') !== '') {

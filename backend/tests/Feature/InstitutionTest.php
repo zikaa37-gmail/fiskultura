@@ -91,6 +91,29 @@ class InstitutionTest extends TestCase
         $this->assertSame(\App\Services\MpnSchoolImporter::SOURCE, $school->facilities_source);
     }
 
+    public function test_mpn_email_import_fills_only_schools_without_email(): void
+    {
+        $directory = storage_path('framework/testing/mpn-emails');
+        @mkdir($directory, 0777, true);
+        $without = Institution::create(['type' => 'osnovna', 'name' => 'OŠ „Aca Aleksić”', 'place' => 'Aleksandrovac', 'registry_number' => '07100060', 'region' => 'Srbija']);
+        $byName = Institution::create(['type' => 'osnovna', 'name' => 'OŠ „Sveti Sava”', 'place' => 'Beograd', 'region' => 'Srbija']);
+        $own = Institution::create(['type' => 'osnovna', 'name' => 'OŠ „Njegoš”', 'place' => 'Niš', 'registry_number' => '07200011', 'region' => 'Srbija', 'email' => 'sekretar@njegos.test', 'email_source' => 'kolega']);
+        file_put_contents("{$directory}/oo.json", json_encode(['KontaktPodaci' => [
+            ['nazivUstanove' => 'ОШ "Аца Алексић"', 'opstina' => 'АЛЕКСАНДРОВАЦ', 'mesto' => 'АЛЕКСАНДРОВАЦ', 'maticniBroj' => '07100060', 'email' => 'skola@aca.test', 'webSajt' => 'www.aca.test'],
+            ['nazivUstanove' => 'ОШ "Свети Сава"', 'opstina' => 'ВРАЧАР', 'mesto' => 'БЕОГРАД (ВРАЧАР)', 'maticniBroj' => '07018843', 'email' => 'skola@sava.test'],
+            ['nazivUstanove' => 'ОШ "Његош"', 'opstina' => 'НИШ', 'mesto' => 'НИШ', 'maticniBroj' => '07200011', 'email' => 'drugi@njegos.test'],
+            ['nazivUstanove' => 'ОШ "Нова"', 'opstina' => 'НИШ', 'mesto' => 'НИШ', 'maticniBroj' => '07200099', 'email' => 'nova@nova.test'],
+        ]]));
+        $count = Institution::count();
+
+        $this->artisan('institutions:import-mpn', ['--dir' => $directory, '--emails' => true, '--type' => 'osnovna'])->assertSuccessful();
+
+        $this->assertSame(['skola@aca.test', 'mpn', 'http://www.aca.test'], [$without->fresh()->email, $without->fresh()->email_source, $without->fresh()->website]);
+        $this->assertSame('skola@sava.test', $byName->fresh()->email);
+        $this->assertSame(['sekretar@njegos.test', 'kolega'], [$own->fresh()->email, $own->fresh()->email_source]);
+        $this->assertSame($count, Institution::count());
+    }
+
     public function test_search_works_without_diacritics_and_in_cyrillic(): void
     {
         $this->getJson('/api/institutions/search?q=vuk cacak')->assertOk()->assertJsonCount(1)->assertJsonPath('0.label', 'OŠ „Vuk Karadžić”, Čačak');
