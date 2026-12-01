@@ -47,6 +47,9 @@
       <app-script-toggle class="script-toggle-top" />
       @if (auth.currentUser(); as user) {
         <app-mail-badge />
+        @if (auth.isEditor()) {
+          <app-suggestions-badge />
+        }
         <a
           class="bell-button"
           routerLink="/notifikacije"

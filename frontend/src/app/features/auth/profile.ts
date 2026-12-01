@@ -23,6 +23,7 @@ import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { NotificationService } from '../../core/notification.service';
 import { THEME_OPTIONS, ThemeService } from '../../core/theme.service';
 import { SCRIPT_OPTIONS, ScriptService } from '../../core/script/script.service';
+import { SchoolEmailRow } from './school-email-row';
 import { DISTRICTS } from '../../content/districts';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
 import { Icon } from '../../shared/icon/icon';
@@ -34,7 +35,7 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
 
 @Component({
   selector: 'app-profile',
-  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, MatCheckboxModule, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField],
+  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, MatCheckboxModule, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -161,6 +162,24 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
                   >Povremeni mejl kad struka treba da kaže svoje mišljenje.</span
                 >
               </mat-checkbox>
+              <mat-checkbox formControlName="service_info">
+                Šalji mi servisne informacije
+                <span class="small muted consent-note"
+                  >Mejl čim objavimo takmičenje, seminar ili konkurs za vaš nivo škole i okrug, da ništa ne propustite.</span
+                >
+              </mat-checkbox>
+              @if (schoolIds().length) {
+                <div class="mb-3">
+                  <h3 class="mb-1">Mejl škole za servisne informacije</h3>
+                  <p class="small muted mb-2">
+                    Takmičenja i seminari idu i školama, na mejl sekretarijata, za aktiv fizičkog. Ako škola nema mejl kod nas,
+                    upišite ga.
+                  </p>
+                  @for (id of schoolIds(); track id) {
+                    <app-school-email-row class="mb-2" [institutionId]="id" />
+                  }
+                </div>
+              }
               <button type="submit" mat-flat-button [disabled]="busy()">Sačuvaj podatke</button>
             </form>
 
@@ -280,6 +299,7 @@ export class Profile {
   protected readonly themeOptions = THEME_OPTIONS;
   protected readonly script = inject(ScriptService);
   protected readonly scriptOptions = SCRIPT_OPTIONS;
+  protected readonly schoolIds = computed(() => (this.auth.currentUser()?.schools ?? []).map((school) => school.institution_id).filter((id): id is number => !!id));
   protected readonly statuses = MEMBER_STATUSES;
   protected readonly statusLabels = MEMBER_STATUS_LABELS;
   protected pickSchool(school: Institution): void {
@@ -326,6 +346,7 @@ export class Profile {
     bio: [''],
     directory_consent: [false],
     surveys_consent: [false],
+    service_info: [true],
   });
 
   protected readonly passwordForm = this.#formBuilder.group({
@@ -377,6 +398,7 @@ export class Profile {
         ...(this.auth.isStaff() ? { byline: value.byline.trim() || null, bio: value.bio.trim() || null } : {}),
         directory_consent: value.directory_consent,
         surveys_consent: value.surveys_consent,
+        service_info: value.service_info,
       })
       .subscribe({
         next: () => {
@@ -478,6 +500,7 @@ export class Profile {
       bio: user.bio ?? '',
       directory_consent: !!user.directory_consent,
       surveys_consent: !!user.surveys_consent,
+      service_info: user.service_info ?? true,
     });
   }
 }

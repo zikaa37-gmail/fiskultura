@@ -10,6 +10,9 @@ export interface AdminNews {
   summary: string;
   body: string | null;
   category: NewsCategory;
+  audience_level: AudienceLevel | null;
+  audience_district: string | null;
+  service_queued_at: string | null;
   organization_id: number | null;
   organization: OrganizationRef | null;
   source_url: string | null;
@@ -21,6 +24,29 @@ export interface AdminNews {
   featured: boolean;
   author: string | null;
   updated_at: string | null;
+  social: NewsSocial | null;
+}
+
+export interface NewsSocial {
+  status: 'scheduled' | 'publishing' | 'published' | 'failed';
+  networks: ('instagram' | 'facebook')[];
+  facebook_status: string | null;
+  scheduled_at: string | null;
+  published_at: string | null;
+}
+
+export function socialState(social: NewsSocial): { label: string; tone: 'ok' | 'muted' | 'warn' } {
+  const networks = social.networks.map((network) => (network === 'instagram' ? 'Instagram' : 'Facebook')).join(' i ');
+  switch (social.status) {
+    case 'published':
+      return { label: `Na mrežama: ${networks}`, tone: 'ok' };
+    case 'scheduled':
+      return { label: `Zakazano: ${networks}`, tone: 'warn' };
+    case 'failed':
+      return { label: 'Mreže: nije uspelo', tone: 'warn' };
+    default:
+      return { label: 'Objavljuje se na mrežama', tone: 'muted' };
+  }
 }
 
 export interface AdminNewsPayload {
@@ -29,6 +55,8 @@ export interface AdminNewsPayload {
   summary: string;
   body: string | null;
   category: NewsCategory;
+  audience_level: AudienceLevel | null;
+  audience_district: string | null;
   organization_id: number | null;
   source_url: string | null;
   source_type: SourceType | null;
@@ -36,6 +64,14 @@ export interface AdminNewsPayload {
   status: NewsStatus;
   featured: boolean;
 }
+
+export type AudienceLevel = 'osnovna' | 'srednja' | 'obe';
+
+export const AUDIENCE_LEVEL_LABELS: Record<AudienceLevel, string> = {
+  osnovna: 'Osnovne škole',
+  srednja: 'Srednje škole',
+  obe: 'Osnovne i srednje škole',
+};
 
 export interface AdminOrganization extends Organization {
   parent_id: number | null;

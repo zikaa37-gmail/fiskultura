@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-#[Fillable(['slug', 'title', 'summary', 'body', 'category', 'organization_id', 'source_url', 'source_type', 'source_published_at', 'status', 'published_at', 'featured', 'cover_image', 'author_id'])]
+#[Fillable(['slug', 'title', 'summary', 'body', 'category', 'audience_level', 'audience_district', 'organization_id', 'source_url', 'source_type', 'source_published_at', 'status', 'published_at', 'featured', 'cover_image', 'author_id'])]
 class News extends Model
 {
     public const CATEGORIES = ['vest', 'seminar', 'takmicenje', 'propis', 'konkurs', 'saopstenje', 'ostalo'];
@@ -19,11 +19,24 @@ class News extends Model
 
     public const PUBLISHED = 'published';
 
+    public const ARCHIVE_MONTHS = 3;
+
+    public const LEVELS = ['osnovna', 'srednja', 'obe'];
+
+    public const SERVICE_CATEGORIES = ['takmicenje', 'seminar', 'konkurs'];
+
+    public const RECENT = 'novije';
+
+    public const ARCHIVE = 'arhiva';
+
+    public const PERIODS = [self::RECENT, self::ARCHIVE];
+
     protected function casts(): array
     {
         return [
             'source_published_at' => 'date',
             'published_at' => 'datetime',
+            'service_queued_at' => 'datetime',
             'featured' => 'boolean',
         ];
     }
@@ -41,6 +54,27 @@ class News extends Model
     public function scopeVisible(Builder $query): Builder
     {
         return $query->where('status', self::PUBLISHED)->where('published_at', '<=', now());
+    }
+
+    public static function archiveCutoff(): \Illuminate\Support\Carbon
+    {
+        return now()->subMonths(self::ARCHIVE_MONTHS)->startOfDay();
+    }
+
+    public function scopePeriod(Builder $query, ?string $period, ?int $month = null): Builder
+    {
+        return $query
+            ->when($period === self::RECENT, fn (Builder $inner) => $inner->where(fn (Builder $recent) => $recent
+                ->whereNull('published_at')
+                ->orWhere('published_at', '>=', self::archiveCutoff())
+                ->orWhere('featured', true)))
+            ->when($period === self::ARCHIVE, fn (Builder $inner) => $inner->where('published_at', '<', self::archiveCutoff()))
+            ->when($month, fn (Builder $inner, int $value) => $inner->whereMonth('published_at', $value));
+    }
+
+    public function socialPosts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(InstagramPost::class, 'source_id')->where('source_type', 'news');
     }
 
     public static function uniqueSlug(string $title, ?int $ignoreId = null): string

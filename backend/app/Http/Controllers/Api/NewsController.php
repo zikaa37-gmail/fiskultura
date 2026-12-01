@@ -18,6 +18,8 @@ class NewsController extends Controller
             'umbrella' => ['nullable', 'string', 'max:100'],
             'district' => ['nullable', 'string', 'max:100'],
             'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'month' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'period' => ['nullable', Rule::in(News::PERIODS)],
             'search' => ['nullable', 'string', 'max:100'],
             'featured' => ['nullable', 'boolean'],
             'page' => ['nullable', 'integer', 'min:1'],
@@ -33,6 +35,7 @@ class NewsController extends Controller
                 ->orWhereHas('parent', fn (Builder $parent) => $parent->where('slug', $slug))))
             ->when($filters['district'] ?? null, fn (Builder $query, string $district) => $query->whereHas('organization', fn (Builder $organization) => $organization->where('district', $district)))
             ->when($filters['year'] ?? null, fn (Builder $query, int $year) => $query->whereYear('published_at', $year))
+            ->period($filters['period'] ?? null, $filters['month'] ?? null)
             ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where(fn (Builder $inner) => $inner
                 ->where('title', 'like', "%{$search}%")
                 ->orWhere('summary', 'like', "%{$search}%")))

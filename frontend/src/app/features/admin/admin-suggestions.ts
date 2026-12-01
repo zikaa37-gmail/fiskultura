@@ -4,20 +4,25 @@ import { Router, RouterLink } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
+import { aiBusy } from '../../core/http/busy';
 import { NotificationService } from '../../core/notification.service';
-import { formatDate } from '../../core/content/content.model';
+import { SuggestionsStatusService } from '../../core/inbox/suggestions-status.service';
+import { NEWS_CATEGORY_LABELS, NewsCategory, formatDate } from '../../core/content/content.model';
 import { FilterField, ListFilters } from '../../shared/list-filters/list-filters';
 import { queryFilters } from '../../shared/list-filters/query-filters';
 import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { Pagination } from '../../shared/pagination/pagination';
-import { NewsSuggestion, SUGGESTION_ORIGIN_LABELS, SUGGESTION_STATUS_LABELS, SuggestionPage, SuggestionStatus } from './sources.model';
+import { StatusTab, StatusTabs } from '../../shared/status-tabs/status-tabs';
+import { newsShare } from '../../shared/social-share/share-data';
+import { SocialShareService } from '../../shared/social-share/social-share.service';
+import { NewsSuggestion, SUGGESTION_ORIGIN_LABELS, SUGGESTION_STATUS_LABELS, SuggestionListStatus, SuggestionPage } from './sources.model';
 
-type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'news';
+type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'relevant' | 'irrelevant';
 
 @Component({
   selector: 'app-admin-suggestions',
-  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination],
+  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .suggestion-excerpt {
@@ -30,16 +35,23 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'news';
 
     .suggestion-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 4px;
+    }
+
+    .suggestion-draft {
+      overflow-wrap: anywhere;
     }
   `,
   template: `
     <p class="muted small mb-3">
       Nove objave sa sajtova i YouTube kanala organizacija stižu jednom dnevno, a udruženja bez naloga ih šalju preko forme
-      <a class="inline-link" routerLink="/udruzenja/posalji-objavu">Pošalji objavu</a>. Od važnih napravite kratku vest svojim rečima, sa linkom na izvor.
+      <a class="inline-link" routerLink="/udruzenja/posalji-objavu">Pošalji objavu</a>. Za svaku je spreman nacrt vesti svojim rečima, sa linkom na izvor:
+      „Napravi vest” ga čuva kao nacrt, a „Objavi” ga objavljuje. Pre objave vest možete otvoriti i izmeniti.
       Izvore podešavate na stranici <a class="inline-link" routerLink="/admin/izvori">Izvori organizacija</a>.
     </p>
+    <app-status-tabs param="tab" [tabs]="tabs()" [active]="tab()" label="Predlozi po stanju" />
     <app-list-filters [fields]="fields()" [values]="filters.values()" emptySummary="Čekaju pregled" (filterChange)="change($event)" (clearAll)="filters.clear()" />
     <app-list-header [count]="meta()?.total ?? null" [page]="page()" [lastPage]="meta()?.last_page ?? null" />
     @if (resource.isLoading()) {
@@ -51,6 +63,12 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'news';
           <div class="admin-row-main">
             <span class="admin-row-meta">
               <span class="state-chip state-muted">{{ originLabels[item.origin] }}</span>
+              @if (item.category) {
+                <span class="state-chip">{{ categoryLabels[item.category] }}</span>
+              }
+              @if (item.news?.status === 'draft') {
+                <span class="state-chip state-warn">Nacrt vesti</span>
+              }
               @if (item.organization; as organization) {
                 <span>{{ organization.name }}</span>
               } @else if (item.sender?.organization; as senderOrganization) {
@@ -66,8 +84,13 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'news';
             } @else {
               <strong class="post-title">{{ item.title }}</strong>
             }
-            @if (item.excerpt) {
-              <span class="small muted suggestion-excerpt">{{ item.excerpt }}</span>
+            @if (preview(item); as text) {
+              <span class="small muted suggestion-excerpt suggestion-draft">{{ text }}</span>
+            } @else if (item.draft_status === 'pending') {
+              <span class="small muted">Nacrt vesti se priprema.</span>
+            }
+            @if (item.relevant === false && item.relevance_reason) {
+              <span class="small"><span class="state-chip state-warn">Nije za portal</span> {{ item.relevance_reason }}</span>
             }
             @if (item.sender; as sender) {
               <span class="small">Poslao/la: {{ sender.name }} · <a class="inline-link" [href]="'mailto:' + sender.email">{{ sender.email }}</a></span>
@@ -80,14 +103,21 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'news';
             @if (item.status === 'new') {
               <button type="button" mat-flat-button size="sm" [disabled]="busy() === item.id" (click)="accept(item)">Napravi vest</button>
             } @else if (item.news; as news) {
-              <a mat-stroked-button theme="tertiary" size="sm" [routerLink]="['/admin/vesti', news.id]">Otvori vest</a>
+              @if (news.status === 'draft') {
+                <a mat-stroked-button theme="tertiary" size="sm" [routerLink]="['/admin/vesti', news.id]">Izmeni</a>
+                <button type="button" mat-flat-button size="sm" [disabled]="busy() === item.id" (click)="publish(item, news.id)">Objavi</button>
+              } @else if (!news.on_social) {
+                <button type="button" mat-flat-button size="sm" (click)="share(news)">Objavi na mreže</button>
+              } @else {
+                <a mat-stroked-button theme="tertiary" size="sm" [routerLink]="['/admin/vesti', news.id]">Otvori vest</a>
+              }
             }
             <app-options-menu [options]="menuFor(item)" [label]="'Opcije za: ' + item.title" (selected)="onAction(item, $event)" />
           </div>
         </div>
       } @empty {
         @if (!resource.isLoading()) {
-          <p class="muted">{{ status() === 'new' ? 'Nema novih predloga. Proverite ponovo sutra.' : 'Nema predloga za ovaj izbor.' }}</p>
+          <p class="muted">{{ status() === 'open' ? 'Nema novih predloga. Proverite ponovo sutra.' : 'Nema predloga za ovaj izbor.' }}</p>
         }
       }
     </div>
@@ -100,20 +130,37 @@ export class AdminSuggestions {
   readonly #http = inject(HttpClient);
   readonly #router = inject(Router);
   readonly #notifications = inject(NotificationService);
+  readonly #share = inject(SocialShareService);
+  readonly #status = inject(SuggestionsStatusService);
 
   protected readonly originLabels = SUGGESTION_ORIGIN_LABELS;
   protected readonly statusLabels = SUGGESTION_STATUS_LABELS;
-  protected readonly filters = queryFilters(['status', 'izvor', 'pretraga']);
+  protected readonly categoryLabels = NEWS_CATEGORY_LABELS;
+  protected readonly filters = queryFilters(['tab', 'stanje', 'vrsta', 'izvor', 'pretraga']);
+  protected readonly tab = computed(() => {
+    const tab = this.filters.values()['tab'];
+    return tab === 'nacrti' || tab === 'ostalo' ? tab : '';
+  });
   protected readonly page = signal(1);
   protected readonly busy = signal<number | null>(null);
-  protected readonly status = computed(() => (this.filters.values()['status'] || 'new') as SuggestionStatus);
+  protected readonly status = computed<SuggestionListStatus>(() => {
+    const tab = this.tab();
+    if (tab === 'nacrti') {
+      return 'drafts';
+    }
+    if (tab === 'ostalo') {
+      const stanje = this.filters.values()['stanje'];
+      return stanje === 'irrelevant' || stanje === 'old' || stanje === 'dismissed' ? stanje : 'accepted';
+    }
+    return 'open';
+  });
 
   protected readonly resource = httpResource<SuggestionPage>(() => {
-    const { izvor, pretraga } = this.filters.values();
+    const { vrsta, izvor, pretraga } = this.filters.values();
     return {
       url: `${API_URL}/admin/news-suggestions/list`,
       method: 'POST',
-      body: { status: this.status(), origin: izvor || null, search: pretraga || null, page: this.page() },
+      body: { status: this.status(), category: vrsta || null, origin: izvor || null, search: pretraga || null, page: this.page() },
     };
   });
   readonly #last = linkedSignal<SuggestionPage | undefined, SuggestionPage | null>({
@@ -124,15 +171,36 @@ export class AdminSuggestions {
   protected readonly meta = computed(() => this.#last()?.meta ?? null);
   protected readonly fields = computed<FilterField[]>(() => {
     const counts = this.#last()?.counts ?? {};
+    const stanje: FilterField[] =
+      this.tab() === 'ostalo'
+        ? [
+            {
+              key: 'stanje',
+              label: 'Stanje',
+              allLabel: `${SUGGESTION_STATUS_LABELS.accepted} (${counts.accepted ?? 0})`,
+              options: (['irrelevant', 'old', 'dismissed'] as const).map((value) => ({ value, label: `${SUGGESTION_STATUS_LABELS[value]} (${counts[value] ?? 0})` })),
+            },
+          ]
+        : [];
     return [
+      ...stanje,
       {
-        key: 'status',
-        label: 'Stanje',
-        allLabel: `${SUGGESTION_STATUS_LABELS.new} (${counts.new ?? 0})`,
-        options: (['accepted', 'dismissed'] as const).map((value) => ({ value, label: `${SUGGESTION_STATUS_LABELS[value]} (${counts[value] ?? 0})` })),
+        key: 'vrsta',
+        label: 'Vrsta',
+        allLabel: 'Sve vrste',
+        options: (Object.entries(NEWS_CATEGORY_LABELS) as [NewsCategory, string][]).map(([value, label]) => ({ value, label })),
       },
       { key: 'izvor', label: 'Odakle', allLabel: 'Sve', options: Object.entries(SUGGESTION_ORIGIN_LABELS).map(([value, label]) => ({ value, label })) },
       { key: 'pretraga', label: 'Pretraga (naslov, opis)', type: 'search' },
+    ];
+  });
+
+  protected readonly tabs = computed<StatusTab[]>(() => {
+    const counts = this.#last()?.counts ?? {};
+    return [
+      { value: '', label: SUGGESTION_STATUS_LABELS.open, count: counts.open ?? this.#status.suggestions(), alert: true },
+      { value: 'nacrti', label: SUGGESTION_STATUS_LABELS.drafts, count: counts.drafts ?? this.#status.drafts(), alert: true },
+      { value: 'ostalo', label: 'Ostalo' },
     ];
   });
 
@@ -145,13 +213,39 @@ export class AdminSuggestions {
     this.filters.set(change);
   }
 
+  protected preview(item: NewsSuggestion): string | null {
+    return item.news?.summary || item.draft?.summary || item.excerpt;
+  }
+
   protected accept(item: NewsSuggestion): void {
     this.busy.set(item.id);
-    this.#http.post<{ news_id: number }>(`${API_URL}/admin/news-suggestions/${item.id}/accept`, {}).subscribe({
-      next: ({ news_id }) => {
+    const options = item.draft_status === 'ready' ? {} : { context: aiBusy() };
+    this.#http.post<{ news_id: number }>(`${API_URL}/admin/news-suggestions/${item.id}/accept`, {}, options).subscribe({
+      next: () => {
         this.busy.set(null);
-        this.#notifications.show('Nacrt vesti je napravljen. Napišite sažetak svojim rečima i objavite.');
-        this.#router.navigate(['/admin/vesti', news_id]);
+        this.#notifications.show('Vest je sačuvana kao nacrt. Pregledajte je i objavite.');
+        this.resource.reload();
+        this.#status.refresh();
+      },
+      error: (error) => {
+        this.busy.set(null);
+        this.#notifications.show(apiErrorMessage(error));
+      },
+    });
+  }
+
+  protected share(news: NonNullable<NewsSuggestion['news']>): void {
+    this.#share.open(newsShare(news)).subscribe((post) => post && this.resource.reload());
+  }
+
+  protected publish(item: NewsSuggestion, newsId: number): void {
+    this.busy.set(item.id);
+    this.#http.patch(`${API_URL}/admin/news/${newsId}/publish`, {}).subscribe({
+      next: () => {
+        this.busy.set(null);
+        this.#notifications.show('Vest je objavljena. Sada je možete objaviti i na mrežama.');
+        this.resource.reload();
+        this.#status.refresh();
       },
       error: (error) => {
         this.busy.set(null);
@@ -165,8 +259,17 @@ export class AdminSuggestions {
     if (item.url) {
       options.push({ value: 'open', label: 'Otvori izvor', icon: 'external', href: item.url });
     }
+    if (item.news) {
+      options.push({ value: 'edit', label: 'Izmeni vest', icon: 'edit' });
+    }
     if (item.status === 'new') {
-      options.push({ value: 'dismiss', label: 'Odbaci', icon: 'x-circle', dividerBefore: !!options.length });
+      options.push({ value: 'redraft', label: 'Napiši nacrt ponovo', icon: 'news' });
+      options.push(
+        item.relevant === false
+          ? { value: 'relevant', label: 'Ipak je za portal', icon: 'check-circle' }
+          : { value: 'irrelevant', label: 'Nije za portal', icon: 'ban' },
+      );
+      options.push({ value: 'dismiss', label: 'Odbaci', icon: 'x-circle', dividerBefore: true });
     } else if (!item.news) {
       options.push({ value: 'restore', label: 'Vrati u red', icon: 'arrow-left' });
     }
@@ -174,12 +277,39 @@ export class AdminSuggestions {
   }
 
   protected onAction(item: NewsSuggestion, action: SuggestionAction): void {
+    if (action === 'edit' && item.news) {
+      this.#router.navigate(['/admin/vesti', item.news.id]);
+      return;
+    }
+    if (action === 'relevant' || action === 'irrelevant') {
+      this.#http.patch<NewsSuggestion>(`${API_URL}/admin/news-suggestions/${item.id}`, { relevant: action === 'relevant' }).subscribe({
+        next: () => {
+          this.#notifications.show(action === 'relevant' ? 'Predlog je vraćen u red za obradu.' : 'Predlog je sklonjen među one koji nisu za portal.');
+          this.resource.reload();
+        this.#status.refresh();
+        },
+        error: (error) => this.#notifications.show(apiErrorMessage(error)),
+      });
+      return;
+    }
+    if (action === 'redraft') {
+      this.#http.post<NewsSuggestion>(`${API_URL}/admin/news-suggestions/${item.id}/redraft`, {}, { context: aiBusy() }).subscribe({
+        next: (updated) => {
+          this.#notifications.show(updated.draft_status === 'ready' ? 'Nacrt je napisan ponovo.' : updated.draft_error || 'AI nije dostupan, nacrt je napravljen iz izvora.');
+          this.resource.reload();
+        this.#status.refresh();
+        },
+        error: (error) => this.#notifications.show(apiErrorMessage(error)),
+      });
+      return;
+    }
     if (action === 'dismiss' || action === 'restore') {
       const status = action === 'dismiss' ? 'dismissed' : 'new';
       this.#http.patch<NewsSuggestion>(`${API_URL}/admin/news-suggestions/${item.id}`, { status }).subscribe({
         next: () => {
           this.#notifications.show(action === 'dismiss' ? 'Predlog je odbačen.' : 'Predlog je vraćen u red.');
           this.resource.reload();
+        this.#status.refresh();
         },
         error: (error) => this.#notifications.show(apiErrorMessage(error)),
       });

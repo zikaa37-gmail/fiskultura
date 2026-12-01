@@ -370,6 +370,12 @@ const allRoutes: Routes = [
       import('./features/inbox/notifications-page').then((m) => m.NotificationsPage),
   },
   {
+    path: 'servisne-informacije',
+    title: 'Servisne informacije — Fiskultura',
+    data: { seo: { noindex: true } },
+    loadComponent: () => import('./features/notifications/service-info-status').then((m) => m.ServiceInfoStatus),
+  },
+  {
     path: 'obavestenja',
     title: 'Obaveštenja mejlom — Fiskultura',
     data: {

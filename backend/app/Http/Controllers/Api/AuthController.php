@@ -202,9 +202,14 @@ class AuthController extends Controller
             'bio' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'directory_consent' => ['sometimes', 'boolean'],
             'surveys_consent' => ['sometimes', 'boolean'],
+            'service_info' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();
+        if (array_key_exists('service_info', $data)) {
+            $user->forceFill(['service_info' => $data['service_info']]);
+            unset($data['service_info']);
+        }
         $user->fill(Arr::except($data, ['directory_consent', 'surveys_consent']));
 
         foreach (['directory_consent', 'surveys_consent'] as $consent) {
@@ -343,6 +348,7 @@ class AuthController extends Controller
             'script' => $user->script ?? User::LATIN,
             'directory_consent' => $user->directory_consent_at !== null,
             'surveys_consent' => $user->surveys_consent_at !== null,
+            'service_info' => (bool) ($user->service_info ?? true),
         ];
     }
 }
