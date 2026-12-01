@@ -160,6 +160,12 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
                   >Povremeni mejl kad struka treba da kaže svoje mišljenje.</span
                 >
               </mat-checkbox>
+              <mat-checkbox formControlName="newsletter">
+                Šalji mi pregled novosti
+                <span class="small muted consent-note"
+                  >Dva puta mesečno: seminari, takmičenja, vesti iz prosvete i tekstovi kolega, sa linkovima na portal.</span
+                >
+              </mat-checkbox>
               <button type="submit" mat-flat-button [disabled]="busy()">Sačuvaj podatke</button>
             </form>
 
@@ -307,6 +313,7 @@ export class Profile {
     bio: [''],
     directory_consent: [false],
     surveys_consent: [false],
+    newsletter: [true],
   });
 
   protected readonly passwordForm = this.#formBuilder.group({
@@ -358,6 +365,7 @@ export class Profile {
         ...(this.auth.isStaff() ? { byline: value.byline.trim() || null, bio: value.bio.trim() || null } : {}),
         directory_consent: value.directory_consent,
         surveys_consent: value.surveys_consent,
+        newsletter: value.newsletter,
       })
       .subscribe({
         next: () => {
@@ -459,6 +467,7 @@ export class Profile {
       bio: user.bio ?? '',
       directory_consent: !!user.directory_consent,
       surveys_consent: !!user.surveys_consent,
+      newsletter: user.newsletter ?? true,
     });
   }
 }

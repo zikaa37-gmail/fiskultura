@@ -92,6 +92,7 @@ sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano.
 - Ikonice: `<app-icon name="...">` (`shared/icon/icon.ts`): SVG fajlovi u `frontend/public/icons/`, prikaz kroz CSS masku (boja = `currentColor`,
   radi i u SSR-u); nova ikonica = fajl + ime u `ICON_NAMES`. Isti set kao u zakazivanju (Unicons line stil iz cln-spa, gde postoji).
 - Prenete objave udruženja: sažetak svojim rečima + link na izvor, nikad kopiran tekst.
+- Newsletter (pregled novosti): `NewsletterService`, komanda `newsletter:send` (svakih 10 min) pravi broj 1. i 15. u mesecu u 8 h (sekcije: seminari/takmičenja/konkursi, vesti, tekstovi kolega) i šalje ga svim potvrđenim nalozima sa `users.newsletter = true` koji nisu otkazali obaveštenja (`subscriptions.unsubscribed_at`), u okviru `NOTIFY_HOURLY_LIMIT` (20 na sat ostaje za ostale mejlove). Odjavljenima jednom u 6 meseci stiže pitanje da li žele ponovo. Proba: `php artisan newsletter:send --to=adresa`.
 - Ne dodavati tajne u repozitorijum.
 
 ## Local development

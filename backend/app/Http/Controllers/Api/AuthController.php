@@ -202,9 +202,18 @@ class AuthController extends Controller
             'bio' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'directory_consent' => ['sometimes', 'boolean'],
             'surveys_consent' => ['sometimes', 'boolean'],
+            'newsletter' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();
+        if (array_key_exists('newsletter', $data) && $data['newsletter'] !== (bool) $user->newsletter) {
+            $user->forceFill([
+                'newsletter' => $data['newsletter'],
+                'newsletter_unsubscribed_at' => $data['newsletter'] ? null : now(),
+                'newsletter_reminded_at' => null,
+            ]);
+        }
+        unset($data['newsletter']);
         $user->fill(Arr::except($data, ['directory_consent', 'surveys_consent']));
 
         foreach (['directory_consent', 'surveys_consent'] as $consent) {
@@ -334,6 +343,7 @@ class AuthController extends Controller
             'bio' => $user->bio,
             'directory_consent' => $user->directory_consent_at !== null,
             'surveys_consent' => $user->surveys_consent_at !== null,
+            'newsletter' => (bool) ($user->newsletter ?? true),
         ];
     }
 }

@@ -15,7 +15,7 @@ Osnova: `/api`. Odgovori su JSON, ključevi `snake_case`. Greške validacije: `4
 | POST | `/auth/refresh` | javno | `refresh_token` → nov par tokena (stari refresh se poništava) |
 | POST | `/auth/logout` | javno | `refresh_token` → poništava ga |
 | GET | `/auth/me` | `jwt` | trenutni korisnik |
-| PATCH | `/auth/me` | `jwt` | ime, škola, opština, okrug |
+| PATCH | `/auth/me` | `jwt` | ime, škola, opština, okrug; `newsletter` (da/ne, pregled novosti dva puta mesečno) |
 | POST | `/auth/change-password` | `jwt` | `current_password`, `password` (+ potvrda), poništava sve sesije |
 | POST | `/auth/logout-all` | `jwt` | poništava sve refresh tokene (odjava sa svih uređaja) |
 | GET | `/me/export` | `jwt` | moji podaci: nalog, prijava na obaveštenja, moja pitanja (JSON) |
@@ -143,6 +143,8 @@ imaju datum provere; posle 6 meseci, i leti ako nisu provereni od juna, stoje u 
 | Metod | Ruta | Pristup | Opis |
 |---|---|---|---|
 | POST | `/news-suggestions` | javno (5 na sat) | „Pošalji objavu”: `organization_id` ili `sender_organization`, `title`, `url` ili `excerpt`, `sender_name`, `sender_email`, prazno `website`; mejl i notifikacija urednicima, ista adresa se ne prima dva puta |
+| GET, POST | `/newsletter/unsubscribe/{user}` | potpisan link (20/min) | odjava od pregleda novosti (`newsletter = false`); GET vodi na `/newsletter?stanje=odjava`, POST je „one-click” iz `List-Unsubscribe` |
+| GET | `/newsletter/resubscribe/{user}` | potpisan link, važi 60 dana | ponovo uključuje pregled (iz podsetnika na 6 meseci), vodi na `/newsletter?stanje=prijava` |
 | POST | `/contact` | javno (5 na sat) | `name`, `email`, `topic` (`pitanje`, `greska`, `predlog`, `saradnja`, `drugo`), `message`, prazno polje `website`; mejl urednicima i adminima, odgovor ide pošiljaocu (`Reply-To`) |
 
 ## Pitanja i odgovori (#40)
