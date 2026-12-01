@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\AuthorRequestController;
 use App\Http\Controllers\Api\NewsController;
+use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\NewsSuggestionController;
 use App\Http\Controllers\Api\ServiceInfoController;
 use App\Http\Controllers\Api\OrganizationController;
@@ -37,6 +38,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,60');
 Route::post('/news-suggestions', [NewsSuggestionController::class, 'store'])->middleware('throttle:5,60');
+Route::match(['get', 'post'], '/newsletter/unsubscribe/{user}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe')->middleware(['signed', 'throttle:20,1']);
+Route::get('/newsletter/resubscribe/{user}', [NewsletterController::class, 'resubscribe'])->name('newsletter.resubscribe')->middleware(['signed', 'throttle:20,1']);
 Route::match(['get', 'post'], '/service-info/unsubscribe/school/{institution}', [ServiceInfoController::class, 'unsubscribeSchool'])->name('service-info.school-unsubscribe')->middleware(['signed', 'throttle:20,1']);
 Route::match(['get', 'post'], '/service-info/unsubscribe/user/{user}', [ServiceInfoController::class, 'unsubscribeUser'])->name('service-info.user-unsubscribe')->middleware(['signed', 'throttle:20,1']);
 Route::get('/public/news-suggestions/count', [AdminNewsSuggestionController::class, 'publicCount'])->middleware('throttle:30,1');

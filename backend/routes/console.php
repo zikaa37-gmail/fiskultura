@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminNewsController;
+use App\Mail\NewsletterMail;
 use App\Mail\RegulationChangesMail;
 use App\Models\Institution;
 use App\Models\News;
+use App\Models\Newsletter;
 use App\Models\Organization;
 use App\Models\OrganizationSource;
 use App\Models\Regulation;
@@ -22,6 +24,7 @@ use App\Services\Mailbox\Mailbox;
 use App\Services\Mailbox\MailboxUnavailableException;
 use App\Services\Notifications\DebatePromoter;
 use App\Services\Notifications\NewsNotifier;
+use App\Services\Notifications\NewsletterService;
 use App\Services\Notifications\ServiceInfoService;
 use App\Services\SchoolEmailFinder;
 use Illuminate\Support\Facades\Artisan;
@@ -230,6 +233,26 @@ Artisan::command('notifications:send {--dry-run}', function (NewsNotifier $notif
 })->purpose('Šalje obaveštenja o istaknutim vestima i nedeljni pregled pretplatnicima');
 
 Schedule::command('notifications:send')->everyTenMinutes()->withoutOverlapping();
+
+Artisan::command('newsletter:send {--to= : pošalji pregled samo na ovu adresu, bez upisa} {--days=15 : za probu, koliko dana unazad}', function (NewsletterService $service) {
+    if ($to = $this->option('to')) {
+        $now = now();
+        $from = $now->copy()->subDays((int) $this->option('days'));
+        $sections = $service->sections($from, $now);
+        $newsletter = new Newsletter(['subject' => $service->subject(NewsletterService::issueStart($now), $sections), 'sections' => $sections]);
+        Mail::to($to)->send(new NewsletterMail($newsletter));
+        $this->info('Probni pregled je poslat na '.$to.' (sekcija: '.count($sections).').');
+
+        return 0;
+    }
+
+    $result = $service->run();
+    $this->info('Pregled novosti: '.($result['created'] ? "novi broj {$result['created']} ({$result['status']}), " : '')."poslato {$result['sent']}, podsetnika {$result['reminded']}.");
+
+    return 0;
+})->purpose('Pravi pregled novosti 1. i 15. u mesecu, šalje ga svima sa nalogom (u okviru limita mejlova na sat) i jednom u 6 meseci pita odjavljene');
+
+Schedule::command('newsletter:send')->everyTenMinutes()->withoutOverlapping(30);
 
 Artisan::command('service-info:send', function (ServiceInfoService $service) {
     $result = $service->run();

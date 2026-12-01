@@ -7,9 +7,9 @@
     <p style="margin:0 0 12px;">{{ $line }}</p>
   @endforeach
   <p style="margin:24px 0;">
-    <a href="{{ $actionUrl }}" style="display:inline-block;padding:14px 24px;border-radius:12px;background:#1d4ed8;color:#ffffff;font-weight:700;text-decoration:none;">{{ $actionLabel }}</a>
+    <a href="{{ $actionUrl }}" style="display:inline-block;padding:14px 24px;border-radius:12px;background:#1a2d66;color:#ffffff;font-weight:700;text-decoration:none;">{{ $actionLabel }}</a>
   </p>
-  <p style="margin:0 0 12px;font-size:13px;color:#55617a;">Ako dugme ne radi, otvorite ovaj link:<br><a href="{{ $actionUrl }}" style="color:#1d4ed8;word-break:break-all;">{{ $actionUrl }}</a></p>
+  <p style="margin:0 0 12px;font-size:13px;color:#55617a;">Ako dugme ne radi, otvorite ovaj link:<br><a href="{{ $actionUrl }}" style="color:#1a2d66;word-break:break-all;">{{ $actionUrl }}</a></p>
   @if (! empty($socials))
     <p style="margin:24px 0 8px;font-weight:700;">{{ $socialsTitle ?? 'Pratite nas' }}</p>
     <p style="margin:0 0 24px;">

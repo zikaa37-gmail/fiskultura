@@ -25,6 +25,7 @@ export interface User {
   script?: Script;
   directory_consent: boolean;
   surveys_consent: boolean;
+  newsletter?: boolean;
   service_info?: boolean;
 }
 
@@ -48,6 +49,7 @@ export interface ProfilePayload {
   bio?: string | null;
   directory_consent?: boolean;
   surveys_consent?: boolean;
+  newsletter?: boolean;
   service_info?: boolean;
 }
 
