@@ -10,7 +10,7 @@ import { Icon } from '../icon/icon';
   host: { class: 'suggestions-badges' },
   template: `
     @if (status.open(); as count) {
-      <a class="count-badge" routerLink="/admin/predlozi" [attr.aria-label]="'Predlozi vesti za obradu: ' + count" [title]="'Predlozi vesti za obradu: ' + count">
+      <a class="count-badge" routerLink="/admin/predlozi" [attr.aria-label]="'Za obradu: ' + status.suggestions() + ' predloga i ' + status.drafts() + ' nacrta vesti'" [title]="'Za obradu: ' + status.suggestions() + ' predloga i ' + status.drafts() + ' nacrta vesti'">
         <app-icon name="news" [size]="20" />
         <span class="count-badge-number">{{ count > 99 ? '99+' : count }}</span>
       </a>

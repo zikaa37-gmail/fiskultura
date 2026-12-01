@@ -15,15 +15,18 @@ import { MenuOption } from '../../shared/options-menu/options-menu';
 import { Icon } from '../../shared/icon/icon';
 import { Pagination } from '../../shared/pagination/pagination';
 import { ScrollArea } from '../../shared/scroll-area/scroll-area';
+import { StatusTab, StatusTabs } from '../../shared/status-tabs/status-tabs';
+import { aiBusy } from '../../core/http/busy';
+import { SuggestionsStatusService } from '../../core/inbox/suggestions-status.service';
 import { AdminNews, newsState, Page, socialState } from '../admin/admin.model';
 
 const UMBRELLA_FILTER = 'sspfvs-mreza';
-const STATUS_LABELS: Record<string, string> = { draft: 'Nacrti', published: 'Objavljeno', scheduled: 'Zakazano' };
+const STATUS_LABELS: Record<string, string> = { draft: 'Nacrti', published: 'Objavljene', scheduled: 'Zakazane' };
 const QUERY_KEYS = ['status', 'period', 'kategorija', 'udruzenje', 'okrug', 'godina', 'mesec', 'pretraga'] as const;
 
 const MONTHS = ['Januar', 'Februar', 'Mart', 'April', 'Maj', 'Jun', 'Jul', 'Avgust', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'];
 
-type NewsAction = 'view' | 'feature' | 'edit' | 'remove';
+type NewsAction = 'view' | 'feature' | 'edit' | 'remove' | 'write';
 
 interface NewsRow {
   news: NewsItem;
@@ -33,9 +36,18 @@ interface NewsRow {
 
 @Component({
   selector: 'app-news-list',
-  imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, NewsCard, Pagination, ScrollArea, Icon],
+  imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, NewsCard, Pagination, ScrollArea, Icon, StatusTabs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (admin()) {
+      <app-status-tabs [tabs]="statusTabs()" [active]="adminStatus()" label="Vesti po stanju" />
+      @if (adminStatus() === 'draft' && emptyDrafts()) {
+        <div class="list-hint mb-3">
+          <p class="small mb-2">Nacrta bez sažetka ili teksta: {{ emptyDrafts() }}. AI ih dopunjuje sam jednom na sat, a možete i odmah.</p>
+          <button type="button" mat-stroked-button theme="tertiary" size="sm" (click)="writeEmpty()">Napiši tekst za prazne nacrte</button>
+        </div>
+      }
+    }
     <app-list-filters [fields]="fields()" [values]="filters()" [emptySummary]="admin() ? 'Sve vesti' : 'Sve objave'" (filterChange)="setFilter($event)" (clearAll)="clearFilters()" />
 
     @if (isLoading()) {
@@ -97,6 +109,7 @@ export class NewsList {
   readonly #router = inject(Router);
   readonly #notifications = inject(NotificationService);
   readonly #delete = inject(DeleteService);
+  readonly #status = inject(SuggestionsStatusService);
   readonly #query = toSignal(inject(ActivatedRoute).queryParamMap);
 
   protected readonly filters = computed(() => {
@@ -122,6 +135,10 @@ export class NewsList {
     return 'novije';
   });
   protected readonly recentOnly = computed(() => !this.admin() && this.#period() === 'novije');
+  protected readonly adminStatus = computed(() => {
+    const status = this.filters()['status'];
+    return status === 'draft' || status === 'scheduled' ? status : 'published';
+  });
   readonly #page = computed(() => Math.max(1, Number(this.#query()?.get('strana')) || 1));
 
   readonly #organizationsResource = httpResource<Organization[]>(() => `${API_URL}/organizations`);
@@ -150,9 +167,7 @@ export class NewsList {
       { key: 'mesec', label: 'Mesec', allLabel: 'Svi meseci', options: MONTHS.map((label, index) => ({ value: `${index + 1}`, label })) },
       { key: 'pretraga', label: 'Pretraga', type: 'search' },
     ];
-    return this.admin()
-      ? [{ key: 'status', label: 'Status', allLabel: 'Svi', options: Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label })) }, ...fields]
-      : fields;
+    return fields;
   });
 
   readonly #resource = httpResource<NewsPage | Page<AdminNews>>(() => {
@@ -162,7 +177,7 @@ export class NewsList {
       url: this.admin() ? `${API_URL}/admin/news/list` : `${API_URL}/news/list`,
       method: 'POST',
       body: {
-        status: filters['status'] || null,
+        status: this.admin() ? this.adminStatus() : null,
         category: filters['kategorija'] || null,
         organization: organization && organization !== UMBRELLA_FILTER ? organization : null,
         umbrella: organization === UMBRELLA_FILTER ? 'sspfvs' : null,
@@ -184,6 +199,13 @@ export class NewsList {
     computation: (value, previous) => value ?? previous?.value ?? null,
   });
   protected readonly meta = computed(() => this.#lastPage()?.meta ?? null);
+  readonly #counts = computed(() => ((this.#lastPage() as { counts?: Record<string, number> } | null)?.counts ?? {}));
+  protected readonly emptyDrafts = computed(() => this.#counts()['empty_drafts'] ?? 0);
+  protected readonly statusTabs = computed<StatusTab[]>(() => [
+    { value: 'published', label: STATUS_LABELS['published'] },
+    { value: 'draft', label: STATUS_LABELS['draft'], count: this.#counts()['draft'], alert: true },
+    { value: 'scheduled', label: STATUS_LABELS['scheduled'], count: this.#counts()['scheduled'] },
+  ]);
   protected readonly rows = computed<NewsRow[]>(() => {
     const data = this.#lastPage()?.data ?? [];
     if (!this.admin()) {
@@ -217,6 +239,7 @@ export class NewsList {
       ...(item.is_visible ? [{ value: 'view' as const, label: 'Pogledaj', icon: 'eye' as const, link: ['/vesti', item.slug], newTab: true }] : []),
       { value: 'feature', label: item.featured ? 'Ukloni isticanje' : 'Istakni', icon: 'star' },
       { value: 'edit', label: 'Izmeni', icon: 'edit', link: ['/admin/vesti', item.id] },
+      ...(item.status === 'draft' && (!item.summary || !item.body) ? [{ value: 'write' as const, label: 'Napiši tekst (AI)', icon: 'news' as const }] : []),
       { value: 'remove', label: 'Obriši', icon: 'trash', danger: true },
     ];
   }
@@ -226,7 +249,33 @@ export class NewsList {
       this.#toggleFeatured(item);
     } else if (action === 'remove') {
       this.#remove(item);
+    } else if (action === 'write') {
+      this.#write([item]);
     }
+  }
+
+  protected writeEmpty(): void {
+    const rows = this.rows()
+      .map((row) => row.admin)
+      .filter((item): item is AdminNews => !!item && item.status === 'draft' && (!item.summary || !item.body));
+    this.#write(rows);
+  }
+
+  #write(items: AdminNews[], done = 0): void {
+    const [item, ...rest] = items;
+    if (!item) {
+      this.#notifications.show(done ? `Dopunjeno nacrta: ${done}. Pregledajte ih pre objave.` : 'Nema praznih nacrta na ovoj strani.');
+      this.reload();
+      this.#status.refresh();
+      return;
+    }
+    this.#http.post<AdminNews>(`${API_URL}/admin/news/${item.id}/write`, {}, { context: aiBusy() }).subscribe({
+      next: () => this.#write(rest, done + 1),
+      error: (error) => {
+        this.#notifications.show(apiErrorMessage(error));
+        this.reload();
+      },
+    });
   }
 
   #toggleFeatured(item: AdminNews): void {

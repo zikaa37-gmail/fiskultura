@@ -1,7 +1,7 @@
 import { NewsCategory } from '../../core/content/content.model';
 
 export type SuggestionStatus = 'new' | 'accepted' | 'dismissed';
-export type SuggestionListStatus = SuggestionStatus | 'open' | 'old' | 'irrelevant';
+export type SuggestionListStatus = SuggestionStatus | 'open' | 'old' | 'irrelevant' | 'drafts';
 export type SuggestionDraftStatus = 'pending' | 'ready' | 'failed';
 export type SuggestionOrigin = 'feed' | 'form';
 export type FeedSourceType = 'sajt' | 'rss' | 'facebook' | 'instagram' | 'youtube';
@@ -53,6 +53,7 @@ export interface OrganizationSource {
 
 export const SUGGESTION_STATUS_LABELS: Record<SuggestionListStatus, string> = {
   open: 'Za obradu',
+  drafts: 'Nacrti vesti',
   old: 'Stariji od 3 meseca',
   irrelevant: 'Nije za portal (AI)',
   new: 'Čeka pregled',

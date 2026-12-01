@@ -85,6 +85,62 @@ class NewsDrafter
         }
     }
 
+    public function fillNews(News $news): array
+    {
+        $suggestion = NewsSuggestion::with('organization')->where('news_id', $news->id)->first();
+        if ($suggestion && $suggestion->draft_status === NewsSuggestion::DRAFT_READY && ($suggestion->draft['ai'] ?? false)) {
+            $draft = $suggestion->draft;
+        } else {
+            $source = $suggestion ?? (new NewsSuggestion([
+                'title' => $news->title,
+                'url' => $news->source_url,
+                'excerpt' => $news->summary ?: null,
+                'published_on' => $news->source_published_at,
+            ]))->setRelation('organization', $news->organization);
+            try {
+                $draft = $this->assistant->available() ? $this->write($source) : $this->fallback($source);
+            } catch (Throwable $error) {
+                if (! $error instanceof AiUnavailableException) {
+                    report($error);
+                }
+                $draft = $this->fallback($source);
+            }
+        }
+
+        $changes = [];
+        if (trim((string) $news->summary) === '' && ($draft['summary'] ?? '') !== '') {
+            $changes['summary'] = $draft['summary'];
+        }
+        if (trim((string) $news->body) === '' && ($draft['body'] ?? '') !== '') {
+            $changes['body'] = $draft['body'];
+        }
+        if (($draft['title'] ?? '') !== '' && self::needsNewTitle($news->title)) {
+            $changes['title'] = $draft['title'];
+        }
+        if (! $news->audience_level && ($draft['level'] ?? null)) {
+            $changes['audience_level'] = $draft['level'];
+            $changes['audience_district'] = $news->audience_district ?? ($draft['district'] ?? null);
+        }
+        if ($news->category === 'vest' && ($draft['category'] ?? 'vest') !== 'vest' && ($draft['ai'] ?? false)) {
+            $changes['category'] = $draft['category'];
+        }
+        if ($changes) {
+            $news->forceFill($changes)->save();
+        }
+
+        return $changes;
+    }
+
+    public static function needsNewTitle(?string $title): bool
+    {
+        $title = trim((string) $title);
+        $letters = preg_replace('/[^\p{L}]/u', '', $title);
+
+        return $title === ''
+            || preg_match('/[\x{0400}-\x{04FF}]/u', $title) === 1
+            || ($letters !== '' && mb_strlen(preg_replace('/[^\p{Lu}]/u', '', $letters)) > mb_strlen($letters) / 2);
+    }
+
     public function runPending(int $limit = 20): int
     {
         $done = 0;

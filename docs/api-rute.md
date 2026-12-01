@@ -61,11 +61,12 @@ postojeće organizacije po slug-u i vesti po izvoru + naslovu se preskaču).
 
 | Metod | Ruta | Uloga | Opis |
 |---|---|---|---|
-| POST | `/admin/news/list` | editor, admin | `status` (draft / published / scheduled), `period` (`novije` = poslednja 3 meseca / `arhiva`), `month`, `category`, `organization_id`, `organization`, `umbrella`, `district`, `year`, `search`, `page`, `per_page`; nacrti prvi; svaka vest nosi `social` (poslednja objava na mrežama: `status`, `networks`) |
+| POST | `/admin/news/list` | editor, admin | `status` (draft / published / scheduled), `period` (`novije` = poslednja 3 meseca / `arhiva`), `month`, `category`, `organization_id`, `organization`, `umbrella`, `district`, `year`, `search`, `page`, `per_page`; uz listu `counts` (draft, published, scheduled, empty_drafts); svaka vest nosi `social` (poslednja objava na mrežama: `status`, `networks`) |
 | GET | `/admin/news/{id}` | editor, admin | vest sa svim poljima (`status`, `is_visible`, `author`) |
 | POST | `/admin/news` | editor, admin | nova vest; `slug` iz naslova ako nije zadat; `published_at` prazno + objavljeno = sada, budućnost = zakazano; autor = prijavljeni |
 | PATCH | `/admin/news/{id}` | editor, admin | izmena |
 | PATCH | `/admin/news/{id}/publish` | editor, admin | objavljuje nacrt (mora imati sažetak) |
+| POST | `/admin/news/{id}/write` | editor, admin, 20/min | AI dopunjuje nacrt: sažetak i tekst ako fale, naslov ako je ćirilicom ili velikim slovima, nivo i okrug; postojeći tekst ne dira; vraća vest i `filled` |
 | DELETE | `/admin/news/{id}` | editor, admin | brisanje |
 | POST | `/admin/news-suggestions/list` | editor, admin | red predloga vesti: `status` (`open` podrazumevano = čekaju ili imaju nacrt vesti / `new` / `accepted` / `dismissed`), `category`, `origin` (`feed` / `form`), `organization`, `search`, `page`; uz listu `counts` po stanju; predlog nosi `category`, `draft` (naslov i sažetak nacrta) i `draft_status` |
 | POST | `/admin/news-suggestions/{id}/accept` | editor, admin | pravi vest u stanju nacrta iz AI nacrta predloga (naslov, sažetak, tekst, vrsta, organizacija, izvor, datum originala; bez AI nacrt pravi iz izvora) i vraća `news_id` i `suggestion` |

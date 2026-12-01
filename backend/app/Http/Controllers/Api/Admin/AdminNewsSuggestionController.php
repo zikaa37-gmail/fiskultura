@@ -21,6 +21,8 @@ class AdminNewsSuggestionController extends Controller
 
     private const OLD = 'old';
 
+    private const DRAFTS = 'drafts';
+
     private const IRRELEVANT = 'irrelevant';
 
     public function __construct(private readonly NewsDrafter $drafter) {}
@@ -28,7 +30,7 @@ class AdminNewsSuggestionController extends Controller
     public function list(Request $request)
     {
         $filters = $request->validate([
-            'status' => ['nullable', Rule::in([...NewsSuggestion::STATUSES, self::OPEN, self::OLD, self::IRRELEVANT])],
+            'status' => ['nullable', Rule::in([...NewsSuggestion::STATUSES, self::OPEN, self::OLD, self::IRRELEVANT, self::DRAFTS])],
             'category' => ['nullable', Rule::in(News::CATEGORIES)],
             'origin' => ['nullable', Rule::in([NewsSuggestion::FEED, NewsSuggestion::FORM])],
             'organization' => ['nullable', 'string', 'max:100'],
@@ -61,6 +63,7 @@ class AdminNewsSuggestionController extends Controller
                 ...NewsSuggestion::query()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status')->all(),
                 self::OPEN => $this->whereStatus(NewsSuggestion::query(), self::OPEN)->count(),
                 self::OLD => $this->whereStatus(NewsSuggestion::query(), self::OLD)->count(),
+                self::DRAFTS => $this->whereStatus(NewsSuggestion::query(), self::DRAFTS)->count(),
                 self::IRRELEVANT => $this->whereStatus(NewsSuggestion::query(), self::IRRELEVANT)->count(),
             ],
         ]);
@@ -121,6 +124,8 @@ class AdminNewsSuggestionController extends Controller
     {
         return response()->json([
             'open' => $this->openCount(),
+            'suggestions' => $this->whereStatus(NewsSuggestion::query(), self::OPEN)->count(),
+            'drafts' => News::where('status', News::DRAFT)->count(),
             'remote' => $this->remoteCount(),
         ]);
     }
@@ -135,7 +140,7 @@ class AdminNewsSuggestionController extends Controller
 
     private function openCount(): int
     {
-        return $this->whereStatus(NewsSuggestion::query(), self::OPEN)->count();
+        return $this->whereStatus(NewsSuggestion::query(), self::OPEN)->count() + News::where('status', News::DRAFT)->count();
     }
 
     private function remoteCount(): ?array
@@ -170,9 +175,8 @@ class AdminNewsSuggestionController extends Controller
         $cutoff = News::archiveCutoff()->toDateString();
 
         return match ($status) {
-            self::OPEN => $query->where(fn (Builder $inner) => $inner
-                ->where(fn (Builder $fresh) => $fresh->where('status', NewsSuggestion::NEW)->where(fn (Builder $relevant) => $relevant->whereNull('relevant')->orWhere('relevant', true))->whereRaw('coalesce(published_on, date(created_at)) >= ?', [$cutoff]))
-                ->orWhere(fn (Builder $accepted) => $accepted->where('status', NewsSuggestion::ACCEPTED)->whereHas('news', fn (Builder $news) => $news->where('status', News::DRAFT)))),
+            self::OPEN => $query->where('status', NewsSuggestion::NEW)->where(fn (Builder $relevant) => $relevant->whereNull('relevant')->orWhere('relevant', true))->whereRaw('coalesce(published_on, date(created_at)) >= ?', [$cutoff]),
+            self::DRAFTS => $query->where('status', NewsSuggestion::ACCEPTED)->whereHas('news', fn (Builder $news) => $news->where('status', News::DRAFT)),
             self::OLD => $query->where('status', NewsSuggestion::NEW)->where(fn (Builder $relevant) => $relevant->whereNull('relevant')->orWhere('relevant', true))->whereRaw('coalesce(published_on, date(created_at)) < ?', [$cutoff]),
             self::IRRELEVANT => $query->where('status', NewsSuggestion::NEW)->where('relevant', false),
             default => $query->where('status', $status),

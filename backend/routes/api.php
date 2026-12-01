@@ -150,6 +150,7 @@ Route::middleware('jwt')->group(function () {
         Route::patch('/news/{news}', [AdminNewsController::class, 'update']);
         Route::patch('/news/{news}/featured', [AdminNewsController::class, 'feature']);
         Route::patch('/news/{news}/publish', [AdminNewsController::class, 'publish']);
+        Route::post('/news/{news}/write', [AdminNewsController::class, 'write'])->middleware('throttle:20,1');
         Route::delete('/news/{news}', [AdminNewsController::class, 'destroy']);
         Route::post('/news-suggestions/list', [AdminNewsSuggestionController::class, 'list']);
         Route::get('/news-suggestions/pending', [AdminNewsSuggestionController::class, 'pending']);

@@ -697,6 +697,14 @@ h1 {
   cursor: pointer;
 }
 
+.list-hint {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-lime-strong);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;

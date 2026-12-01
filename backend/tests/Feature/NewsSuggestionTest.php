@@ -200,7 +200,9 @@ class NewsSuggestionTest extends TestCase
         $this->withJwt($this->editor)->postJson("/api/admin/news-suggestions/{$suggestion->id}/accept")->assertOk()->assertJsonPath('news_id', $newsId);
 
         $this->withJwt($this->editor)->patchJson("/api/admin/news-suggestions/{$other->id}", ['status' => 'dismissed'])->assertOk()->assertJsonPath('status', 'dismissed');
-        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.news.id', $newsId)->assertJsonPath('counts.accepted', 1);
+        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 0)->assertJsonPath('counts.drafts', 1)->assertJsonPath('counts.accepted', 1);
+        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list', ['status' => 'drafts'])->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.news.id', $newsId);
+        $this->withJwt($this->editor)->getJson('/api/admin/news-suggestions/pending')->assertJsonPath('drafts', 1)->assertJsonPath('suggestions', 0);
         $this->withJwt($this->editor)->patchJson("/api/admin/news/{$newsId}/publish")->assertOk()->assertJsonPath('status', News::PUBLISHED)->assertJsonPath('is_visible', true);
         $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertJsonPath('meta.total', 0);
         $this->withJwt($this->editor)->getJson("/api/admin/news/{$newsId}")->assertJsonPath('social', null);
@@ -284,5 +286,30 @@ class NewsSuggestionTest extends TestCase
             ->assertJsonPath('remote.open', 14)
             ->assertJsonPath('remote.url', 'https://prod.example.org/admin/predlozi');
         Http::assertSent(fn ($request) => $request->hasHeader('X-Suggestions-Token', 'tajna'));
+    }
+
+    public function test_empty_drafts_get_text_without_touching_existing_text(): void
+    {
+        $empty = News::create(['slug' => 'basket', 'title' => 'Баскет 3 на 3 – ИНФОРМАЦИЈЕ И ПРИЈАВЕ', 'summary' => '', 'category' => 'vest', 'status' => News::DRAFT, 'source_url' => 'https://bass.example.org/basket']);
+        $own = News::create(['slug' => 'nasa', 'title' => 'Naša vest', 'summary' => 'Naš sažetak.', 'body' => 'Naš tekst.', 'category' => 'vest', 'status' => News::DRAFT]);
+        Http::fake(['*' => Http::response('', 404)]);
+
+        $this->withJwt($this->editor)->postJson('/api/admin/news/list', ['status' => 'draft'])->assertJsonPath('counts.draft', 2)->assertJsonPath('counts.empty_drafts', 1);
+        $this->artisan('news:fill-drafts')->assertSuccessful();
+
+        $empty->refresh();
+        $this->assertSame('Plivanje: prijave za školsko takmičenje', $empty->title);
+        $this->assertSame('Savez školskog sporta poziva škole da prijave plivače do 10. decembra.', $empty->summary);
+        $this->assertStringContainsString('Rok je 10. decembar.', $empty->body);
+        $this->assertSame('takmicenje', $empty->category);
+        $this->assertSame('Naš sažetak.', $own->fresh()->summary);
+        $this->assertSame('Naš tekst.', $own->fresh()->body);
+
+        $partial = News::create(['slug' => 'delimicna', 'title' => 'Seminar o igrama', 'summary' => 'Urednikov sažetak.', 'category' => 'seminar', 'status' => News::DRAFT]);
+        $this->withJwt($this->editor)->postJson("/api/admin/news/{$partial->id}/write")
+            ->assertOk()
+            ->assertJsonPath('summary', 'Urednikov sažetak.')
+            ->assertJsonPath('title', 'Seminar o igrama')
+            ->assertJsonPath('filled', ['body']);
     }
 }

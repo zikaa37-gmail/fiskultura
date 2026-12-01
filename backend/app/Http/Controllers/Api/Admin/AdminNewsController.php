@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\News;
+use App\Services\Ai\NewsDrafter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -52,6 +53,12 @@ class AdminNewsController extends Controller
             ->paginate($filters['per_page'] ?? 25, page: $filters['page'] ?? 1);
 
         return response()->json([
+            'counts' => [
+                News::DRAFT => News::where('status', News::DRAFT)->count(),
+                News::PUBLISHED => News::where('status', News::PUBLISHED)->where('published_at', '<=', now())->count(),
+                'scheduled' => News::where('status', News::PUBLISHED)->where('published_at', '>', now())->count(),
+                'empty_drafts' => self::emptyDrafts()->count(),
+            ],
             'data' => $page->getCollection()->map(fn (News $news) => $this->present($news))->values(),
             'meta' => [
                 'page' => $page->currentPage(),
@@ -92,6 +99,13 @@ class AdminNewsController extends Controller
         ]);
 
         return response()->json($this->present($news->fresh(['organization', 'author'])));
+    }
+
+    public function write(News $news, NewsDrafter $drafter)
+    {
+        $changes = $drafter->fillNews($news);
+
+        return response()->json([...$this->present($news->fresh(['organization', 'author'])), 'filled' => array_keys($changes)]);
     }
 
     public function publish(News $news)
@@ -147,6 +161,11 @@ class AdminNewsController extends Controller
         }
 
         return $news?->published_at;
+    }
+
+    public static function emptyDrafts(): Builder
+    {
+        return News::where('status', News::DRAFT)->where(fn (Builder $query) => $query->whereNull('summary')->orWhere('summary', '')->orWhereNull('body')->orWhere('body', ''));
     }
 
     private function social(News $news): ?array
