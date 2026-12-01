@@ -4,4 +4,5 @@ return [
     'hourly_limit' => (int) env('NOTIFY_HOURLY_LIMIT', 100),
     'instant_window_days' => (int) env('NOTIFY_INSTANT_WINDOW_DAYS', 3),
     'digest_hour' => (int) env('NOTIFY_DIGEST_HOUR', 7),
+    'suggestion_recipients' => array_values(array_filter(array_map('trim', explode(',', (string) env('NEWS_SUGGESTIONS_NOTIFY', ''))))),
 ];

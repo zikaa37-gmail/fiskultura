@@ -1,4 +1,8 @@
+import { NewsCategory } from '../../core/content/content.model';
+
 export type SuggestionStatus = 'new' | 'accepted' | 'dismissed';
+export type SuggestionListStatus = SuggestionStatus | 'open';
+export type SuggestionDraftStatus = 'pending' | 'ready' | 'failed';
 export type SuggestionOrigin = 'feed' | 'form';
 export type FeedSourceType = 'sajt' | 'rss' | 'facebook' | 'instagram' | 'youtube';
 export type SourceMode = 'auto' | 'manual';
@@ -11,12 +15,16 @@ export interface NewsSuggestion {
   title: string;
   url: string | null;
   excerpt: string | null;
+  category: NewsCategory | null;
+  draft: { title: string | null; summary: string | null; ai: boolean } | null;
+  draft_status: SuggestionDraftStatus | null;
+  draft_error: string | null;
   published_on: string | null;
   created_at: string | null;
   organization: { id: number; slug: string; name: string } | null;
   source_type: FeedSourceType | null;
   sender: { name: string; email: string; organization: string | null } | null;
-  news: { id: number; title: string; status: string } | null;
+  news: { id: number; slug: string; title: string; summary: string; status: 'draft' | 'published' } | null;
   reviewer: string | null;
   reviewed_at: string | null;
   host: string | null;
@@ -25,7 +33,7 @@ export interface NewsSuggestion {
 export interface SuggestionPage {
   data: NewsSuggestion[];
   meta: { page: number; per_page: number; total: number; last_page: number };
-  counts: Partial<Record<SuggestionStatus, number>>;
+  counts: Partial<Record<SuggestionListStatus, number>>;
 }
 
 export interface OrganizationSource {
@@ -41,7 +49,8 @@ export interface OrganizationSource {
   last_found: number;
 }
 
-export const SUGGESTION_STATUS_LABELS: Record<SuggestionStatus, string> = {
+export const SUGGESTION_STATUS_LABELS: Record<SuggestionListStatus, string> = {
+  open: 'Za obradu',
   new: 'Čeka pregled',
   accepted: 'Napravljena vest',
   dismissed: 'Odbačeno',

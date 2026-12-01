@@ -91,6 +91,16 @@ class AdminNewsController extends Controller
         return response()->json($this->present($news->fresh(['organization', 'author'])));
     }
 
+    public function publish(News $news)
+    {
+        if (trim((string) $news->summary) === '') {
+            return response()->json(['message' => 'Vest nema sažetak. Otvorite je, dopunite i objavite.'], 422);
+        }
+        $news->forceFill(['status' => News::PUBLISHED, 'published_at' => $news->published_at ?? now()])->save();
+
+        return response()->json($this->present($news->fresh(['organization', 'author'])));
+    }
+
     public function feature(Request $request, News $news)
     {
         $data = $request->validate(['featured' => ['required', 'boolean']]);

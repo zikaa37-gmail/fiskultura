@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Mail\NewsSuggestionMail;
 use App\Models\NewsSuggestion;
-use App\Models\User;
+use App\Services\Ai\NewsDrafter;
 use App\Services\Inbox;
+use App\Services\SuggestionNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -39,12 +40,22 @@ class NewsSuggestionController extends Controller
 
         $suggestion = NewsSuggestion::create([
             ...$data,
+            'excerpt' => isset($data['excerpt']) ? trim($data['excerpt']) : null,
             'sender_email' => Str::lower($data['sender_email']),
             'origin' => NewsSuggestion::FORM,
             'url_hash' => $hash,
+            'draft_status' => NewsSuggestion::DRAFT_PENDING,
         ]);
+        $suggestion->forceFill(['notified_at' => now()])->save();
+        $id = $suggestion->id;
+        dispatch(function () use ($id) {
+            $pending = NewsSuggestion::with('organization')->where('draft_status', NewsSuggestion::DRAFT_PENDING)->find($id);
+            if ($pending) {
+                app(NewsDrafter::class)->draft($pending);
+            }
+        })->afterResponse();
 
-        $recipients = User::query()->whereIn('role', [User::EDITOR, User::ADMIN])->whereNull('blocked_at')->whereNotNull('email_verified_at')->pluck('email');
+        $recipients = SuggestionNotifier::recipients();
         if ($recipients->isEmpty()) {
             Log::warning('Predlog vesti bez primaoca', ['id' => $suggestion->id]);
         } else {
