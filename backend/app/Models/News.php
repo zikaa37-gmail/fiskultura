@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-#[Fillable(['slug', 'title', 'summary', 'body', 'category', 'audience_level', 'audience_district', 'organization_id', 'source_url', 'source_type', 'source_published_at', 'status', 'published_at', 'featured', 'cover_image', 'author_id'])]
+#[Fillable(['slug', 'title', 'summary', 'body', 'category', 'audience_level', 'audience_district', 'organization_id', 'source_url', 'source_type', 'source_published_at', 'extra_sources', 'status', 'published_at', 'featured', 'cover_image', 'author_id'])]
 class News extends Model
 {
     public const CATEGORIES = ['vest', 'seminar', 'takmicenje', 'propis', 'konkurs', 'saopstenje', 'ostalo'];
@@ -35,6 +35,7 @@ class News extends Model
     {
         return [
             'source_published_at' => 'date',
+            'extra_sources' => 'array',
             'published_at' => 'datetime',
             'service_queued_at' => 'datetime',
             'featured' => 'boolean',

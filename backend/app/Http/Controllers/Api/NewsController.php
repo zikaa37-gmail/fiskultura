@@ -101,6 +101,7 @@ class NewsController extends Controller
                 'url' => $news->source_url,
                 'type' => $news->source_type,
                 'published_at' => $news->source_published_at?->toDateString(),
+                'extra' => $news->extra_sources ?? [],
             ],
             'organization' => $organization ? [
                 'slug' => $organization->slug,

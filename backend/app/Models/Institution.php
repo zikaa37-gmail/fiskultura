@@ -24,7 +24,7 @@ class Institution extends Model
 
     protected function casts(): array
     {
-        return ['extra' => 'array', 'facilities' => 'array', 'facilities_origin' => 'array', 'facilities_updated_at' => 'datetime', 'email_checked_at' => 'datetime', 'mailing_unsubscribed_at' => 'datetime'];
+        return ['extra' => 'array', 'facilities' => 'array', 'facilities_origin' => 'array', 'facilities_updated_at' => 'datetime', 'email_checked_at' => 'datetime', 'mailing_unsubscribed_at' => 'datetime', 'website_searched_at' => 'datetime'];
     }
 
     protected static function booted(): void

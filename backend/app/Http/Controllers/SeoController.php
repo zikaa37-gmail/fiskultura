@@ -115,7 +115,7 @@ class SeoController extends Controller
     {
         $base = rtrim((string) config('app.frontend_url'), '/');
         $items = News::visible()->with('organization:id,name')->orderByDesc('published_at')->limit(30)
-            ->get(['id', 'slug', 'title', 'summary', 'category', 'organization_id', 'published_at']);
+            ->get(['id', 'slug', 'title', 'summary', 'category', 'organization_id', 'source_url', 'published_at']);
 
         $lines = [
             '<?xml version="1.0" encoding="UTF-8"?>',
@@ -141,8 +141,9 @@ class SeoController extends Controller
             if ($news->organization) {
                 $lines[] = '    <category>'.e($news->organization->name).'</category>';
             }
-            if ($news->summary) {
-                $lines[] = '    <description>'.e($news->summary).'</description>';
+            $source = $news->source_url ? 'Izvor: '.($news->organization?->name ?? (parse_url($news->source_url, PHP_URL_HOST) ?: 'izvor')).' — '.$news->source_url : '';
+            if ($news->summary || $source) {
+                $lines[] = '    <description>'.e(trim($news->summary.($source ? "\n\n".$source : ''))).'</description>';
             }
             $lines[] = '  </item>';
         }

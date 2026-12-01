@@ -18,6 +18,7 @@ export interface AdminNews {
   source_url: string | null;
   source_type: SourceType | null;
   source_published_at: string | null;
+  extra_sources?: { title: string; url: string }[];
   status: NewsStatus;
   is_visible: boolean;
   published_at: string | null;

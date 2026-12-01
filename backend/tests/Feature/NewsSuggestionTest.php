@@ -55,6 +55,17 @@ class NewsSuggestionTest extends TestCase
                 return ['title' => 'Plivanje: prijave za školsko takmičenje', 'summary' => 'Savez školskog sporta poziva škole da prijave plivače do 10. decembra.', 'body' => "Prijave su otvorene.\n\nRok je 10. decembar.", 'category' => 'takmicenje', 'relevant' => true, 'reason' => 'Školsko takmičenje.', ...$this->override];
             }
 
+            public array $researched = [];
+
+            public array $sources = [];
+
+            public function researchJson(string $system, string $prompt, array $schema, int $maxUses = 10): array
+            {
+                $this->researched[] = $prompt;
+
+                return [...$this->json($system, $prompt, $schema), 'sources' => $this->sources];
+            }
+
             public function research(string $system, string $prompt): array
             {
                 return ['text' => '', 'sources' => []];
@@ -311,5 +322,43 @@ class NewsSuggestionTest extends TestCase
             ->assertJsonPath('summary', 'Urednikov sažetak.')
             ->assertJsonPath('title', 'Seminar o igrama')
             ->assertJsonPath('filled', ['body']);
+    }
+
+    public function test_thin_source_is_researched_and_extra_sources_are_credited(): void
+    {
+        Http::fake(['*' => Http::response('<html><body><h1>Basket 3 na 3</h1></body></html>', 200, ['Content-Type' => 'text/html'])]);
+        $this->ai->sources = [
+            ['title' => 'Savez za školski sport Srbije', 'url' => 'https://oss.example.rs/basket-rezultati'],
+            ['title' => 'Hrvatski portal', 'url' => 'https://skolski.example.hr/basket'],
+            ['title' => 'Bez adrese', 'url' => 'nije-link'],
+        ];
+        $suggestion = NewsSuggestion::create(['organization_id' => $this->organization()->id, 'origin' => NewsSuggestion::FEED, 'title' => 'Basket 3 na 3', 'url' => 'https://upfk.example.org/basket', 'url_hash' => NewsSuggestion::hashUrl('https://upfk.example.org/basket')]);
+
+        $this->withJwt($this->editor)->postJson("/api/admin/news-suggestions/{$suggestion->id}/accept")->assertCreated();
+
+        $this->assertCount(1, $this->ai->researched);
+        $news = News::firstOrFail();
+        $this->assertSame([['title' => 'Savez za školski sport Srbije', 'url' => 'https://oss.example.rs/basket-rezultati']], $news->extra_sources);
+        $this->getJson("/api/news/{$news->slug}")->assertNotFound();
+        $news->forceFill(['status' => News::PUBLISHED, 'published_at' => now()->subMinute()])->save();
+        $this->getJson("/api/news/{$news->slug}")->assertOk()->assertJsonPath('source.extra.0.url', 'https://oss.example.rs/basket-rezultati');
+        $this->get('/rss.xml')->assertOk()->assertSee('Izvor: UPFK Test — https://upfk.example.org/basket', false);
+    }
+
+    public function test_text_about_the_source_is_rewritten(): void
+    {
+        Http::fake(['*' => Http::response('', 404)]);
+        $thin = News::create(['slug' => 'tanka', 'title' => 'Rezultati', 'summary' => 'Objavljeni su rezultati.', 'body' => 'Objava sadrži samo naslov, bez rezultata i drugih detalja, pa sve dodatne informacije treba potražiti u izvoru.', 'category' => 'vest', 'status' => News::DRAFT]);
+
+        $this->withJwt($this->editor)->postJson('/api/admin/news/list', ['status' => 'draft'])->assertJsonPath('counts.empty_drafts', 1);
+        $this->artisan('news:fill-drafts')->assertSuccessful();
+
+        $this->assertStringContainsString('Rok je 10. decembar.', $thin->fresh()->body);
+        $this->assertSame('Objavljeni su rezultati.', $thin->fresh()->summary);
+
+        $this->ai->override = ['body' => 'Detalji nisu navedeni u objavi.'];
+        $other = News::create(['slug' => 'druga', 'title' => 'Seminar', 'summary' => 'Seminar.', 'category' => 'vest', 'status' => News::DRAFT]);
+        $this->artisan('news:fill-drafts')->assertSuccessful();
+        $this->assertStringNotContainsString('nisu navedeni', (string) $other->fresh()->body);
     }
 }

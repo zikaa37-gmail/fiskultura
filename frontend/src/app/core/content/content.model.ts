@@ -24,7 +24,7 @@ export interface NewsItem {
   featured: boolean;
   cover_image: string | null;
   published_at: string | null;
-  source: { url: string | null; type: SourceType | null; published_at: string | null };
+  source: { url: string | null; type: SourceType | null; published_at: string | null; extra?: { title: string; url: string }[] };
   organization: OrganizationRef | null;
 }
 

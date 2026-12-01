@@ -310,7 +310,7 @@ function toNewsItem(item: AdminNews): NewsItem {
     featured: item.featured,
     cover_image: null,
     published_at: item.published_at,
-    source: { url: item.source_url, type: item.source_type, published_at: item.source_published_at },
+    source: { url: item.source_url, type: item.source_type, published_at: item.source_published_at, extra: item.extra_sources ?? [] },
     organization: item.organization,
   };
 }

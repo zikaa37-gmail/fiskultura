@@ -75,7 +75,7 @@ class AdminNewsSuggestionController extends Controller
             return response()->json(['news_id' => $suggestion->news_id, 'suggestion' => $this->present($suggestion)]);
         }
 
-        $draft = $suggestion->draft_status === NewsSuggestion::DRAFT_READY && $suggestion->draft ? $suggestion->draft : $this->drafter->draft($suggestion);
+        $draft = $suggestion->draft_status === NewsSuggestion::DRAFT_READY && $suggestion->draft && ! NewsDrafter::isThin($suggestion->draft['body'] ?? '') && ! NewsDrafter::isThin($suggestion->draft['summary'] ?? '') ? $suggestion->draft : $this->drafter->draft($suggestion);
 
         $news = DB::transaction(function () use ($request, $suggestion, $draft) {
             $organization = $suggestion->organization;
@@ -92,6 +92,7 @@ class AdminNewsSuggestionController extends Controller
                 'source_url' => $suggestion->url,
                 'source_type' => News::sourceTypeFor($suggestion->url, $organization),
                 'source_published_at' => $suggestion->published_on ?? $suggestion->created_at,
+                'extra_sources' => ($draft['sources'] ?? []) ?: null,
                 'status' => News::DRAFT,
                 'author_id' => $request->user()->id,
             ]);

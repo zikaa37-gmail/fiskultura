@@ -288,6 +288,42 @@ Artisan::command('institutions:find-emails {--limit=40} {--type=}', function (Sc
 
 Schedule::command('institutions:find-emails')->hourlyAt(25)->withoutOverlapping(50);
 
+Artisan::command('institutions:find-websites {--limit=40} {--batch=8} {--type=}', function (App\Services\SchoolWebsiteFinder $finder) {
+    if (! $finder->available()) {
+        $this->warn('AI nije podešen (ANTHROPIC_API_KEY), sajtovi škola se ne traže.');
+
+        return 0;
+    }
+    $schools = Institution::query()
+        ->whereIn('type', $this->option('type') ? [$this->option('type')] : ['osnovna', 'srednja'])
+        ->where(fn ($query) => $query->whereNull('email')->orWhere('email', ''))
+        ->where(fn ($query) => $query->whereNull('website')->orWhere('website', ''))
+        ->whereNull('mailing_unsubscribed_at')
+        ->where(fn ($query) => $query->whereNull('website_searched_at')->orWhere('website_searched_at', '<', now()->subDays(90)))
+        ->orderBy('website_searched_at')
+        ->orderBy('id')
+        ->limit((int) $this->option('limit'))
+        ->get();
+    $total = ['checked' => 0, 'websites' => 0, 'emails' => 0];
+    foreach ($schools->chunk(max(1, (int) $this->option('batch'))) as $batch) {
+        try {
+            $counts = $finder->search($batch->values());
+        } catch (App\Services\Ai\AiUnavailableException $error) {
+            $this->warn($error->getMessage());
+            break;
+        }
+        foreach ($counts as $key => $value) {
+            $total[$key] += $value;
+        }
+    }
+    $left = Institution::whereIn('type', ['osnovna', 'srednja'])->where(fn ($query) => $query->whereNull('email')->orWhere('email', ''))->whereNull('website_searched_at')->count();
+    $this->info("Sajtovi škola (AI): provereno {$total['checked']}, pronađen sajt {$total['websites']}, mejl {$total['emails']}. Čeka pretragu: {$left}.");
+
+    return 0;
+})->purpose('AI pretragom (samo srpski izvori) nalazi zvanične sajtove škola bez mejla i sa njih čita mejl sekretarijata');
+
+Schedule::command('institutions:find-websites')->hourlyAt(15)->withoutOverlapping(55);
+
 Artisan::command('regulations:check {--key=} {--no-mail}', function (PisChecker $checker) {
     $counts = ['baseline' => 0, 'same' => 0, 'changed' => 0, 'skipped' => 0, 'failed' => 0];
     $lines = [];
