@@ -52,7 +52,7 @@
   </table>
 
   <p style="margin:0 0 4px;">Do sledećeg broja,</p>
-  <p style="margin:0 0 28px;font-weight:700;">Uredništvo Fiskulture</p>
+  <p style="margin:0 0 28px;font-weight:700;">Fiskultura.rs</p>
 
   <p style="margin:0;font-size:12px;color:#55617a;">
     Pregled stiže dva puta mesečno svima sa nalogom na Fiskulturi.
