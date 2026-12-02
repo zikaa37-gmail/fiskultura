@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
@@ -20,6 +20,7 @@ import { NewsSuggestion, SUGGESTION_ORIGIN_LABELS, SUGGESTION_STATUS_LABELS, Sug
 
 type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'relevant' | 'irrelevant';
 
+import { NewsEditDialogService } from './news-edit-dialog';
 @Component({
   selector: 'app-admin-suggestions',
   imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs],
@@ -104,12 +105,12 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'r
               <button type="button" mat-flat-button size="sm" [disabled]="busy() === item.id" (click)="accept(item)">Napravi vest</button>
             } @else if (item.news; as news) {
               @if (news.status === 'draft') {
-                <a mat-stroked-button theme="tertiary" size="sm" [routerLink]="['/admin/vesti', news.id]">Izmeni</a>
+                <button type="button" mat-stroked-button theme="tertiary" size="sm" (click)="edit(news.id)">Izmeni</button>
                 <button type="button" mat-flat-button size="sm" [disabled]="busy() === item.id" (click)="publish(item, news.id)">Objavi</button>
               } @else if (!news.on_social) {
                 <button type="button" mat-flat-button size="sm" (click)="share(news)">Objavi na mreže</button>
               } @else {
-                <a mat-stroked-button theme="tertiary" size="sm" [routerLink]="['/admin/vesti', news.id]">Otvori vest</a>
+                <button type="button" mat-stroked-button theme="tertiary" size="sm" (click)="edit(news.id)">Otvori vest</button>
               }
             }
             <app-options-menu [options]="menuFor(item)" [label]="'Opcije za: ' + item.title" (selected)="onAction(item, $event)" />
@@ -128,10 +129,10 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'r
 })
 export class AdminSuggestions {
   readonly #http = inject(HttpClient);
-  readonly #router = inject(Router);
   readonly #notifications = inject(NotificationService);
   readonly #share = inject(SocialShareService);
   readonly #status = inject(SuggestionsStatusService);
+  readonly #editor = inject(NewsEditDialogService);
 
   protected readonly originLabels = SUGGESTION_ORIGIN_LABELS;
   protected readonly statusLabels = SUGGESTION_STATUS_LABELS;
@@ -168,6 +169,11 @@ export class AdminSuggestions {
     computation: (value, previous) => value ?? previous?.value ?? null,
   });
   protected readonly items = computed(() => this.#last()?.data ?? []);
+  readonly #sync = effect(() => {
+    if (this.resource.hasValue()) {
+      untracked(() => this.#status.refresh());
+    }
+  });
   protected readonly meta = computed(() => this.#last()?.meta ?? null);
   protected readonly fields = computed<FilterField[]>(() => {
     const counts = this.#last()?.counts ?? {};
@@ -196,10 +202,9 @@ export class AdminSuggestions {
   });
 
   protected readonly tabs = computed<StatusTab[]>(() => {
-    const counts = this.#last()?.counts ?? {};
     return [
-      { value: '', label: SUGGESTION_STATUS_LABELS.open, count: counts.open ?? this.#status.suggestions(), alert: true },
-      { value: 'nacrti', label: SUGGESTION_STATUS_LABELS.drafts, count: counts.drafts ?? this.#status.drafts(), alert: true },
+      { value: '', label: SUGGESTION_STATUS_LABELS.open, count: this.#status.suggestions(), alert: true },
+      { value: 'nacrti', label: SUGGESTION_STATUS_LABELS.drafts, count: this.#status.drafts(), alert: true },
       { value: 'ostalo', label: 'Ostalo' },
     ];
   });
@@ -221,17 +226,21 @@ export class AdminSuggestions {
     this.busy.set(item.id);
     const options = item.draft_status === 'ready' ? {} : { context: aiBusy() };
     this.#http.post<{ news_id: number }>(`${API_URL}/admin/news-suggestions/${item.id}/accept`, {}, options).subscribe({
-      next: () => {
+      next: ({ news_id }) => {
         this.busy.set(null);
-        this.#notifications.show('Vest je sačuvana kao nacrt. Pregledajte je i objavite.');
         this.resource.reload();
         this.#status.refresh();
+        this.edit(news_id);
       },
       error: (error) => {
         this.busy.set(null);
         this.#notifications.show(apiErrorMessage(error));
       },
     });
+  }
+
+  protected edit(id: number): void {
+    this.#editor.open(id).subscribe((saved) => saved && this.resource.reload());
   }
 
   protected share(news: NonNullable<NewsSuggestion['news']>): void {
@@ -278,7 +287,7 @@ export class AdminSuggestions {
 
   protected onAction(item: NewsSuggestion, action: SuggestionAction): void {
     if (action === 'edit' && item.news) {
-      this.#router.navigate(['/admin/vesti', item.news.id]);
+      this.edit(item.news.id);
       return;
     }
     if (action === 'relevant' || action === 'irrelevant') {
