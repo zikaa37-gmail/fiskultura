@@ -207,18 +207,8 @@ class AuthController extends Controller
         ]);
 
         $user = $request->user();
-        if (array_key_exists('newsletter', $data) && $data['newsletter'] !== (bool) $user->newsletter) {
-            $user->forceFill([
-                'newsletter' => $data['newsletter'],
-                'newsletter_unsubscribed_at' => $data['newsletter'] ? null : now(),
-                'newsletter_reminded_at' => null,
-            ]);
-        }
-        unset($data['newsletter']);
-        if (array_key_exists('service_info', $data)) {
-            $user->forceFill(['service_info' => $data['service_info']]);
-            unset($data['service_info']);
-        }
+        $this->applyMail($user, $data);
+        unset($data['newsletter'], $data['service_info']);
         $user->fill(Arr::except($data, ['directory_consent', 'surveys_consent']));
 
         foreach (['directory_consent', 'surveys_consent'] as $consent) {
@@ -231,6 +221,36 @@ class AuthController extends Controller
         $user->save();
 
         return response()->json($this->presentUser($user));
+    }
+
+    public function updateMail(Request $request)
+    {
+        $data = $request->validate([
+            'newsletter' => ['sometimes', 'boolean'],
+            'service_info' => ['sometimes', 'boolean'],
+        ]);
+        $user = $request->user();
+        $this->applyMail($user, $data);
+        $user->save();
+        if (($data['newsletter'] ?? false) || ($data['service_info'] ?? false)) {
+            Subscription::where('email', mb_strtolower($user->email))->whereNotNull('unsubscribed_at')->update(['unsubscribed_at' => null]);
+        }
+
+        return response()->json($this->presentUser($user->fresh()));
+    }
+
+    private function applyMail(User $user, array $data): void
+    {
+        if (array_key_exists('newsletter', $data) && $data['newsletter'] !== (bool) $user->newsletter) {
+            $user->forceFill([
+                'newsletter' => $data['newsletter'],
+                'newsletter_unsubscribed_at' => $data['newsletter'] ? null : now(),
+                'newsletter_reminded_at' => null,
+            ]);
+        }
+        if (array_key_exists('service_info', $data)) {
+            $user->forceFill(['service_info' => $data['service_info']]);
+        }
     }
 
     public function updateScript(Request $request)

@@ -16,26 +16,15 @@ describe('Obaveštenja', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  it('prijava bez naloga šalje mejl i izabrane kategorije', async () => {
+  it('bez naloga objašnjava pregled i vodi na nalog, bez prijave samo mejlom', async () => {
     const fixture = TestBed.createComponent(NotificationsPage);
     fixture.detectChanges();
-    http.expectOne('/api/organizations').flush([]);
-
-    const page = fixture.componentInstance as unknown as {
-      email: { set(value: string): void };
-      categories: { set(value: string[]): void };
-      save(): void;
-    };
-    page.email.set('nastavnik@primer.rs');
-    page.categories.set(['seminar']);
-    page.save();
-
-    const request = http.expectOne('/api/subscriptions');
-    expect(request.request.body).toEqual({ email: 'nastavnik@primer.rs', frequency: 'instant', categories: ['seminar'], organization_ids: [] });
-    request.flush({ message: 'Proverite mejl.' });
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.textContent).toContain('Proverite mejl.');
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('1. i 15. u mesecu');
+    expect(text).toContain('Napravi nalog');
+    expect(fixture.nativeElement.querySelector('input[type=email]')).toBeNull();
   });
 
   it('link iz mejla učitava podešavanja preko tokena', async () => {
@@ -43,7 +32,6 @@ describe('Obaveštenja', () => {
     fixture.componentRef.setInput('id', '7');
     fixture.componentRef.setInput('token', 'abc');
     fixture.detectChanges();
-    http.expectOne('/api/organizations').flush([]);
 
     const request = http.expectOne('/api/subscriptions/manage');
     expect(request.request.body).toEqual({ id: 7, token: 'abc' });

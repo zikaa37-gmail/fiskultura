@@ -81,6 +81,10 @@ export class AuthService {
     );
   }
 
+  updateMail(payload: { newsletter?: boolean; service_info?: boolean }): Observable<User> {
+    return this.#http.patch<User>(`${this.#apiUrl}/auth/me/mail`, payload).pipe(tap((user) => this.storeUser(user)));
+  }
+
   storeUser(user: User): void {
     this.#storage?.setItem(USER_KEY, JSON.stringify(user));
     this.#currentUser.set(user);

@@ -387,7 +387,7 @@ const allRoutes: Routes = [
     data: {
       seo: {
         description:
-          'Primajte mejlom vesti, seminare, takmičenja i konkurse iz fizičkog vaspitanja: odmah ili kao nedeljni pregled, uz odjavu jednim klikom.',
+          'Pregled novosti iz fizičkog vaspitanja mejlom dva puta mesečno, a takmičenja, seminari i konkursi čim se objave. Odjava jednim klikom.',
       },
     },
     loadComponent: () =>

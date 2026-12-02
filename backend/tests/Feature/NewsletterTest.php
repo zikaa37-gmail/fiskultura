@@ -140,6 +140,22 @@ class NewsletterTest extends TestCase
         $this->assertNull($user->fresh()->newsletter_unsubscribed_at);
     }
 
+    public function test_mail_window_switches_newsletter_and_service_info(): void
+    {
+        $user = $this->user('ana@example.com');
+        Subscription::where('email', 'ana@example.com')->update(['unsubscribed_at' => now()]);
+
+        $this->withJwt($user)->patchJson('/api/auth/me/mail', ['newsletter' => false, 'service_info' => false])
+            ->assertOk()
+            ->assertJsonPath('newsletter', false)
+            ->assertJsonPath('service_info', false);
+        $this->assertNotNull($user->fresh()->newsletter_unsubscribed_at);
+
+        $this->withJwt($user)->patchJson('/api/auth/me/mail', ['newsletter' => true])->assertOk()->assertJsonPath('newsletter', true)->assertJsonPath('service_info', false);
+        $this->assertNull($user->fresh()->newsletter_unsubscribed_at);
+        $this->assertSame(0, Subscription::whereNotNull('unsubscribed_at')->count());
+    }
+
     public function test_preview_goes_only_to_given_address(): void
     {
         $this->news('Seminar o odbojci', 'seminar', now()->subDay());
