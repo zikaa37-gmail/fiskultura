@@ -174,6 +174,32 @@ class NewsSuggestionTest extends TestCase
         $this->withJwt($this->editor)->patchJson("/api/admin/news-suggestions/{$suggestion->id}", ['status' => 'new'])->assertOk()->assertJsonPath('status', 'new');
     }
 
+    public function test_organization_without_news_sources_is_not_read(): void
+    {
+        $organization = $this->organization(['news_sources' => false]);
+        OrganizationSource::create(['organization_id' => $organization->id, 'type' => 'sajt', 'url' => 'https://upfk.example.org', 'mode' => OrganizationSource::AUTO]);
+        Http::fake();
+
+        $this->artisan('sources:check')->assertSuccessful();
+
+        Http::assertNothingSent();
+        $this->assertSame(0, OrganizationSource::syncFor($organization));
+        $this->assertSame(0, NewsSuggestion::count());
+    }
+
+    public function test_news_are_ordered_by_the_date_on_their_source(): void
+    {
+        $base = ['summary' => 'x', 'category' => 'vest', 'status' => News::PUBLISHED, 'featured' => false];
+        News::query()->update(['featured' => false]);
+        $older = News::create([...$base, 'slug' => 'izvor-stariji', 'title' => 'Stariji na izvoru', 'source_url' => 'https://a.example.org/1', 'source_published_at' => now()->subDays(20), 'published_at' => now()->subMinute()]);
+        $newer = News::create([...$base, 'slug' => 'izvor-noviji', 'title' => 'Noviji na izvoru', 'source_url' => 'https://a.example.org/2', 'source_published_at' => now()->subDay(), 'published_at' => now()->subHours(3)]);
+
+        $slugs = array_column($this->postJson('/api/news/list', ['per_page' => 50])->assertOk()->json('data'), 'slug');
+
+        $this->assertLessThan(array_search($older->slug, $slugs, true), array_search($newer->slug, $slugs, true));
+        $this->assertSame(now()->subDays(20)->toDateString(), $older->fresh()->sort_at->toDateString());
+    }
+
     public function test_robots_disallow_and_missing_feed_are_recorded(): void
     {
         Http::fake([

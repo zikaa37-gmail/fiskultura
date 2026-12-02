@@ -127,7 +127,7 @@ import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, 
             </mat-form-field>
           </div>
           <div>
-            <app-field-label for="news-source-date" text="Datum originalne objave" />
+            <app-field-label for="news-source-date" text="Datum objave na izvoru" [required]="!!form.controls.source_url.value" info="Dan kad je vest objavljena na sajtu izvora. Po ovom datumu se vesti ređaju na portalu, ne po danu kad smo je mi objavili." />
             <mat-form-field subscriptSizing="dynamic" appearance="outline">
               <input matInput id="news-source-date" formControlName="source_published_at" type="date" />
             </mat-form-field>

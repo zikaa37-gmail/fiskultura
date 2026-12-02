@@ -42,14 +42,13 @@ class AdminNewsController extends Controller
                 ->where('slug', $slug)
                 ->orWhereHas('parent', fn (Builder $parent) => $parent->where('slug', $slug))))
             ->when($filters['district'] ?? null, fn (Builder $query, string $district) => $query->whereHas('organization', fn (Builder $organization) => $organization->where('district', $district)))
-            ->when($filters['year'] ?? null, fn (Builder $query, int $year) => $query->whereYear('published_at', $year))
+            ->when($filters['year'] ?? null, fn (Builder $query, int $year) => $query->whereYear('sort_at', $year))
             ->period($filters['period'] ?? null, $filters['month'] ?? null)
             ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where(fn (Builder $inner) => $inner
                 ->where('title', 'like', "%{$search}%")
                 ->orWhere('summary', 'like', "%{$search}%")))
             ->orderByRaw('case when status = ? then 0 else 1 end', [News::DRAFT])
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
+            ->newestFirst()
             ->paginate($filters['per_page'] ?? 25, page: $filters['page'] ?? 1);
 
         return response()->json([
@@ -151,11 +150,12 @@ class AdminNewsController extends Controller
             'organization_id' => ['nullable', 'integer', 'exists:organizations,id'],
             'source_url' => ['nullable', 'url', 'max:500'],
             'source_type' => ['nullable', Rule::in(News::SOURCE_TYPES)],
-            'source_published_at' => ['nullable', 'date'],
+            'source_published_at' => ['nullable', 'required_with:source_url', 'date'],
             'status' => ['required', Rule::in([News::DRAFT, News::PUBLISHED])],
             'featured' => ['boolean'],
         ], [
             'slug.regex' => 'Adresa sme da sadrži samo mala slova bez kvačica, brojeve i crtice.',
+            'source_published_at.required_with' => 'Upišite datum objave na izvoru: po njemu se vesti ređaju.',
         ]);
     }
 

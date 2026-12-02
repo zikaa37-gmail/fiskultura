@@ -143,9 +143,9 @@ class NewsApiTest extends TestCase
         $fresh = News::orderBy('id')->first();
         $old = News::orderBy('id')->skip(1)->first();
         $featuredOld = News::orderBy('id')->skip(2)->first();
-        News::query()->update(['published_at' => now()->subMonths(5)]);
-        $fresh->forceFill(['published_at' => now()->subDays(10)])->save();
-        $old->forceFill(['published_at' => now()->subMonths(4)->setMonth(now()->subMonths(4)->month)])->save();
+        News::query()->update(['published_at' => now()->subMonths(5), 'source_published_at' => now()->subMonths(5)->toDateString(), 'sort_at' => now()->subMonths(5)]);
+        $fresh->forceFill(['published_at' => now()->subDays(10), 'source_published_at' => now()->subDays(10)])->save();
+        $old->forceFill(['published_at' => now()->subMonths(4), 'source_published_at' => now()->subMonths(4)])->save();
         $featuredOld->forceFill(['featured' => true])->save();
 
         $recent = $this->postJson('/api/news/list', ['period' => 'novije', 'per_page' => 50])->assertOk()->json('data');

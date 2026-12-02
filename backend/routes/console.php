@@ -104,7 +104,7 @@ Artisan::command('sources:check {--organization=}', function (SourceChecker $che
     OrganizationSource::query()
         ->with('organization')
         ->where('mode', OrganizationSource::AUTO)
-        ->whereIn('organization_id', $organizations->pluck('id'))
+        ->whereIn('organization_id', $organizations->where('news_sources', true)->pluck('id'))
         ->orderBy('id')
         ->each(function (OrganizationSource $source) use ($checker, &$counts, &$found) {
             $result = $checker->check($source);

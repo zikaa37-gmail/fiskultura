@@ -114,7 +114,7 @@ class SeoController extends Controller
     public function rss()
     {
         $base = rtrim((string) config('app.frontend_url'), '/');
-        $items = News::visible()->with('organization:id,name')->orderByDesc('published_at')->limit(30)
+        $items = News::visible()->with('organization:id,name')->newestFirst()->limit(30)
             ->get(['id', 'slug', 'title', 'summary', 'category', 'organization_id', 'source_url', 'published_at']);
 
         $lines = [

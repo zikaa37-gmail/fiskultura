@@ -37,6 +37,9 @@ class OrganizationSource extends Model
     public static function syncFor(Organization $organization): int
     {
         $created = 0;
+        if (! $organization->news_sources) {
+            return 0;
+        }
         foreach (LinkChecker::links($organization) as $field => $url) {
             $type = match ($field) {
                 'website' => 'sajt',

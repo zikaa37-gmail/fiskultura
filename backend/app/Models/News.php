@@ -37,9 +37,23 @@ class News extends Model
             'source_published_at' => 'date',
             'extra_sources' => 'array',
             'published_at' => 'datetime',
+            'sort_at' => 'datetime',
             'service_queued_at' => 'datetime',
             'featured' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (News $news) {
+            $source = $news->source_published_at?->copy()->setTime(12, 0);
+            $news->sort_at = $source && $news->published_at ? $source->min($news->published_at) : ($source ?? $news->published_at);
+        });
+    }
+
+    public function scopeNewestFirst(Builder $query): Builder
+    {
+        return $query->orderByDesc('sort_at')->orderByDesc('published_at')->orderByDesc('id');
     }
 
     public function organization(): BelongsTo
@@ -81,11 +95,11 @@ class News extends Model
     {
         return $query
             ->when($period === self::RECENT, fn (Builder $inner) => $inner->where(fn (Builder $recent) => $recent
-                ->whereNull('published_at')
-                ->orWhere('published_at', '>=', self::archiveCutoff())
+                ->whereNull('sort_at')
+                ->orWhere('sort_at', '>=', self::archiveCutoff())
                 ->orWhere('featured', true)))
-            ->when($period === self::ARCHIVE, fn (Builder $inner) => $inner->where('published_at', '<', self::archiveCutoff()))
-            ->when($month, fn (Builder $inner, int $value) => $inner->whereMonth('published_at', $value));
+            ->when($period === self::ARCHIVE, fn (Builder $inner) => $inner->where('sort_at', '<', self::archiveCutoff()))
+            ->when($month, fn (Builder $inner, int $value) => $inner->whereMonth('sort_at', $value));
     }
 
     public function socialPosts(): \Illuminate\Database\Eloquent\Relations\HasMany

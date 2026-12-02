@@ -117,6 +117,9 @@ class ContentImporter
                 if ($organization->district === null && ! empty($row['district'])) {
                     $organization->forceFill(['district' => $row['district']])->save();
                 }
+                if (($row['newsSources'] ?? true) === false && $organization->news_sources) {
+                    $organization->forceFill(['news_sources' => false])->save();
+                }
                 continue;
             }
 
@@ -134,6 +137,7 @@ class ContentImporter
                 'status' => in_array($row['status'] ?? null, Organization::STATUSES, true) ? $row['status'] : 'nepoznato',
                 'last_activity' => $row['lastActivity'] ?? null,
                 'member_source' => $row['memberSource'] ?? null,
+                'news_sources' => $row['newsSources'] ?? true,
             ])->save();
             $created++;
         }
