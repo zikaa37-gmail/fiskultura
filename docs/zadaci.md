@@ -378,12 +378,14 @@ Kontakti (dopuna, 6. 11. 2026):
 - stranica `/kontakt`: ko radi portal (uredništvo) i obrazac „Piši uredništvu”. Poruka ide mejlom
   urednicima, a odgovor ide direktno pošiljaocu. Link na stranicu je u podnožju.
 
-- [ ] Teme u `frontend/src/app/content/rules/`, polje `replacedBy` u propisima, stari programi iz PIS-a
-- [ ] Nova `/propisi` sa tabovima Važeće / Ranije / Kako se menjalo / Kontakti, `/propisi/:tema`, blok na
-      naslovnoj, upozorenja na zastarelim propisima
-- [ ] Prve teme (fond časova, programi i ishodi): AI nacrt, odobrenje urednika
-- [ ] `regulations:check` (PIS, nedeljno), spisak „za proveru” u administraciji, rokovi provere tema
-- [ ] Kontakti institucija i `/kontakt` sa obrascem za uredništvo
+- [x] Teme u `frontend/src/app/content/rules/`, polje `replacedBy` u propisima, stari programi iz PIS-a
+- [x] Nova `/propisi` sa tabovima Važeće / Ranije / Kako se menjalo / Kontakti, `/propisi/:tema`, blok na
+      naslovnoj
+- [x] Svih devet tema (AI nacrt iz zvaničnih tekstova, 2. 12. 2026); urednik treba da pročita sedam novih
+- [x] `regulations:check` (PIS, nedeljno)
+- [x] Kontakti institucija i `/kontakt` sa obrascem za uredništvo
+- [ ] Upozorenje na zastarelom propisu i kod vesti i ishoda (sada samo kod pitanja)
+- [ ] Spisak „za proveru” u administraciji sa rokovima provere tema
 
 ### #49 Zajednica nastavnika FV: registracija, trajna prijava, umrežavanje (faza-1b, centralno)
 
