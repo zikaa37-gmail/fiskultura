@@ -316,6 +316,8 @@ class FakeAssistant implements Assistant
 
     public int $researchCalls = 0;
 
+    public function researchJson(string $system, string $prompt, array $schema, int $maxUses = 10): array { return []; }
+
     public function research(string $system, string $prompt): array
     {
         $this->prompt = $prompt;

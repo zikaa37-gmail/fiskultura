@@ -165,7 +165,12 @@ class AdminNewsController extends Controller
 
     public static function emptyDrafts(): Builder
     {
-        return News::where('status', News::DRAFT)->where(fn (Builder $query) => $query->whereNull('summary')->orWhere('summary', '')->orWhereNull('body')->orWhere('body', ''));
+        return News::where('status', News::DRAFT)->where(function (Builder $query) {
+            $query->whereNull('summary')->orWhere('summary', '')->orWhereNull('body')->orWhere('body', '');
+            foreach (NewsDrafter::THIN_PHRASES as $phrase) {
+                $query->orWhere('body', 'like', "%{$phrase}%")->orWhere('summary', 'like', "%{$phrase}%");
+            }
+        });
     }
 
     private function social(News $news): ?array
@@ -202,6 +207,7 @@ class AdminNewsController extends Controller
             'source_url' => $news->source_url,
             'source_type' => $news->source_type,
             'source_published_at' => $news->source_published_at?->toDateString(),
+            'extra_sources' => $news->extra_sources ?? [],
             'status' => $news->status,
             'is_visible' => $news->status === News::PUBLISHED && $news->published_at !== null && $news->published_at->lte(now()),
             'published_at' => $news->published_at?->toIso8601String(),

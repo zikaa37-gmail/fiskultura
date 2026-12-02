@@ -59,6 +59,7 @@ class FacilityTest extends TestCase
             }
 
             public function research(string $system, string $prompt): array { return []; }
+            public function researchJson(string $system, string $prompt, array $schema, int $maxUses = 10): array { return []; }
         });
 
         $this->withJwt($this->member)->postJson('/api/admin/institutions/reports', ['type' => 'osnovna'])->assertForbidden();

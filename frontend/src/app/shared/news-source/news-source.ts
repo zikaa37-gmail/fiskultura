@@ -30,6 +30,14 @@ import { formatDate, NewsItem, SOURCE_TYPE_LABELS } from '../../core/content/con
         <a class="inline-link" [href]="url" target="_blank" rel="noopener">pročitaj original →</a>
       </span>
     }
+    @if (item.source.extra?.length) {
+      <span>
+        Korišćeni su i:
+        @for (source of item.source.extra; track source.url; let last = $last) {
+          <a class="inline-link" [href]="source.url" target="_blank" rel="noopener">{{ source.title }}</a>{{ last ? '' : ', ' }}
+        }
+      </span>
+    }
     @if (originalDate()) {
       <span>Objavljeno na izvoru: {{ originalDate() }}</span>
     }

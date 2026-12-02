@@ -9,16 +9,19 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { InfoTip } from '../../shared/info-tip/info-tip';
+import { FieldLabel } from '../../shared/field-label/field-label';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { aiBusy } from '../../core/http/busy';
 import { NotificationService } from '../../core/notification.service';
+import { SuggestionsStatusService } from '../../core/inbox/suggestions-status.service';
 import { formatDateTime, NEWS_CATEGORY_LABELS, NewsCategory, organizationLabel, SOURCE_TYPE_LABELS, SourceType } from '../../core/content/content.model';
 import { DISTRICTS } from '../../content/districts';
 import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, AudienceLevel, newsState } from './admin.model';
 
 @Component({
   selector: 'app-admin-news-form',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, TOGGLE_IMPORTS],
+  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, TOGGLE_IMPORTS, InfoTip, FieldLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="inline-link small" routerLink="/admin/vesti">← Sve vesti</a>
@@ -38,109 +41,111 @@ import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, 
       </div>
 
       @if (canWrite()) {
-        <div class="list-hint mb-3">
-          <p class="small mb-2">Vesti fali sažetak ili tekst. AI ih piše iz izvora svojim rečima; ono što je već napisano ne menja.</p>
+        <div class="toggle-row mb-3">
           <button type="button" mat-stroked-button size="sm" (click)="write()">Napiši tekst (AI)</button>
+          <app-info-tip label="Objašnjenje: Napiši tekst (AI)">Vesti fali sažetak ili tekst. AI ih piše iz izvora svojim rečima; ono što je već napisano ne menja.</app-info-tip>
         </div>
       }
-      <mat-form-field appearance="outline">
-        <mat-label>Naslov</mat-label>
-        <input matInput formControlName="title" maxlength="255" />
+      <app-field-label for="news-title" text="Naslov" [required]="true" />
+      <mat-form-field subscriptSizing="dynamic" appearance="outline" class="mb-3">
+        <input matInput id="news-title" formControlName="title" maxlength="255" />
       </mat-form-field>
-      <mat-form-field subscriptSizing="dynamic" appearance="outline">
-        <mat-label>Sažetak</mat-label>
-        <textarea matInput formControlName="summary" rows="3" maxlength="1000"></textarea>
-        <mat-hint>Svojim rečima, 1–3 rečenice. Prikazuje se u listi i ispod naslova.</mat-hint>
+      <app-field-label for="news-summary" text="Sažetak" [required]="true" info="Svojim rečima, 1–3 rečenice. Prikazuje se u listi i ispod naslova." />
+      <mat-form-field subscriptSizing="dynamic" appearance="outline" class="mb-3">
+        <textarea matInput id="news-summary" formControlName="summary" rows="3" maxlength="1000"></textarea>
       </mat-form-field>
-      <mat-form-field subscriptSizing="dynamic" appearance="outline">
-        <mat-label>Tekst (nije obavezno)</mat-label>
-        <textarea matInput formControlName="body" rows="10"></textarea>
-        <mat-hint>Za prenete objave dovoljan je sažetak i link na izvor — ne kopirati tuđi tekst.</mat-hint>
+      <app-field-label for="news-body" text="Tekst" info="Nije obavezno. Za prenete objave dovoljan je sažetak i link na izvor — ne kopirati tuđi tekst." />
+      <mat-form-field subscriptSizing="dynamic" appearance="outline" class="mb-3">
+        <textarea matInput id="news-body" formControlName="body" rows="10"></textarea>
       </mat-form-field>
 
-      <div class="form-row">
-        <mat-form-field appearance="outline">
-          <mat-label>Kategorija</mat-label>
-          <mat-select formControlName="category">
-            @for (option of categories; track option) {
-              <mat-option [value]="option">{{ categoryLabels[option] }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Za škole</mat-label>
-          <mat-select formControlName="audience_level">
-            <mat-option [value]="null">— ne šalje se školama —</mat-option>
-            @for (option of audienceLevels; track option[0]) {
-              <mat-option [value]="option[0]">{{ option[1] }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Okrug</mat-label>
-          <mat-select formControlName="audience_district">
-            <mat-option [value]="null">Cela Srbija</mat-option>
-            @for (district of districts; track district) {
-              <mat-option [value]="district">{{ district }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-      @if (serviceNote(); as note) {
-        <p class="small muted mb-3">{{ note }}</p>
-      }
-
-      <div class="form-row">
-        <mat-form-field appearance="outline">
-          <mat-label>Organizacija (odakle je informacija)</mat-label>
-          <mat-select formControlName="organization_id">
-            <mat-option [value]="null">— bez organizacije —</mat-option>
-            @for (item of organizations(); track item.id) {
-              <mat-option [value]="item.id">{{ label(item) }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-
-      <fieldset class="admin-fieldset">
-        <legend>Izvor</legend>
-        <mat-form-field appearance="outline">
-          <mat-label>Link na original</mat-label>
-          <input matInput formControlName="source_url" type="url" placeholder="https://..." />
-        </mat-form-field>
-        <div class="form-row">
-          <mat-form-field appearance="outline">
-            <mat-label>Preuzeto sa</mat-label>
-            <mat-select formControlName="source_type">
-              <mat-option [value]="null">—</mat-option>
-              @for (option of sourceTypes; track option) {
-                <mat-option [value]="option">{{ sourceLabels[option] }}</mat-option>
+      <div class="form-row mb-3">
+        <div>
+          <app-field-label for="news-category" text="Kategorija" [required]="true" />
+          <mat-form-field subscriptSizing="dynamic" appearance="outline">
+            <mat-select id="news-category" formControlName="category">
+              @for (option of categories; track option) {
+                <mat-option [value]="option">{{ categoryLabels[option] }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Datum originalne objave</mat-label>
-            <input matInput formControlName="source_published_at" type="date" />
+        </div>
+        <div>
+          <app-field-label for="news-level" text="Za škole" [info]="serviceNote()" />
+          <mat-form-field subscriptSizing="dynamic" appearance="outline">
+            <mat-select id="news-level" formControlName="audience_level" placeholder="Ne šalje se školama">
+              <mat-option [value]="null">— ne šalje se školama —</mat-option>
+              @for (option of audienceLevels; track option[0]) {
+                <mat-option [value]="option[0]">{{ option[1] }}</mat-option>
+              }
+            </mat-select>
           </mat-form-field>
+        </div>
+        <div>
+          <app-field-label for="news-district" text="Okrug" />
+          <mat-form-field subscriptSizing="dynamic" appearance="outline">
+            <mat-select id="news-district" formControlName="audience_district" placeholder="Cela Srbija">
+              <mat-option [value]="null">Cela Srbija</mat-option>
+              @for (district of districts; track district) {
+                <mat-option [value]="district">{{ district }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <app-field-label for="news-organization" text="Organizacija" info="Odakle je informacija. Vest se prikazuje i među objavama te organizacije." />
+      <mat-form-field subscriptSizing="dynamic" appearance="outline" class="mb-4">
+        <mat-select id="news-organization" formControlName="organization_id" placeholder="Bez organizacije">
+          <mat-option [value]="null">— bez organizacije —</mat-option>
+          @for (item of organizations(); track item.id) {
+            <mat-option [value]="item.id">{{ label(item) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <fieldset class="admin-fieldset">
+        <legend>Izvor</legend>
+        <app-field-label for="news-source-url" text="Link na original" />
+        <mat-form-field subscriptSizing="dynamic" appearance="outline" class="mb-3">
+          <input matInput id="news-source-url" formControlName="source_url" type="url" placeholder="https://..." />
+        </mat-form-field>
+        <div class="form-row">
+          <div>
+            <app-field-label for="news-source-type" text="Preuzeto sa" />
+            <mat-form-field subscriptSizing="dynamic" appearance="outline">
+              <mat-select id="news-source-type" formControlName="source_type" placeholder="Nije izabrano">
+                <mat-option [value]="null">—</mat-option>
+                @for (option of sourceTypes; track option) {
+                  <mat-option [value]="option">{{ sourceLabels[option] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div>
+            <app-field-label for="news-source-date" text="Datum originalne objave" />
+            <mat-form-field subscriptSizing="dynamic" appearance="outline">
+              <input matInput id="news-source-date" formControlName="source_published_at" type="date" />
+            </mat-form-field>
+          </div>
         </div>
       </fieldset>
 
       <fieldset class="admin-fieldset">
         <legend>Objavljivanje</legend>
         <div class="publish-toggles mb-4">
-          <mat-slide-toggle formControlName="published">
-            Objavljeno
-            <span class="small muted consent-note">{{ publishedNote() }}</span>
-          </mat-slide-toggle>
-          <mat-slide-toggle formControlName="featured">
-            Istaknuta vest
-            <span class="small muted consent-note">Stoji na vrhu liste vesti i na naslovnoj dok je ne isključiš.</span>
-          </mat-slide-toggle>
+          <div class="toggle-row">
+            <mat-slide-toggle formControlName="published">Objavljeno</mat-slide-toggle>
+            <app-info-tip label="Objašnjenje: Objavljeno">{{ publishedNote() }}</app-info-tip>
+          </div>
+          <div class="toggle-row">
+            <mat-slide-toggle formControlName="featured">Istaknuta vest</mat-slide-toggle>
+            <app-info-tip label="Objašnjenje: Istaknuta vest">Stoji na vrhu liste vesti i na naslovnoj dok je ne isključiš.</app-info-tip>
+          </div>
         </div>
+        <app-field-label for="news-slug" text="Adresa (slug)" info="Nije obavezno. Pravi se iz naslova; menjati samo ako je potrebno." />
         <mat-form-field subscriptSizing="dynamic" appearance="outline">
-          <mat-label>Adresa (slug, nije obavezno)</mat-label>
-          <input matInput formControlName="slug" />
-          <mat-hint>Pravi se iz naslova. Menjati samo ako je potrebno.</mat-hint>
+          <input matInput id="news-slug" formControlName="slug" />
         </mat-form-field>
       </fieldset>
 
@@ -160,6 +165,7 @@ export class AdminNewsForm {
   readonly #http = inject(HttpClient);
   readonly #router = inject(Router);
   readonly #notifications = inject(NotificationService);
+  readonly #status = inject(SuggestionsStatusService);
 
   protected readonly categoryLabels = NEWS_CATEGORY_LABELS;
   protected readonly audienceLevels = Object.entries(AUDIENCE_LEVEL_LABELS) as [AudienceLevel, string][];
@@ -277,6 +283,7 @@ export class AdminNewsForm {
       next: (saved) => {
         this.busy.set(false);
         this.#notifications.show('Vest je sačuvana.');
+        this.#status.refresh();
         if (this.id()) {
           this.resource.set(saved);
         } else {

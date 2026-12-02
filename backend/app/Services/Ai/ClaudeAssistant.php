@@ -68,6 +68,64 @@ class ClaudeAssistant implements Assistant
         throw new AiUnavailableException('AI nije vratio ispravan odgovor. Probajte ponovo.');
     }
 
+    public function researchJson(string $system, string $prompt, array $schema, int $maxUses = 10): array
+    {
+        if (! $this->available()) {
+            throw new AiUnavailableException('AI nije podešen na serveru (nedostaje ANTHROPIC_API_KEY).');
+        }
+
+        $client = new Client(apiKey: $this->apiKey, requestOptions: ['timeout' => 300]);
+        $messages = [['role' => 'user', 'content' => $prompt]];
+        $tools = [BetaWebSearchTool20260209::with(maxUses: $maxUses)];
+
+        try {
+            for ($round = 0; $round < 4; $round++) {
+                $message = $client->beta->messages->create(
+                    model: self::MODEL,
+                    maxTokens: 16000,
+                    system: $system,
+                    messages: $messages,
+                    tools: $tools,
+                    outputConfig: [
+                        'effort' => 'medium',
+                        'format' => ['type' => 'json_schema', 'schema' => $schema],
+                    ],
+                    fallbacks: 'default',
+                    betas: ['server-side-fallback-2026-07-01'],
+                );
+                if ($message->stopReason !== 'pause_turn') {
+                    break;
+                }
+                $messages = [['role' => 'user', 'content' => $prompt], ['role' => 'assistant', 'content' => $message->content]];
+            }
+        } catch (AuthenticationException $error) {
+            report($error);
+            throw new AiUnavailableException('AI ključ na serveru nije ispravan.');
+        } catch (RateLimitException) {
+            throw new AiUnavailableException('AI je trenutno zauzet. Probajte ponovo za nekoliko minuta.');
+        } catch (APIStatusException|APIConnectionException $error) {
+            report($error);
+            throw new AiUnavailableException('AI trenutno nije dostupan. Probajte ponovo kasnije.');
+        }
+
+        if ($message->stopReason === 'refusal') {
+            throw new AiUnavailableException('AI je odbio da obradi ovaj zahtev.');
+        }
+
+        $text = '';
+        foreach ($message->content as $block) {
+            if ($block->type === 'text') {
+                $text .= $block->text;
+            }
+        }
+        $data = json_decode(trim($text), true);
+        if (! is_array($data)) {
+            throw new AiUnavailableException('AI nije vratio ispravan odgovor. Probajte ponovo.');
+        }
+
+        return $data;
+    }
+
     public function research(string $system, string $prompt): array
     {
         if (! $this->available()) {

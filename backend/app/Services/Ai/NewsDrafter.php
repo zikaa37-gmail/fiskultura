@@ -27,7 +27,8 @@ class NewsDrafter
     - Naslov: kratak i jasan, najviše 90 znakova, bez velikih slova u celom naslovu, bez uzvičnika.
     - Sažetak: jedna do dve rečenice, najviše 300 znakova; šta se dešava, za koga i do kada. Stoji na kartici vesti.
     - Tekst: dva do četiri kratka pasusa odvojena praznim redom, ukupno najviše 1200 znakova. Bitni podaci (datumi, rokovi, mesto, uzrast, kako se prijavljuje) idu u tekst. Bez kopiranja rečenica iz izvora; prepričaj.
-    - Samo ono što piše u izvoru: ne izmišljaj datume, brojke, imena ni rokove. Ako izvor sadrži samo naslov i fajlove za preuzimanje, u tekstu to reci jednom rečenicom i uputi na izvor; sažetak tada kaže samo šta je objavljeno i za koga, bez nabrajanja šta nedostaje.
+    - Samo ono što piše u izvoru (i u pronađenim izvorima, ako ih ima): ne izmišljaj datume, brojke, imena ni rokove.
+    - Nikad ne piši o samom izvoru ni o tome šta u njemu ima ili nema (zabranjeno: „objava sadrži samo naslov”, „detalji nisu navedeni”, „više informacija potražite u izvoru”). Ako podataka ima malo, napiši kratku vest od jednog pasusa samo od poznatih činjenica: ko, šta, gde i kada, i zašto je to važno nastavnicima fizičkog.
     - Ne piši „Detaljnije na sajtu” ni link: link na izvor portal dodaje sam.
     - Kategorija: seminar (obuke, seminari, stručni skupovi), takmicenje (takmičenja, prijave i rezultati), propis (zakoni, pravilnici, uputstva ministarstva), konkurs (konkursi, pozivi, stipendije), saopstenje (stavovi i saopštenja organizacija), vest (ostale novosti), ostalo.
     - Nivo (level): za koje škole je objava. osnovna = samo osnovne škole (učenici od 1. do 8. razreda), srednja = samo srednje škole, obe = važi za obe, nije = ne tiče se škola (npr. opšta vest).
@@ -50,6 +51,15 @@ class NewsDrafter
         'required' => ['relevant', 'reason', 'title', 'summary', 'body', 'category', 'level', 'district'],
         'additionalProperties' => false,
     ];
+
+    public const THIN_PHRASES = ['sadrži samo naslov', 'samo naslov', 'potražiti u izvoru', 'potražite u izvoru', 'potražiti na izvoru', 'nisu navedeni u objavi', 'Detalji i dokumenti su na stranici izvora'];
+
+    private const RESEARCH = <<<'TXT'
+    Objava sa sajta organizacije ima malo teksta (često samo naslov). Pre pisanja pretraži internet i nađi detalje baš tog događaja ili dokumenta (rezultati, datumi, mesto, ko učestvuje, rokovi).
+    - Koristi samo izvore iz Srbije: sajtove saveza, udruženja, ministarstva, škola i opština u Srbiji i srpske medije. Nikad izvore iz Hrvatske, Crne Gore, Bosne i Hercegovine ni drugih zemalja.
+    - Uzmi samo podatke koji se sigurno odnose na isti događaj; ako ništa pouzdano ne nađeš, piši samo od onoga što imaš.
+    - U polju sources navedi stranice sa kojih si uzeo podatke (naslov i tačan URL); originalnu objavu ne navodi, portal je prikazuje sam. Ako nisi ništa koristio, sources je prazan niz.
+    TXT;
 
     private const USER_AGENT = 'Mozilla/5.0 (compatible; FiskulturaSources/1.0; +https://fiskultura.rs)';
 
@@ -88,7 +98,7 @@ class NewsDrafter
     public function fillNews(News $news): array
     {
         $suggestion = NewsSuggestion::with('organization')->where('news_id', $news->id)->first();
-        if ($suggestion && $suggestion->draft_status === NewsSuggestion::DRAFT_READY && ($suggestion->draft['ai'] ?? false)) {
+        if ($suggestion && $suggestion->draft_status === NewsSuggestion::DRAFT_READY && ($suggestion->draft['ai'] ?? false) && ! self::isThin($suggestion->draft['body'] ?? '') && ! self::isThin($suggestion->draft['summary'] ?? '')) {
             $draft = $suggestion->draft;
         } else {
             $source = $suggestion ?? (new NewsSuggestion([
@@ -108,11 +118,14 @@ class NewsDrafter
         }
 
         $changes = [];
-        if (trim((string) $news->summary) === '' && ($draft['summary'] ?? '') !== '') {
+        if ((trim((string) $news->summary) === '' || self::isThin($news->summary)) && ($draft['summary'] ?? '') !== '' && ! self::isThin($draft['summary'])) {
             $changes['summary'] = $draft['summary'];
         }
-        if (trim((string) $news->body) === '' && ($draft['body'] ?? '') !== '') {
+        if ((trim((string) $news->body) === '' || self::isThin($news->body)) && ($draft['body'] ?? '') !== '' && ! self::isThin($draft['body'])) {
             $changes['body'] = $draft['body'];
+        }
+        if (! $news->extra_sources && ($draft['sources'] ?? [])) {
+            $changes['extra_sources'] = $draft['sources'];
         }
         if (($draft['title'] ?? '') !== '' && self::needsNewTitle($news->title)) {
             $changes['title'] = $draft['title'];
@@ -155,6 +168,19 @@ class NewsDrafter
                 $done++;
             });
 
+        NewsSuggestion::with('organization')
+            ->where('status', NewsSuggestion::NEW)
+            ->where('draft_status', NewsSuggestion::DRAFT_READY)
+            ->orderByDesc('id')
+            ->limit(300)
+            ->get()
+            ->filter(fn (NewsSuggestion $suggestion) => self::isThin($suggestion->draft['body'] ?? '') || self::isThin($suggestion->draft['summary'] ?? ''))
+            ->take(max(0, $limit - $done))
+            ->each(function (NewsSuggestion $suggestion) use (&$done) {
+                $this->draft($suggestion);
+                $done++;
+            });
+
         return $done;
     }
 
@@ -178,7 +204,13 @@ class NewsDrafter
         }
 
         $prompt .= '<okruzi>'.implode(', ', (array) config('districts'))."</okruzi>\n";
-        $result = $this->assistant->json(self::SYSTEM, $prompt."\nNapiši vest po pravilima.", self::SCHEMA);
+        $thin = mb_strlen(trim((string) $page)) < 400 && mb_strlen(trim((string) $suggestion->excerpt)) < 200;
+        $result = $thin
+            ? $this->assistant->researchJson(self::SYSTEM."\n\n".self::RESEARCH, $prompt."\nPronađi detalje pa napiši vest po pravilima.", self::researchSchema(), 6)
+            : $this->assistant->json(self::SYSTEM, $prompt."\nNapiši vest po pravilima.", self::SCHEMA);
+        if (self::isThin((string) ($result['body'] ?? '')) || self::isThin((string) ($result['summary'] ?? ''))) {
+            throw new AiUnavailableException('AI je napisao tekst o izvoru umesto vesti.');
+        }
 
         $title = trim((string) ($result['title'] ?? ''));
         $summary = trim((string) ($result['summary'] ?? ''));
@@ -195,8 +227,54 @@ class NewsDrafter
             'reason' => Str::limit(trim((string) ($result['reason'] ?? '')), 250, ''),
             'level' => in_array($result['level'] ?? null, News::LEVELS, true) ? $result['level'] : null,
             'district' => self::district((string) ($result['district'] ?? '')),
+            'sources' => self::sources($result['sources'] ?? [], $suggestion->url),
             'ai' => true,
         ];
+    }
+
+    public static function isThin(?string $text): bool
+    {
+        $text = mb_strtolower((string) $text);
+        foreach (self::THIN_PHRASES as $phrase) {
+            if (str_contains($text, mb_strtolower($phrase))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function sources(mixed $sources, ?string $original): array
+    {
+        $clean = [];
+        foreach (is_array($sources) ? $sources : [] as $source) {
+            $url = trim((string) ($source['url'] ?? ''));
+            $host = mb_strtolower((string) parse_url($url, PHP_URL_HOST));
+            if (! filter_var($url, FILTER_VALIDATE_URL) || ! preg_match('~^https?://~i', $url) || $host === '' || $url === $original
+                || preg_match('~\.(hr|me|ba|mk|si|hu|ro|bg|al|at|de)$~', $host) || isset($clean[$url])) {
+                continue;
+            }
+            $clean[$url] = ['title' => Str::limit(trim((string) ($source['title'] ?? '')) ?: $host, 150, ''), 'url' => Str::limit($url, 500, '')];
+        }
+
+        return array_slice(array_values($clean), 0, 4);
+    }
+
+    private static function researchSchema(): array
+    {
+        $schema = self::SCHEMA;
+        $schema['properties']['sources'] = [
+            'type' => 'array',
+            'items' => [
+                'type' => 'object',
+                'properties' => ['title' => ['type' => 'string'], 'url' => ['type' => 'string']],
+                'required' => ['title', 'url'],
+                'additionalProperties' => false,
+            ],
+        ];
+        $schema['required'][] = 'sources';
+
+        return $schema;
     }
 
     private function fallback(NewsSuggestion $suggestion): array
@@ -211,7 +289,7 @@ class NewsDrafter
 
         return [
             'title' => $title,
-            'summary' => $excerpt !== '' ? Str::limit($excerpt, 300) : trim(($organization ? "Nova objava ({$organization}): " : 'Nova objava: ').$title.'. Detalji i dokumenti su na stranici izvora.'),
+            'summary' => $excerpt !== '' ? Str::limit($excerpt, 300) : trim(($organization ? "{$organization}: " : '').$title.'.'),
             'body' => $excerpt,
             'category' => $suggestion->category ?? 'vest',
             'ai' => false,
