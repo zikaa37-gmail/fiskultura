@@ -107,40 +107,17 @@ class SubscriptionTest extends TestCase
         $this->assertNotNull(Subscription::firstOrFail()->unsubscribed_at);
     }
 
-    public function test_every_published_news_goes_once_to_matching_instant_subscribers(): void
+    public function test_news_are_not_mailed_one_by_one_or_weekly(): void
     {
-        $news = $this->news();
-        $matching = $this->active(['categories' => ['seminar']]);
-        $this->active(['email' => 'drugi@primer.rs', 'categories' => ['takmicenje']]);
+        $this->active(['categories' => ['seminar']]);
         $this->active(['email' => 'nedeljno@primer.rs', 'frequency' => Subscription::WEEKLY]);
-        Subscription::create(['email' => 'nepotvrdjen@primer.rs', 'frequency' => Subscription::INSTANT]);
-        $this->news(['featured' => false]);
-        $this->news(['published_at' => now()->addDay()]);
+        $news = $this->news();
 
-        $this->artisan('notifications:send')->assertSuccessful();
+        $this->travelTo(now()->startOfWeek()->setTime(9, 0));
         $this->artisan('notifications:send')->assertSuccessful();
 
-        $this->assertSame(2, Mail::sent(NoticeMail::class, fn (NoticeMail $mail) => $mail->notice->kind === Subscription::INSTANT)->count());
-        Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo($matching->email)
-            && str_contains($mail->notice->subject, 'Seminar o igrama')
-            && str_contains($mail->notice->unsubscribeUrl, 'obavestenja/odjava'));
-        $this->assertNotNull($news->fresh()->notified_at);
-    }
-
-    public function test_author_and_publisher_do_not_get_mail_about_their_own_news(): void
-    {
-        $author = User::factory()->create(['email' => 'autor@primer.rs']);
-        $publisher = User::factory()->create(['email' => 'urednik@primer.rs']);
-        $reader = $this->active(['email' => 'citalac@primer.rs']);
-        Subscription::where('email', 'autor@primer.rs')->update(['user_id' => null]);
-        $news = $this->news(['author_id' => $author->id, 'published_by' => $publisher->id]);
-        Mail::fake();
-
-        $this->artisan('notifications:send')->assertSuccessful();
-
-        Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo($reader->email));
-        Mail::assertNotSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo('autor@primer.rs') || $mail->hasTo('urednik@primer.rs'));
-        $this->assertNotNull($news->fresh()->notified_at);
+        Mail::assertNotSent(NoticeMail::class);
+        $this->assertNull($news->fresh()->notified_at);
     }
 
     public function test_verified_account_gets_instant_notifications_for_everything_by_default(): void
@@ -158,48 +135,6 @@ class SubscriptionTest extends TestCase
         $user->forceFill(['email_verified_at' => now()->addMinute()])->save();
         $this->assertFalse($subscription->fresh()->isActive());
         $this->assertSame(Subscription::WEEKLY, $subscription->fresh()->frequency);
-    }
-
-    public function test_hourly_limit_leaves_the_rest_for_the_next_run(): void
-    {
-        config(['notifications.hourly_limit' => 2]);
-        $news = $this->news();
-        foreach (range(1, 3) as $i) {
-            $this->active(['email' => "p{$i}@primer.rs"]);
-        }
-
-        $this->artisan('notifications:send')->expectsOutputToContain('limit')->assertSuccessful();
-        Mail::assertSent(NoticeMail::class, 2);
-        $this->assertNull($news->fresh()->notified_at);
-
-        $this->travel(61)->minutes();
-        $this->artisan('notifications:send')->assertSuccessful();
-        Mail::assertSent(NoticeMail::class, 3);
-        $this->assertNotNull($news->fresh()->notified_at);
-    }
-
-    public function test_weekly_digest_on_monday_with_followed_news_only(): void
-    {
-        $monday = Carbon::parse('2026-11-09 07:05:00');
-        $this->travelTo($monday->copy()->subDays(3));
-        $this->news(['title' => 'Takmičenje u krosu', 'category' => 'takmicenje', 'featured' => false]);
-        $this->news(['title' => 'Konkurs za školu', 'category' => 'konkurs', 'featured' => false]);
-        $weekly = $this->active(['frequency' => Subscription::WEEKLY, 'categories' => ['takmicenje']]);
-        $empty = $this->active(['email' => 'prazno@primer.rs', 'frequency' => Subscription::WEEKLY, 'categories' => ['propis']]);
-
-        $this->travelTo($monday->copy()->subHours(2));
-        $this->artisan('notifications:send')->assertSuccessful();
-        Mail::assertNotSent(NoticeMail::class);
-
-        $this->travelTo($monday);
-        $this->artisan('notifications:send')->assertSuccessful();
-        $this->artisan('notifications:send')->assertSuccessful();
-
-        Mail::assertSent(NoticeMail::class, 1);
-        Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo($weekly->email)
-            && count($mail->notice->items) === 1 && $mail->notice->items[0]['title'] === 'Takmičenje u krosu');
-        $this->assertTrue($empty->fresh()->last_digest_at->equalTo($monday));
-        $this->assertSame(1, NotificationLog::where('kind', 'weekly')->count());
     }
 
     public function test_admin_sees_counts_and_user_cannot(): void
