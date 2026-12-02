@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
@@ -21,9 +20,10 @@ import { NewsSuggestion, SUGGESTION_ORIGIN_LABELS, SUGGESTION_STATUS_LABELS, Sug
 type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'relevant' | 'irrelevant';
 
 import { NewsEditDialogService } from './news-edit-dialog';
+import { InfoTip } from '../../shared/info-tip/info-tip';
 @Component({
   selector: 'app-admin-suggestions',
-  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs],
+  imports: [MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs, InfoTip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .suggestion-excerpt {
@@ -41,17 +41,33 @@ import { NewsEditDialogService } from './news-edit-dialog';
       gap: 4px;
     }
 
+    .suggestions-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+    }
+    .suggestions-remote {
+      margin-left: auto;
+    }
     .suggestion-draft {
       overflow-wrap: anywhere;
     }
   `,
   template: `
-    <p class="muted small mb-3">
-      Nove objave sa sajtova i YouTube kanala organizacija stižu jednom dnevno, a udruženja bez naloga ih šalju preko forme
-      <a class="inline-link" routerLink="/udruzenja/posalji-objavu">Pošalji objavu</a>. Za svaku je spreman nacrt vesti svojim rečima, sa linkom na izvor:
-      „Napravi vest” ga čuva kao nacrt, a „Objavi” ga objavljuje. Pre objave vest možete otvoriti i izmeniti.
-      Izvore podešavate na stranici <a class="inline-link" routerLink="/admin/izvori">Izvori organizacija</a>.
-    </p>
+    <div class="suggestions-intro mb-3">
+      <span class="small muted">Kako rade predlozi</span>
+      <app-info-tip label="Kako rade predlozi vesti">
+        Nove objave sa sajtova i YouTube kanala organizacija stižu jednom dnevno, a udruženja bez naloga ih šalju preko forme „Pošalji objavu”. Za svaku je
+        spreman nacrt vesti svojim rečima, sa linkom na izvor. „Napravi vest” otvara vest u prozoru: pregledaj je, pa sačuvaj kao nacrt ili odmah objavi.
+        Izvore podešavaš na stranici Izvori organizacija.
+      </app-info-tip>
+      @if (remote(); as prod) {
+        @if (prod.open) {
+          <a class="inline-link small suggestions-remote" [href]="prod.url" target="_blank" rel="noopener" translate="no">Na produkciji čeka {{ prod.open }} →</a>
+        }
+      }
+    </div>
     <app-status-tabs param="tab" [tabs]="tabs()" [active]="tab()" label="Predlozi po stanju" />
     <app-list-filters [fields]="fields()" [values]="filters.values()" emptySummary="Čekaju pregled" (filterChange)="change($event)" (clearAll)="filters.clear()" />
     <app-list-header [count]="meta()?.total ?? null" [page]="page()" [lastPage]="meta()?.last_page ?? null" />
@@ -168,6 +184,7 @@ export class AdminSuggestions {
     source: () => (this.resource.hasValue() ? this.resource.value() : undefined),
     computation: (value, previous) => value ?? previous?.value ?? null,
   });
+  protected readonly remote = this.#status.remote;
   protected readonly items = computed(() => this.#last()?.data ?? []);
   readonly #sync = effect(() => {
     if (this.resource.hasValue()) {
