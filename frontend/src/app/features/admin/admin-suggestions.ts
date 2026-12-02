@@ -107,6 +107,9 @@ import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
             } @else if (item.draft_status === 'pending') {
               <span class="small muted">Nacrt vesti se priprema.</span>
             }
+            @if (item.similar; as similar) {
+              <span class="small"><span class="state-chip state-warn">{{ similar.kind === 'news' ? 'Liči na vest' : 'Liči na predlog' }}</span> {{ similar.title }}</span>
+            }
             @if (item.relevant === false && item.relevance_reason) {
               <span class="small"><span class="state-chip state-warn">Nije za portal</span> {{ item.relevance_reason }}</span>
             }

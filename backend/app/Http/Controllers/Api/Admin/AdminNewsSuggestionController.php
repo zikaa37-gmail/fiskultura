@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\News;
 use App\Models\NewsSuggestion;
 use App\Services\Ai\NewsDrafter;
+use App\Services\SimilarSuggestions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -25,7 +26,7 @@ class AdminNewsSuggestionController extends Controller
 
     private const IRRELEVANT = 'irrelevant';
 
-    public function __construct(private readonly NewsDrafter $drafter) {}
+    public function __construct(private readonly NewsDrafter $drafter, private readonly SimilarSuggestions $similar) {}
 
     public function list(Request $request)
     {
@@ -51,8 +52,10 @@ class AdminNewsSuggestionController extends Controller
             ->orderByDesc('id')
             ->paginate(25, page: $filters['page'] ?? 1);
 
+        $similar = $this->similar->forPage($page->getCollection());
+
         return response()->json([
-            'data' => $page->getCollection()->map(fn (NewsSuggestion $suggestion) => $this->present($suggestion))->values(),
+            'data' => $page->getCollection()->map(fn (NewsSuggestion $suggestion) => [...$this->present($suggestion), 'similar' => $similar[$suggestion->id] ?? null])->values(),
             'meta' => [
                 'page' => $page->currentPage(),
                 'per_page' => $page->perPage(),

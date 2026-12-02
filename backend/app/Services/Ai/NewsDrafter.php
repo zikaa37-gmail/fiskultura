@@ -29,6 +29,7 @@ class NewsDrafter
     - Tekst: dva do četiri kratka pasusa odvojena praznim redom, ukupno najviše 1200 znakova. Bitni podaci (datumi, rokovi, mesto, uzrast, kako se prijavljuje) idu u tekst. Bez kopiranja rečenica iz izvora; prepričaj.
     - Samo ono što piše u izvoru (i u pronađenim izvorima, ako ih ima): ne izmišljaj datume, brojke, imena ni rokove.
     - Nikad ne piši o samom izvoru ni o tome šta u njemu ima ili nema (zabranjeno: „objava sadrži samo naslov”, „detalji nisu navedeni”, „više informacija potražite u izvoru”). Ako podataka ima malo, napiši kratku vest od jednog pasusa samo od poznatih činjenica: ko, šta, gde i kada, i zašto je to važno nastavnicima fizičkog.
+    - Sažetak i tekst počinju samim događajem (šta se desilo ili šta se najavljuje), nikad time ko je šta objavio: zabranjeno „Beogradska asocijacija je objavila prilog o…”, „Savez je objavio vest/informacije o…”; piši „Završnica takmičenja u odbojci održana je 26. novembra u Beogradu…”. Organizacija se pominje kao organizator ili učesnik, ne kao onaj ko je objavio tekst.
     - Ne piši „Detaljnije na sajtu” ni link: link na izvor portal dodaje sam.
     - Kategorija: seminar (obuke, seminari, stručni skupovi), takmicenje (takmičenja, prijave i rezultati), propis (zakoni, pravilnici, uputstva ministarstva), konkurs (konkursi, pozivi, stipendije), saopstenje (stavovi i saopštenja organizacija), vest (ostale novosti), ostalo.
     - Nivo (level): za koje škole je objava. osnovna = samo osnovne škole (učenici od 1. do 8. razreda), srednja = samo srednje škole, obe = važi za obe, nije = ne tiče se škola (npr. opšta vest).
@@ -53,6 +54,10 @@ class NewsDrafter
     ];
 
     public const THIN_PHRASES = ['sadrži samo naslov', 'samo naslov', 'potražiti u izvoru', 'potražite u izvoru', 'potražiti na izvoru', 'nisu navedeni u objavi', 'Detalji i dokumenti su na stranici izvora'];
+
+    private const META_VERBS = ['je objavila', 'je objavio', 'je objavilo', 'objavila je', 'objavio je', 'objavilo je', 'objavljen je', 'objavljena je'];
+
+    private const META_NOUNS = ['prilog', 'vest', 'tekst', 'članak', 'informacij', 'obaveštenje', 'izveštaj', 'saopštenje o', 'najavu'];
 
     private const RESEARCH = <<<'TXT'
     Objava sa sajta organizacije ima malo teksta (često samo naslov). Pre pisanja pretraži internet i nađi detalje baš tog događaja ili dokumenta (rezultati, datumi, mesto, ko učestvuje, rokovi).
@@ -235,13 +240,25 @@ class NewsDrafter
     public static function isThin(?string $text): bool
     {
         $text = mb_strtolower((string) $text);
-        foreach (self::THIN_PHRASES as $phrase) {
+        foreach (self::thinPhrases() as $phrase) {
             if (str_contains($text, mb_strtolower($phrase))) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    public static function thinPhrases(): array
+    {
+        $meta = [];
+        foreach (self::META_VERBS as $verb) {
+            foreach (self::META_NOUNS as $noun) {
+                $meta[] = "{$verb} {$noun}";
+            }
+        }
+
+        return [...self::THIN_PHRASES, ...$meta];
     }
 
     public static function sources(mixed $sources, ?string $original): array
