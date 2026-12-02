@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-#[Fillable(['slug', 'title', 'summary', 'body', 'category', 'audience_level', 'audience_district', 'organization_id', 'source_url', 'source_type', 'source_published_at', 'extra_sources', 'status', 'published_at', 'featured', 'cover_image', 'author_id'])]
+#[Fillable(['slug', 'title', 'summary', 'body', 'category', 'audience_level', 'audience_district', 'organization_id', 'source_url', 'source_type', 'source_published_at', 'extra_sources', 'status', 'published_at', 'featured', 'cover_image', 'author_id', 'published_by'])]
 class News extends Model
 {
     public const CATEGORIES = ['vest', 'seminar', 'takmicenje', 'propis', 'konkurs', 'saopstenje', 'ostalo'];
@@ -50,6 +50,21 @@ class News extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function involvedUserIds(): array
+    {
+        return array_values(array_unique(array_filter([(int) $this->author_id, (int) $this->published_by])));
+    }
+
+    public function involves(?int $userId, ?string $email = null): bool
+    {
+        $ids = $this->involvedUserIds();
+        if ($userId && in_array($userId, $ids, true)) {
+            return true;
+        }
+
+        return $email !== null && $email !== '' && $ids !== [] && User::whereKey($ids)->where('email', $email)->exists();
     }
 
     public function scopeVisible(Builder $query): Builder

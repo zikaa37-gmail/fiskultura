@@ -156,6 +156,22 @@ class NewsSuggestionTest extends TestCase
 
         $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list', ['status' => 'drafts'])->assertJsonPath('meta.total', 0)->assertJsonPath('counts.drafts', 0);
         $this->withJwt($this->editor)->getJson('/api/admin/news-suggestions/pending')->assertJsonPath('drafts', 0);
+        $this->assertSame($this->editor->id, News::find($newsId)->published_by);
+    }
+
+    public function test_dismissing_a_draft_deletes_the_draft_news(): void
+    {
+        $suggestion = NewsSuggestion::create(['organization_id' => $this->organization()->id, 'origin' => NewsSuggestion::FEED, 'title' => 'Konkurs', 'url' => 'https://upfk.example.org/konkurs', 'url_hash' => NewsSuggestion::hashUrl('https://upfk.example.org/konkurs')]);
+        $newsId = $this->withJwt($this->editor)->postJson("/api/admin/news-suggestions/{$suggestion->id}/accept")->assertCreated()->json('news_id');
+
+        $this->withJwt($this->editor)->patchJson("/api/admin/news-suggestions/{$suggestion->id}", ['status' => 'dismissed'])
+            ->assertOk()
+            ->assertJsonPath('status', 'dismissed')
+            ->assertJsonPath('news', null);
+
+        $this->assertNull(News::find($newsId));
+        $this->withJwt($this->editor)->getJson('/api/admin/news-suggestions/pending')->assertJsonPath('drafts', 0);
+        $this->withJwt($this->editor)->patchJson("/api/admin/news-suggestions/{$suggestion->id}", ['status' => 'new'])->assertOk()->assertJsonPath('status', 'new');
     }
 
     public function test_robots_disallow_and_missing_feed_are_recorded(): void

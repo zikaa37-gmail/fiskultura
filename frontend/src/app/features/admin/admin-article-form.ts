@@ -297,8 +297,12 @@ export class AdminArticleForm {
   }
 
   protected dropTopic(): void {
-    this.form.controls.topic.setValue(null);
-    this.#resolveTopic({}, 'Predlog teme je odbačen.');
+    this.#confirm.confirm({ title: 'Odbaciti predlog teme?', message: 'Predložena tema se ne dodaje na spisak, a tekst ostaje bez teme dok ne izabereš drugu.', confirmLabel: 'Odbaci' }).subscribe((confirmed) => {
+      if (confirmed) {
+        this.form.controls.topic.setValue(null);
+        this.#resolveTopic({}, 'Predlog teme je odbačen.');
+      }
+    });
   }
 
   #resolveTopic(body: { name?: string }, success: string): void {

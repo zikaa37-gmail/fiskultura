@@ -21,6 +21,7 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'r
 
 import { NewsEditDialogService } from './news-edit-dialog';
 import { InfoTip } from '../../shared/info-tip/info-tip';
+import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
 @Component({
   selector: 'app-admin-suggestions',
   imports: [MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs, InfoTip],
@@ -149,6 +150,7 @@ export class AdminSuggestions {
   readonly #share = inject(SocialShareService);
   readonly #status = inject(SuggestionsStatusService);
   readonly #editor = inject(NewsEditDialogService);
+  readonly #confirm = inject(ConfirmService);
 
   protected readonly originLabels = SUGGESTION_ORIGIN_LABELS;
   protected readonly statusLabels = SUGGESTION_STATUS_LABELS;
@@ -296,6 +298,8 @@ export class AdminSuggestions {
           : { value: 'irrelevant', label: 'Nije za portal', icon: 'ban' },
       );
       options.push({ value: 'dismiss', label: 'Odbaci', icon: 'x-circle', dividerBefore: true });
+    } else if (item.news?.status === 'draft') {
+      options.push({ value: 'dismiss', label: 'Odbaci', icon: 'x-circle', dividerBefore: true });
     } else if (!item.news) {
       options.push({ value: 'restore', label: 'Vrati u red', icon: 'arrow-left' });
     }
@@ -312,7 +316,7 @@ export class AdminSuggestions {
         next: () => {
           this.#notifications.show(action === 'relevant' ? 'Predlog je vraćen u red za obradu.' : 'Predlog je sklonjen među one koji nisu za portal.');
           this.resource.reload();
-        this.#status.refresh();
+          this.#status.refresh();
         },
         error: (error) => this.#notifications.show(apiErrorMessage(error)),
       });
@@ -323,22 +327,36 @@ export class AdminSuggestions {
         next: (updated) => {
           this.#notifications.show(updated.draft_status === 'ready' ? 'Nacrt je napisan ponovo.' : updated.draft_error || 'AI nije dostupan, nacrt je napravljen iz izvora.');
           this.resource.reload();
-        this.#status.refresh();
+          this.#status.refresh();
         },
         error: (error) => this.#notifications.show(apiErrorMessage(error)),
       });
       return;
     }
-    if (action === 'dismiss' || action === 'restore') {
-      const status = action === 'dismiss' ? 'dismissed' : 'new';
-      this.#http.patch<NewsSuggestion>(`${API_URL}/admin/news-suggestions/${item.id}`, { status }).subscribe({
-        next: () => {
-          this.#notifications.show(action === 'dismiss' ? 'Predlog je odbačen.' : 'Predlog je vraćen u red.');
-          this.resource.reload();
-        this.#status.refresh();
-        },
-        error: (error) => this.#notifications.show(apiErrorMessage(error)),
-      });
+    if (action === 'dismiss') {
+      const draft = item.news?.status === 'draft';
+      this.#confirm
+        .confirm({
+          title: draft ? 'Odbaciti nacrt?' : 'Odbaciti predlog?',
+          message: draft ? `Nacrt vesti „${item.title}“ se briše, a predlog ide među odbačene. Kasnije ga možeš vratiti u red.` : `Predlog „${item.title}“ ide među odbačene. Kasnije ga možeš vratiti u red.`,
+          confirmLabel: 'Odbaci',
+        })
+        .subscribe((confirmed) => confirmed && this.#review(item, 'dismissed'));
+      return;
     }
+    if (action === 'restore') {
+      this.#review(item, 'new');
+    }
+  }
+
+  #review(item: NewsSuggestion, status: 'dismissed' | 'new'): void {
+    this.#http.patch<NewsSuggestion>(`${API_URL}/admin/news-suggestions/${item.id}`, { status }).subscribe({
+      next: () => {
+        this.#notifications.show(status === 'dismissed' ? 'Predlog je odbačen.' : 'Predlog je vraćen u red.');
+        this.resource.reload();
+        this.#status.refresh();
+      },
+      error: (error) => this.#notifications.show(apiErrorMessage(error)),
+    });
   }
 }

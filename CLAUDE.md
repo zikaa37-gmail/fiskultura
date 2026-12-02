@@ -26,7 +26,8 @@ aplikacijama (e-pripreme, Evidencija FV, Jadžent, Zdravitas). Koncept: `docs/ko
   Kolumne i autorski tekstovi („Priče kolega”, `/tekstovi`, `features/articles`): svaki tekst je potpisan nalogom autora
   (potpis `byline` obavezan pre slanja), urednik vraća sa napomenom ili objavljuje; blok `app-articles-showcase` stoji na
   naslovnoj i na vrhu `/vesti`. Ključevi indeksa u migracijama najviše 1000 bajtova (server je MyISAM).
-  Svaki mejl korisniku prati upis u notifikacije (`App\Services\Inbox::record`, stranica `/notifikacije`, zvonce u meniju).
+  Svaki mejl korisniku prati upis u notifikacije (`App\Services\Inbox::record`, stranica `/notifikacije`, zvonce u meniju). Autor vesti i onaj ko ju je objavio (`news.published_by`)
+  ne dobijaju mejl o toj vesti (ni „nova vest” ni servisnu informaciju).
   Lokalni nalozi (seed): `admin@`, `urednik@`, `autor@`, `korisnik@fiskultura.test`, lozinka `lozinka123`.
 
 Isti obrasci kao `D:\Playground\Angular\evidencija-fv` (auth, kontroleri, deploy) i
@@ -82,6 +83,8 @@ sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano.
   strelice i „Strana N / M”).
 - Čekanje na API: svaki POST/PUT/PATCH/DELETE automatski podiže globalni loader koji blokira klikove (`busyInterceptor` i `app-busy-overlay`, `core/http/busy.ts`); AI pozivi šalju `{ context: aiBusy() }`, a posebna poruka ide kroz `busyContext('...')`, dok pozadinski poziv bez loadera šalje `busyContext(false)`. Komponente ne prave svoje overlay-e za čekanje.
 - Korisnik ima niz škola (`schools`: `institution_id`, `name`, `share` = procenat angažovanja); `school` je izveden tekst. Infrastrukturu škole menja samo kolega kome je ta škola u profilu (izabrana sa spiska) ili urednik/admin.
+- Svako odbacivanje i brisanje traži potvrdu (`ConfirmService` / `DeleteService.confirmDelete`). Vest iz predloga se
+  pravi i menja u modalu (`NewsEditDialogService`, ista forma kao `/admin/vesti/:id`), bez napuštanja liste predloga.
 - Svaki modal koristi `app-dialog-shell` (`shared/dialog-shell`): zaglavlje sa naslovom i X, telo (jedino se
   skroluje) i podnožje sa dugmadima (`dialogActions`); panel klasa `app-dialog-panel`, ne `mat-dialog-content`.
 - Liste vesti otvaraju vest u modalu (`NewsDialogService`); `/vesti/:slug` ostaje stalni link (deljenje, SEO).

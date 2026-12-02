@@ -84,7 +84,7 @@ class NewsNotifier
                 ->whereNotIn('id', $done)
                 ->orderBy('id')
                 ->get()
-                ->filter(fn (Subscription $subscription) => $subscription->follows($news));
+                ->filter(fn (Subscription $subscription) => $subscription->follows($news) && ! $news->involves($subscription->user_id, $subscription->email));
 
             $finished = true;
             foreach ($recipients as $subscription) {

@@ -127,6 +127,22 @@ class SubscriptionTest extends TestCase
         $this->assertNotNull($news->fresh()->notified_at);
     }
 
+    public function test_author_and_publisher_do_not_get_mail_about_their_own_news(): void
+    {
+        $author = User::factory()->create(['email' => 'autor@primer.rs']);
+        $publisher = User::factory()->create(['email' => 'urednik@primer.rs']);
+        $reader = $this->active(['email' => 'citalac@primer.rs']);
+        Subscription::where('email', 'autor@primer.rs')->update(['user_id' => null]);
+        $news = $this->news(['author_id' => $author->id, 'published_by' => $publisher->id]);
+        Mail::fake();
+
+        $this->artisan('notifications:send')->assertSuccessful();
+
+        Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo($reader->email));
+        Mail::assertNotSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo('autor@primer.rs') || $mail->hasTo('urednik@primer.rs'));
+        $this->assertNotNull($news->fresh()->notified_at);
+    }
+
     public function test_verified_account_gets_instant_notifications_for_everything_by_default(): void
     {
         $user = User::factory()->unverified()->create(['email' => 'Nova@Skola.rs']);

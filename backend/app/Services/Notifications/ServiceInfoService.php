@@ -76,6 +76,7 @@ class ServiceInfoService
             ->whereNotNull('email_verified_at')
             ->whereNull('blocked_at')
             ->where('service_info', true)
+            ->whereNotIn('id', $news->involvedUserIds())
             ->get();
         $schoolIds = $users->flatMap(fn (User $user) => collect($user->schools ?? [])->pluck('institution_id'))->filter()->unique();
         $types = Institution::whereKey($schoolIds->all())->pluck('type', 'id');

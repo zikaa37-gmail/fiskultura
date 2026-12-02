@@ -82,6 +82,7 @@ class AdminNewsController extends Controller
             ...$data,
             'slug' => News::uniqueSlug($data['slug'] ?? $data['title']),
             'author_id' => $request->user()->id,
+            'published_by' => $data['status'] === News::PUBLISHED ? $request->user()->id : null,
             'published_at' => $this->publishedAt($data),
         ]);
 
@@ -92,11 +93,15 @@ class AdminNewsController extends Controller
     {
         $data = $this->validated($request, $news);
 
+        $publishing = $data['status'] === News::PUBLISHED && $news->status !== News::PUBLISHED;
         $news->update([
             ...$data,
             'slug' => isset($data['slug']) && $data['slug'] !== $news->slug ? News::uniqueSlug($data['slug'], $news->id) : $news->slug,
             'published_at' => $this->publishedAt($data, $news),
         ]);
+        if ($publishing) {
+            $news->forceFill(['published_by' => $request->user()->id])->save();
+        }
 
         return response()->json($this->present($news->fresh(['organization', 'author'])));
     }
@@ -108,12 +113,12 @@ class AdminNewsController extends Controller
         return response()->json([...$this->present($news->fresh(['organization', 'author'])), 'filled' => array_keys($changes)]);
     }
 
-    public function publish(News $news)
+    public function publish(Request $request, News $news)
     {
         if (trim((string) $news->summary) === '') {
             return response()->json(['message' => 'Vest nema sažetak. Otvorite je, dopunite i objavite.'], 422);
         }
-        $news->forceFill(['status' => News::PUBLISHED, 'published_at' => $news->published_at ?? now()])->save();
+        $news->forceFill(['status' => News::PUBLISHED, 'published_at' => $news->published_at ?? now(), 'published_by' => $news->status === News::PUBLISHED ? $news->published_by : $request->user()->id])->save();
 
         return response()->json($this->present($news->fresh(['organization', 'author'])));
     }
