@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -191,6 +191,11 @@ export class NewsList {
       },
     };
   });
+  readonly #sync = effect(() => {
+    if (this.admin() && this.#resource.hasValue()) {
+      untracked(() => this.#status.refresh());
+    }
+  });
 
   protected readonly isLoading = this.#resource.isLoading;
   protected readonly hasError = computed(() => !!this.#resource.error());
@@ -203,7 +208,7 @@ export class NewsList {
   protected readonly emptyDrafts = computed(() => this.#counts()['empty_drafts'] ?? 0);
   protected readonly statusTabs = computed<StatusTab[]>(() => [
     { value: 'published', label: STATUS_LABELS['published'] },
-    { value: 'draft', label: STATUS_LABELS['draft'], count: this.#counts()['draft'], alert: true },
+    { value: 'draft', label: STATUS_LABELS['draft'], count: this.#status.drafts(), alert: true },
     { value: 'scheduled', label: STATUS_LABELS['scheduled'], count: this.#counts()['scheduled'] },
   ]);
   protected readonly rows = computed<NewsRow[]>(() => {

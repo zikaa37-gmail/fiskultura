@@ -797,6 +797,16 @@ html.script-pending app-root {
   color: var(--color-muted);
 }
 
+.account-script-mark {
+  display: inline-block;
+  width: 20px;
+  margin-right: 12px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .row-actions-menu .row-action-danger,
 .row-actions-menu .row-action-danger .app-icon,
 .account-menu .logout-item,

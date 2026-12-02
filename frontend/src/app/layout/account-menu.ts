@@ -4,6 +4,7 @@ import { MatDivider } from '@angular/material/divider';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { AuthService } from '../core/auth/auth.service';
 import { InboxService } from '../core/inbox/inbox.service';
+import { ScriptService } from '../core/script/script.service';
 import { User } from '../core/auth/user.model';
 import { Icon } from '../shared/icon/icon';
 
@@ -27,6 +28,10 @@ import { Icon } from '../shared/icon/icon';
       <button type="button" mat-menu-item (click)="openNotifications()"><app-icon name="mail" [size]="20" /> Obaveštenja mejlom</button>
       <button type="button" mat-menu-item (click)="askQuestion()"><app-icon name="help" [size]="20" /> Postavi pitanje</button>
       <a mat-menu-item routerLink="/imenik"><app-icon name="people" [size]="20" /> Imenik</a>
+      <button type="button" mat-menu-item (click)="script.toggle()">
+        <span class="account-script-mark" translate="no" aria-hidden="true">{{ script.script() === 'cir' ? 'Lat' : 'Ћир' }}</span>
+        <span translate="no">{{ script.script() === 'cir' ? 'Prikaži latinicom' : 'Прикажи ћирилицом' }}</span>
+      </button>
       @if (auth.isStaff()) {
         <a mat-menu-item routerLink="/admin"><app-icon name="clipboard" [size]="20" /> Admin</a>
       }
@@ -41,6 +46,7 @@ export class AccountMenu {
 
   protected readonly auth = inject(AuthService);
   protected readonly inbox = inject(InboxService);
+  protected readonly script = inject(ScriptService);
   readonly #injector = inject(Injector);
 
   protected readonly firstName = computed(() => (this.user().name ?? '').trim().split(/\s+/)[0] || 'Nalog');

@@ -15,21 +15,6 @@ import { Icon } from '../icon/icon';
         <span class="count-badge-number">{{ count > 99 ? '99+' : count }}</span>
       </a>
     }
-    @if (status.remote(); as remote) {
-      @if (remote.open) {
-        <a
-          class="count-badge count-badge-remote"
-          [href]="remote.url"
-          target="_blank"
-          rel="noopener"
-          [attr.aria-label]="'Predlozi vesti na produkciji: ' + remote.open"
-          [title]="'Predlozi vesti na produkciji (fiskultura.rs): ' + remote.open"
-        >
-          <span class="count-badge-tag" translate="no">prod</span>
-          <span class="count-badge-number">{{ remote.open > 99 ? '99+' : remote.open }}</span>
-        </a>
-      }
-    }
   `,
   styles: `
     :host {
@@ -67,15 +52,6 @@ import { Icon } from '../icon/icon';
       font-weight: 700;
       line-height: 14px;
       text-align: center;
-    }
-    .count-badge-tag {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-    }
-    .count-badge-remote {
-      border-style: dashed;
     }
   `,
 })

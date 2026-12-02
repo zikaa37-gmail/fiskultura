@@ -44,7 +44,6 @@
     </nav>
 
     <div class="topbar-actions">
-      <app-script-toggle class="script-toggle-top" />
       @if (auth.currentUser(); as user) {
         <app-mail-badge />
         @if (auth.isEditor()) {
@@ -75,6 +74,7 @@
           </button>
         }
       } @else {
+        <app-script-toggle class="script-toggle-top" />
         <a class="account-button" routerLink="/prijava" (click)="closeMenu()">
           <app-icon name="user" [size]="20" />
           <span>Prijava</span>

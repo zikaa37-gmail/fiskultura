@@ -36,6 +36,11 @@
   --mat-slide-toggle-unselected-icon-size: 10px;
 }
 
+.app-toggle.mat-mdc-slide-toggle {
+  display: flex;
+  align-items: center;
+}
+
 .app-toggle .mdc-label {
   padding-left: 12px;
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -24,13 +24,17 @@ import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, 
   imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, TOGGLE_IMPORTS, InfoTip, FieldLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a class="inline-link small" routerLink="/admin/vesti">← Sve vesti</a>
+    @if (!embedded()) {
+      <a class="inline-link small" routerLink="/admin/vesti">← Sve vesti</a>
+    }
     @if (isEdit() && resource.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
     }
-    <form class="admin-form" [formGroup]="form" (ngSubmit)="save()">
+    <form class="admin-form" [class.admin-form-embedded]="embedded()" [formGroup]="form" (ngSubmit)="save()">
       <div class="admin-form-head">
-        <h2>{{ isEdit() ? 'Izmena vesti' : 'Nova vest' }}</h2>
+        @if (!embedded()) {
+          <h2>{{ isEdit() ? 'Izmena vesti' : 'Nova vest' }}</h2>
+        }
         @if (loaded(); as item) {
           @let state = stateOf(item);
           <span class="state-chip" [class]="'state-' + state.tone">{{ state.label }}</span>
@@ -152,15 +156,19 @@ import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, 
       @if (error(); as message) {
         <p class="form-error" role="alert">{{ message }}</p>
       }
-      <div class="admin-form-actions">
-        <button type="submit" mat-flat-button [disabled]="busy()">Sačuvaj</button>
-        <a mat-button routerLink="/admin/vesti">Otkaži</a>
-      </div>
+      @if (!embedded()) {
+        <div class="admin-form-actions">
+          <button type="submit" mat-flat-button [disabled]="busy()">Sačuvaj</button>
+          <a mat-button routerLink="/admin/vesti">Otkaži</a>
+        </div>
+      }
     </form>
   `,
 })
 export class AdminNewsForm {
   readonly id = input<string>();
+  readonly embedded = input(false);
+  readonly saved = output<AdminNews>();
 
   readonly #http = inject(HttpClient);
   readonly #router = inject(Router);
@@ -195,7 +203,7 @@ export class AdminNewsForm {
     (this.#organizationsResource.hasValue() ? this.#organizationsResource.value() : []).slice().sort((a, b) => this.label(a).localeCompare(this.label(b), 'sr')),
   );
 
-  protected readonly busy = signal(false);
+  readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -260,7 +268,10 @@ export class AdminNewsForm {
     });
   }
 
-  protected save(): void {
+  save(publish?: boolean): void {
+    if (publish !== undefined) {
+      this.form.controls.published.setValue(publish);
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -284,6 +295,7 @@ export class AdminNewsForm {
         this.busy.set(false);
         this.#notifications.show('Vest je sačuvana.');
         this.#status.refresh();
+        this.saved.emit(saved);
         if (this.id()) {
           this.resource.set(saved);
         } else {
