@@ -148,7 +148,7 @@ class NewsletterService
             ->where('published_at', '>', $from)
             ->where('published_at', '<=', $to)
             ->orderByDesc('featured')
-            ->orderByDesc('published_at')
+            ->newestFirst()
             ->get();
         $item = fn (string $title, ?string $summary, string $url, ?string $meta = null) => ['title' => $title, 'summary' => $summary ? Str::limit(trim($summary), 220) : null, 'url' => $url, 'meta' => $meta];
         $newsItem = fn (News $entry) => $item($entry->title, $entry->summary, "{$site}/vesti/{$entry->slug}", trim((self::CATEGORY_LABELS[$entry->category] ?? 'Vest').($entry->organization ? ' · '.($entry->organization->short_name ?: $entry->organization->name) : '')));

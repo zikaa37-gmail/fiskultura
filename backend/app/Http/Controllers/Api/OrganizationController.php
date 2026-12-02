@@ -26,7 +26,7 @@ class OrganizationController extends Controller
             ->where('slug', $slug)
             ->firstOrFail();
 
-        $news = $organization->news()->visible()->with('organization')->orderByDesc('published_at')->limit(20)->get();
+        $news = $organization->news()->visible()->with('organization')->newestFirst()->limit(20)->get();
 
         return response()->json([
             ...self::present($organization),

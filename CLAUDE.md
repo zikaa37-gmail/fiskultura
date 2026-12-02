@@ -87,6 +87,9 @@ sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano.
   pravi i menja u modalu (`NewsEditDialogService`, ista forma kao `/admin/vesti/:id`), bez napuštanja liste predloga.
 - Svaki modal koristi `app-dialog-shell` (`shared/dialog-shell`): zaglavlje sa naslovom i X, telo (jedino se
   skroluje) i podnožje sa dugmadima (`dialogActions`); panel klasa `app-dialog-panel`, ne `mat-dialog-content`.
+- Vesti se ređaju po datumu objave na izvoru (`news.sort_at` = `source_published_at`, najkasnije trenutak objave kod nas;
+  bez izvora `published_at`, scope `newestFirst()`), ne po danu kad smo ih objavili. Uz link na izvor datum izvora je obavezan.
+  Organizacija sa `news_sources = false` (npr. USPRV, samo politika) se ne čita za predloge (`newsSources: false` u JSON-u).
 - Liste vesti otvaraju vest u modalu (`NewsDialogService`); `/vesti/:slug` ostaje stalni link (deljenje, SEO).
   „Objave“ kod udruženja vode na `/vesti?udruzenje=<slug>`, ne na stranicu udruženja.
 - Linkovi udruženja su kartice sa ikonicom (`app-org-links`); link koji `organizations:check-links` označi

@@ -44,6 +44,7 @@ class AdminApiTest extends TestCase
             'organization_id' => Organization::where('slug', 'upfk-beograd')->value('id'),
             'source_url' => 'https://example.org/seminar',
             'source_type' => 'sajt',
+            'source_published_at' => now()->toDateString(),
             'status' => News::PUBLISHED,
             'featured' => true,
             ...$overrides,

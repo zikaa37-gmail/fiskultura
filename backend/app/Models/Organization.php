@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['slug', 'name', 'short_name', 'type', 'level', 'city', 'district', 'website', 'social', 'email', 'description', 'status', 'last_activity', 'parent_id', 'member_source'])]
+#[Fillable(['slug', 'name', 'short_name', 'type', 'level', 'city', 'district', 'website', 'social', 'email', 'description', 'status', 'last_activity', 'parent_id', 'member_source', 'news_sources'])]
 class Organization extends Model
 {
     public const TYPES = ['strukovno-udruzenje', 'skolski-sport', 'institucija', 'fakultet', 'sindikat', 'ostalo'];
@@ -19,6 +19,7 @@ class Organization extends Model
     protected function casts(): array
     {
         return [
+            'news_sources' => 'boolean',
             'social' => 'array',
             'link_checks' => 'array',
             'last_activity' => 'date',

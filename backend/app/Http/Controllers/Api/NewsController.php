@@ -34,15 +34,14 @@ class NewsController extends Controller
                 ->where('slug', $slug)
                 ->orWhereHas('parent', fn (Builder $parent) => $parent->where('slug', $slug))))
             ->when($filters['district'] ?? null, fn (Builder $query, string $district) => $query->whereHas('organization', fn (Builder $organization) => $organization->where('district', $district)))
-            ->when($filters['year'] ?? null, fn (Builder $query, int $year) => $query->whereYear('published_at', $year))
+            ->when($filters['year'] ?? null, fn (Builder $query, int $year) => $query->whereYear('sort_at', $year))
             ->period($filters['period'] ?? null, $filters['month'] ?? null)
             ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where(fn (Builder $inner) => $inner
                 ->where('title', 'like', "%{$search}%")
                 ->orWhere('summary', 'like', "%{$search}%")))
             ->when($filters['featured'] ?? false, fn (Builder $query) => $query->where('featured', true))
             ->orderByDesc('featured')
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
+            ->newestFirst()
             ->paginate($filters['per_page'] ?? 12, page: $filters['page'] ?? 1);
 
         return response()->json([
@@ -58,7 +57,7 @@ class NewsController extends Controller
 
     public function years()
     {
-        $years = News::visible()->pluck('published_at')->map(fn ($date) => (int) $date->format('Y'))->unique()->sortDesc()->values();
+        $years = News::visible()->whereNotNull('sort_at')->pluck('sort_at')->map(fn ($date) => (int) $date->format('Y'))->unique()->sortDesc()->values();
 
         return response()->json($years);
     }
@@ -73,7 +72,7 @@ class NewsController extends Controller
             ->where(fn (Builder $query) => $query
                 ->when($news->organization_id, fn (Builder $inner) => $inner->where('organization_id', $news->organization_id))
                 ->orWhere('category', $news->category))
-            ->orderByDesc('published_at')
+            ->newestFirst()
             ->limit(3)
             ->get();
 
