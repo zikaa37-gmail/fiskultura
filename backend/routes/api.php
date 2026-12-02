@@ -115,6 +115,7 @@ Route::middleware('jwt')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::patch('/auth/me', [AuthController::class, 'updateProfile']);
     Route::patch('/auth/me/script', [AuthController::class, 'updateScript']);
+    Route::patch('/auth/me/mail', [AuthController::class, 'updateMail']);
     Route::patch('/institutions/{institution}/email', [ServiceInfoController::class, 'schoolEmail'])->middleware('throttle:20,1');
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
     Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);

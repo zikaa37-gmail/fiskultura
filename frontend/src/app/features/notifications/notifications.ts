@@ -1,35 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { BUTTON_IMPORTS } from '../../../theme/ui/button';
-import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { AuthService } from '../../core/auth/auth.service';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
-import { NewsCategory } from '../news/news.model';
-import { SubscriptionFields } from './subscription-fields';
-import { Subscription, SubscriptionFrequency } from './subscription.model';
+import { MailPreferences } from './mail-preferences';
+import { Subscription } from './subscription.model';
 
 type Mode = 'public' | 'link' | 'mine';
 
 @Component({
   selector: 'app-notifications',
-  imports: [FormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, SubscriptionFields],
+  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, MailPreferences],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
-    form {
-      display: grid;
-      gap: 8px;
-      min-width: 0;
-    }
-    mat-form-field {
-      width: 100%;
-    }
-    .status-line {
-      font-weight: 600;
-    }
     .actions {
       display: grid;
       gap: 8px;
@@ -40,56 +25,52 @@ type Mode = 'public' | 'link' | 'mine';
       <div class="container auth-wrap">
         <div class="auth-card">
           <p class="eyebrow">Obaveštenja mejlom</p>
-          <h1>{{ mode() === 'public' ? 'Prijava na obaveštenja' : 'Moja obaveštenja' }}</h1>
+          <h1>{{ mode() === 'public' ? 'Pregled novosti mejlom' : 'Moja obaveštenja' }}</h1>
 
-          @if (sentMessage(); as message) {
-            <p>{{ message }}</p>
-            <a mat-stroked-button routerLink="/vesti">Na vesti</a>
-          } @else if (loadError(); as message) {
-            <p class="form-error" role="alert">{{ message }}</p>
-            <a mat-stroked-button routerLink="/obavestenja">Nova prijava</a>
-          } @else {
-            @if (loading()) {
-              <mat-progress-bar mode="indeterminate" />
-            }
-            @if (mode() === 'public') {
-              <p class="muted">Vesti, seminari, takmičenja i konkursi koje izaberete stižu vam mejlom. Prijavu potvrđujete klikom na link iz mejla, a odjava je jednim klikom iz svakog mejla.</p>
-            } @else {
-              <p class="muted">{{ email() }}</p>
-              <p class="status-line">{{ active() ? 'Obaveštenja su uključena.' : 'Obaveštenja su isključena.' }}</p>
-            }
-
-            <form (ngSubmit)="save()">
-              @if (mode() === 'public') {
-                <mat-form-field appearance="outline">
-                  <mat-label>Mejl</mat-label>
-                  <input matInput type="email" name="email" autocomplete="email" required [ngModel]="email()" (ngModelChange)="email.set($event)" />
-                </mat-form-field>
-              }
-
-              <app-subscription-fields [(frequency)]="frequency" [(categories)]="categories" [(organizationIds)]="organizationIds" />
-
+          @switch (mode()) {
+            @case ('mine') {
+              <p class="muted mb-3" translate="no">{{ userEmail() }}</p>
+              <app-mail-preferences class="mb-4" [(newsletter)]="newsletter" [(serviceInfo)]="serviceInfo" />
               @if (error(); as message) {
                 <p class="form-error" role="alert">{{ message }}</p>
               }
               @if (savedMessage(); as message) {
-                <p role="status">{{ message }}</p>
+                <p class="mb-3" role="status">{{ message }}</p>
               }
-
               <div class="actions">
-                @if (mode() === 'public') {
-                  <button type="submit" mat-flat-button [disabled]="busy() || !email()">Prijavi se</button>
-                } @else {
-                  <button type="submit" mat-flat-button [disabled]="busy() || loading()">{{ active() ? 'Sačuvaj podešavanja' : 'Uključi obaveštenja' }}</button>
-                  @if (active()) {
-                    <button type="button" mat-stroked-button [disabled]="busy()" (click)="turnOff()">Isključi obaveštenja</button>
-                  }
-                }
+                <button type="button" mat-flat-button [disabled]="busy()" (click)="saveMine()">Sačuvaj</button>
               </div>
-            </form>
-
-            @if (mode() === 'public') {
-              <p class="muted">Imate nalog? <a routerLink="/prijava">Prijavite se</a> i obaveštenja uključujete bez potvrde mejlom.</p>
+            }
+            @case ('link') {
+              @if (loading()) {
+                <mat-progress-bar mode="indeterminate" />
+              } @else if (loadError(); as message) {
+                <p class="form-error" role="alert">{{ message }}</p>
+              } @else if (subscription(); as current) {
+                <p class="muted mb-2" translate="no">{{ current.email }}</p>
+                <p class="mb-4">{{ current.active ? 'Na ovu adresu šaljemo pregled novosti dva puta mesečno.' : 'Na ovu adresu više ne šaljemo obaveštenja.' }}</p>
+                @if (error(); as message) {
+                  <p class="form-error" role="alert">{{ message }}</p>
+                }
+                <div class="actions">
+                  @if (current.active) {
+                    <button type="button" mat-stroked-button theme="danger" [disabled]="busy()" (click)="setLink(false)">Isključi obaveštenja</button>
+                  } @else {
+                    <button type="button" mat-flat-button [disabled]="busy()" (click)="setLink(true)">Uključi ponovo</button>
+                  }
+                </div>
+              }
+            }
+            @default {
+              <p class="mb-3">
+                Kolegama sa nalogom na portalu šaljemo pregled novosti 1. i 15. u mesecu: seminare, takmičenja i konkurse, vesti iz prosvete i
+                tekstove kolega. Takmičenja, seminari i konkursi za tvoj nivo škole i okrug stižu i odmah, čim se objave.
+              </p>
+              <p class="muted mb-4">Vesti ne šaljemo pojedinačno, a odjava je jednim klikom iz svakog mejla. Nalog je besplatan.</p>
+              <div class="actions">
+                <a mat-flat-button routerLink="/registracija">Napravi nalog</a>
+                <a mat-stroked-button routerLink="/prijava">Prijavi se</a>
+              </div>
             }
           }
         </div>
@@ -105,34 +86,32 @@ export class NotificationsPage {
   readonly #auth = inject(AuthService);
 
   protected readonly mode = computed<Mode>(() => (this.id() && this.token() ? 'link' : this.#auth.isAuthenticated() ? 'mine' : 'public'));
-
-  protected readonly email = signal('');
-  protected readonly frequency = signal<SubscriptionFrequency>('instant');
-  protected readonly categories = signal<NewsCategory[]>([]);
-  protected readonly organizationIds = signal<number[]>([]);
-  protected readonly active = signal(false);
+  protected readonly userEmail = computed(() => this.#auth.currentUser()?.email ?? '');
+  protected readonly newsletter = signal(true);
+  protected readonly serviceInfo = signal(true);
+  protected readonly subscription = signal<Subscription | null>(null);
 
   protected readonly loading = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly loadError = signal<string | null>(null);
-  protected readonly sentMessage = signal<string | null>(null);
   protected readonly savedMessage = signal<string | null>(null);
 
   constructor() {
     effect(() => {
-      const mode = this.mode();
-      if (mode === 'public') {
+      const user = this.#auth.currentUser();
+      this.newsletter.set(user?.newsletter ?? true);
+      this.serviceInfo.set(user?.service_info ?? true);
+    });
+    effect(() => {
+      if (this.mode() !== 'link') {
         return;
       }
       this.loading.set(true);
       this.loadError.set(null);
-      const request = mode === 'link'
-        ? this.#http.post<Subscription>(`${API_URL}/subscriptions/manage`, this.#linkParams())
-        : this.#http.get<Subscription>(`${API_URL}/me/subscription`);
-      request.subscribe({
+      this.#http.post<Subscription>(`${API_URL}/subscriptions/manage`, this.#linkParams()).subscribe({
         next: (subscription) => {
-          this.#apply(subscription);
+          this.subscription.set(subscription);
           this.loading.set(false);
         },
         error: (error) => {
@@ -143,52 +122,45 @@ export class NotificationsPage {
     });
   }
 
-  protected save(): void {
-    this.#submit(true);
-  }
-
-  protected turnOff(): void {
-    this.#submit(false);
-  }
-
-  #submit(active: boolean): void {
+  protected saveMine(): void {
     this.busy.set(true);
     this.error.set(null);
     this.savedMessage.set(null);
-    const preferences = { frequency: this.frequency(), categories: this.categories(), organization_ids: this.organizationIds() };
-    const mode = this.mode();
-
-    if (mode === 'public') {
-      this.#http.post<{ message: string }>(`${API_URL}/subscriptions`, { email: this.email().trim(), ...preferences }).subscribe({
-        next: (response) => this.sentMessage.set(response.message),
-        error: (error) => this.#fail(error),
-      });
-      return;
-    }
-
-    const request = mode === 'link'
-      ? this.#http.patch<Subscription>(`${API_URL}/subscriptions/manage`, { ...this.#linkParams(), ...preferences, active })
-      : this.#http.put<Subscription>(`${API_URL}/me/subscription`, { ...preferences, active });
-    request.subscribe({
-      next: (subscription) => {
-        this.#apply(subscription);
-        this.savedMessage.set(subscription.active ? 'Sačuvano. Obaveštenja stižu prema ovim podešavanjima.' : 'Obaveštenja su isključena.');
+    this.#auth.updateMail({ newsletter: this.newsletter(), service_info: this.serviceInfo() }).subscribe({
+      next: () => {
+        this.savedMessage.set('Sačuvano.');
         this.busy.set(false);
       },
       error: (error) => this.#fail(error),
     });
   }
 
-  #linkParams(): { id: number; token: string } {
-    return { id: Number(this.id()), token: this.token() ?? '' };
+  protected setLink(active: boolean): void {
+    const current = this.subscription();
+    if (!current) {
+      return;
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    this.#http
+      .patch<Subscription>(`${API_URL}/subscriptions/manage`, {
+        ...this.#linkParams(),
+        frequency: current.frequency,
+        categories: current.categories,
+        organization_ids: current.organization_ids,
+        active,
+      })
+      .subscribe({
+        next: (subscription) => {
+          this.subscription.set(subscription);
+          this.busy.set(false);
+        },
+        error: (error) => this.#fail(error),
+      });
   }
 
-  #apply(subscription: Subscription): void {
-    this.email.set(subscription.email);
-    this.frequency.set(subscription.frequency);
-    this.categories.set(subscription.categories);
-    this.organizationIds.set(subscription.organization_ids);
-    this.active.set(subscription.active);
+  #linkParams(): { id: number; token: string } {
+    return { id: Number(this.id()), token: this.token() ?? '' };
   }
 
   #fail(error: unknown): void {
