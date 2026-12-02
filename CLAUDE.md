@@ -87,6 +87,8 @@ sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano.
   pravi i menja u modalu (`NewsEditDialogService`, ista forma kao `/admin/vesti/:id`), bez napuštanja liste predloga.
 - Svaki modal koristi `app-dialog-shell` (`shared/dialog-shell`): zaglavlje sa naslovom i X, telo (jedino se
   skroluje) i podnožje sa dugmadima (`dialogActions`); panel klasa `app-dialog-panel`, ne `mat-dialog-content`.
+- Predlog koji liči na drugi predlog ili vest iste organizacije (±7 dana, sličan naslov, `SimilarSuggestions`) dobija oznaku
+  „Liči na…” u listi predloga; spajanje i odbacivanje odlučuje urednik.
 - Vesti se ređaju po datumu objave na izvoru (`news.sort_at` = `source_published_at`, najkasnije trenutak objave kod nas;
   bez izvora `published_at`, scope `newestFirst()`), ne po danu kad smo ih objavili. Uz link na izvor datum izvora je obavezan.
   Organizacija sa `news_sources = false` (npr. USPRV, samo politika) se ne čita za predloge (`newsSources: false` u JSON-u).
@@ -97,7 +99,7 @@ sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano.
 - Dugme samo sa ikonicom: `<button app-icon-button icon="close" theme="neutral" label="Zatvori">` (`ICON_BUTTON_IMPORTS` iz `theme/ui/icon-button`, teme `neutral|primary|accent|danger|ghost`, isti `size`; stanja hover, focus, active i disabled su u `icon-buttons.scss`). Svaka adresa, telefon, mejl i sajt ide kroz `app-contact-item` (`kind="address|phone|email|web"`): link (mapa, `tel:`, `mailto:`), ikonica mape uz adresu, kopiranje i deljenje na telefonu; kad nema mesta, dodatne opcije idu u meni sa tri tačke.
 - Ikonice: `<app-icon name="...">` (`shared/icon/icon.ts`): SVG fajlovi u `frontend/public/icons/`, prikaz kroz CSS masku (boja = `currentColor`,
   radi i u SSR-u); nova ikonica = fajl + ime u `ICON_NAMES`. Isti set kao u zakazivanju (Unicons line stil iz cln-spa, gde postoji).
-- Prenete objave udruženja: sažetak svojim rečima + link na izvor, nikad kopiran tekst. Svaka preneta vest i svaka preuzeta slika uvek ima izvor (naziv) i link (`app-news-source`, RSS, mejlovi); dodatni izvori koje AI koristi idu u `news.extra_sources`. AI ne piše o samom izvoru („objava sadrži samo naslov”, `NewsDrafter::THIN_PHRASES`): kad izvor ima malo teksta, pretražuje internet (`Assistant::researchJson`), a takav tekst se piše ponovo. Propisi, vesti i podaci (škole, ustanove) samo iz srpskih izvora, nikad iz Hrvatske, Crne Gore i okruženja; vežbe i stručni sadržaj mogu odasvud.
+- Prenete objave udruženja: sažetak svojim rečima + link na izvor, nikad kopiran tekst. Svaka preneta vest i svaka preuzeta slika uvek ima izvor (naziv) i link (`app-news-source`, RSS, mejlovi); dodatni izvori koje AI koristi idu u `news.extra_sources`. AI ne piše o samom izvoru („objava sadrži samo naslov”, „X je objavila prilog o…”; `NewsDrafter::thinPhrases()`): kad izvor ima malo teksta, pretražuje internet (`Assistant::researchJson`), a takav tekst se piše ponovo. Propisi, vesti i podaci (škole, ustanove) samo iz srpskih izvora, nikad iz Hrvatske, Crne Gore i okruženja; vežbe i stručni sadržaj mogu odasvud.
 - Isti mejl (primalac + naslov + tekst bez linkova) ne ide dva puta u 30 dana: `DuplicateMailGuard` na `MessageSending`/`MessageSent`,
   tabela `sent_mails`; izuzeti su samo mejlovi koje korisnik sam traži ponovo (potvrda naloga, nova lozinka, pozivnica, potvrda pretplate).
 - Vesti se pretplatnicima šalju samo kroz pregled novosti dva puta mesečno, nikad mejl za svaku vest ni nedeljni pregled

@@ -172,7 +172,7 @@ class AdminNewsController extends Controller
     {
         return News::where('status', News::DRAFT)->where(function (Builder $query) {
             $query->whereNull('summary')->orWhere('summary', '')->orWhereNull('body')->orWhere('body', '');
-            foreach (NewsDrafter::THIN_PHRASES as $phrase) {
+            foreach (NewsDrafter::thinPhrases() as $phrase) {
                 $query->orWhere('body', 'like', "%{$phrase}%")->orWhere('summary', 'like', "%{$phrase}%");
             }
         });

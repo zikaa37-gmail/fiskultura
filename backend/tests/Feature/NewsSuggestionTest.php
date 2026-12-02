@@ -12,6 +12,7 @@ use App\Models\OrganizationSource;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\Ai\Assistant;
+use App\Services\Ai\NewsDrafter;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -198,6 +199,30 @@ class NewsSuggestionTest extends TestCase
 
         $this->assertLessThan(array_search($older->slug, $slugs, true), array_search($newer->slug, $slugs, true));
         $this->assertSame(now()->subDays(20)->toDateString(), $older->fresh()->sort_at->toDateString());
+    }
+
+    public function test_similar_suggestion_from_same_organization_is_marked(): void
+    {
+        $organization = $this->organization();
+        $make = fn (string $title, string $slug, string $day) => NewsSuggestion::create(['organization_id' => $organization->id, 'origin' => NewsSuggestion::FEED, 'title' => $title, 'url' => "https://upfk.example.org/{$slug}", 'url_hash' => NewsSuggestion::hashUrl("https://upfk.example.org/{$slug}"), 'published_on' => $day]);
+        $boys = $make('ODBOJKA – ZAVRŠNICA TAKMIČENJA UČENIKA 7. I 8. RAZREDA I DODELA MEDALJA', 'ucenika', now()->subDays(2)->toDateString());
+        $girls = $make('ODBOJKA – ZAVRŠNICA TAKMIČENJA UČENICA 7. I 8. RAZREDA I DODELA MEDALJA', 'ucenica', now()->subDays(2)->toDateString());
+        $other = $make('Opštinsko takmičenje iz košarke', 'kosarka', now()->subDays(2)->toDateString());
+        $make('Opštinsko takmičenje iz odbojke', 'odbojka', now()->subDays(3)->toDateString());
+
+        $rows = collect($this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list')->assertOk()->json('data'))->keyBy('id');
+
+        $this->assertSame($girls->id, $rows[$boys->id]['similar']['id']);
+        $this->assertSame($boys->id, $rows[$girls->id]['similar']['id']);
+        $this->assertNull($rows[$other->id]['similar']);
+    }
+
+    public function test_summary_about_who_published_is_thin(): void
+    {
+        $this->assertTrue(NewsDrafter::isThin('Beogradska asocijacija za školski sport objavila je prilog o završnici takmičenja u odbojci.'));
+        $this->assertTrue(NewsDrafter::isThin('Savez je objavio informacije o prijavama.'));
+        $this->assertFalse(NewsDrafter::isThin('Ministarstvo prosvete je objavilo konkurs za nastavnike, prijave traju do 15. decembra.'));
+        $this->assertFalse(NewsDrafter::isThin('Završnica takmičenja u odbojci održana je 26. novembra u Beogradu.'));
     }
 
     public function test_robots_disallow_and_missing_feed_are_recorded(): void

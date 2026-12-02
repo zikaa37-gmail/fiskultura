@@ -30,6 +30,7 @@ export interface NewsSuggestion {
   reviewer: string | null;
   reviewed_at: string | null;
   host: string | null;
+  similar?: { kind: 'suggestion' | 'news'; id: number; title: string; status?: 'draft' | 'published' } | null;
 }
 
 export interface SuggestionPage {
