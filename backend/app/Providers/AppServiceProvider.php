@@ -8,7 +8,6 @@ use App\Services\Mailbox\ImapMailbox;
 use App\Services\Mailbox\Mailbox;
 use App\Services\Notifications\DebatePromoter;
 use App\Services\Notifications\MailChannel;
-use App\Services\Notifications\NewsNotifier;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,7 +16,6 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->tag([MailChannel::class], 'notification-channels');
-        $this->app->when(NewsNotifier::class)->needs('$channels')->giveTagged('notification-channels');
         $this->app->when(DebatePromoter::class)->needs('$channels')->giveTagged('notification-channels');
         $this->app->bind(Mailbox::class, fn () => new ImapMailbox(config('services.mailbox')));
         $this->app->bind(Assistant::class, fn () => new ClaudeAssistant(config('services.anthropic.key')));

@@ -26,7 +26,8 @@ aplikacijama (e-pripreme, Evidencija FV, Jadžent, Zdravitas). Koncept: `docs/ko
   Kolumne i autorski tekstovi („Priče kolega”, `/tekstovi`, `features/articles`): svaki tekst je potpisan nalogom autora
   (potpis `byline` obavezan pre slanja), urednik vraća sa napomenom ili objavljuje; blok `app-articles-showcase` stoji na
   naslovnoj i na vrhu `/vesti`. Ključevi indeksa u migracijama najviše 1000 bajtova (server je MyISAM).
-  Svaki mejl korisniku prati upis u notifikacije (`App\Services\Inbox::record`, stranica `/notifikacije`, zvonce u meniju).
+  Svaki mejl korisniku prati upis u notifikacije (`App\Services\Inbox::record`, stranica `/notifikacije`, zvonce u meniju). Autor vesti i onaj ko ju je objavio (`news.published_by`)
+  ne dobijaju mejl o toj vesti (ni „nova vest” ni servisnu informaciju).
   Lokalni nalozi (seed): `admin@`, `urednik@`, `autor@`, `korisnik@fiskultura.test`, lozinka `lozinka123`.
 
 Isti obrasci kao `D:\Playground\Angular\evidencija-fv` (auth, kontroleri, deploy) i
@@ -82,6 +83,8 @@ sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano.
   strelice i „Strana N / M”).
 - Čekanje na API: svaki POST/PUT/PATCH/DELETE automatski podiže globalni loader koji blokira klikove (`busyInterceptor` i `app-busy-overlay`, `core/http/busy.ts`); AI pozivi šalju `{ context: aiBusy() }`, a posebna poruka ide kroz `busyContext('...')`, dok pozadinski poziv bez loadera šalje `busyContext(false)`. Komponente ne prave svoje overlay-e za čekanje.
 - Korisnik ima niz škola (`schools`: `institution_id`, `name`, `share` = procenat angažovanja); `school` je izveden tekst. Infrastrukturu škole menja samo kolega kome je ta škola u profilu (izabrana sa spiska) ili urednik/admin.
+- Svako odbacivanje i brisanje traži potvrdu (`ConfirmService` / `DeleteService.confirmDelete`). Vest iz predloga se
+  pravi i menja u modalu (`NewsEditDialogService`, ista forma kao `/admin/vesti/:id`), bez napuštanja liste predloga.
 - Svaki modal koristi `app-dialog-shell` (`shared/dialog-shell`): zaglavlje sa naslovom i X, telo (jedino se
   skroluje) i podnožje sa dugmadima (`dialogActions`); panel klasa `app-dialog-panel`, ne `mat-dialog-content`.
 - Liste vesti otvaraju vest u modalu (`NewsDialogService`); `/vesti/:slug` ostaje stalni link (deljenje, SEO).
@@ -92,6 +95,8 @@ sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano.
 - Ikonice: `<app-icon name="...">` (`shared/icon/icon.ts`): SVG fajlovi u `frontend/public/icons/`, prikaz kroz CSS masku (boja = `currentColor`,
   radi i u SSR-u); nova ikonica = fajl + ime u `ICON_NAMES`. Isti set kao u zakazivanju (Unicons line stil iz cln-spa, gde postoji).
 - Prenete objave udruženja: sažetak svojim rečima + link na izvor, nikad kopiran tekst. Svaka preneta vest i svaka preuzeta slika uvek ima izvor (naziv) i link (`app-news-source`, RSS, mejlovi); dodatni izvori koje AI koristi idu u `news.extra_sources`. AI ne piše o samom izvoru („objava sadrži samo naslov”, `NewsDrafter::THIN_PHRASES`): kad izvor ima malo teksta, pretražuje internet (`Assistant::researchJson`), a takav tekst se piše ponovo. Propisi, vesti i podaci (škole, ustanove) samo iz srpskih izvora, nikad iz Hrvatske, Crne Gore i okruženja; vežbe i stručni sadržaj mogu odasvud.
+- Vesti se pretplatnicima šalju samo kroz pregled novosti dva puta mesečno, nikad mejl za svaku vest ni nedeljni pregled
+  (`notifications:send` šalje samo pozive na debatu); odmah idu samo servisne informacije.
 - Newsletter (pregled novosti): `NewsletterService`, komanda `newsletter:send` (svakih 10 min) pravi broj 1. i 15. u mesecu u 8 h (sekcije: seminari/takmičenja/konkursi, vesti, tekstovi kolega) i šalje ga svim potvrđenim nalozima sa `users.newsletter = true` koji nisu otkazali obaveštenja (`subscriptions.unsubscribed_at`), u okviru `NOTIFY_HOURLY_LIMIT` (20 na sat ostaje za ostale mejlove). Odjavljenima jednom u 6 meseci stiže pitanje da li žele ponovo. Proba: `php artisan newsletter:send --to=adresa`.
 - Ćirilica/latinica: tekst se piše i čuva latinicom; `ScriptService` (`core/script`) pri prikazu pretvara stranicu u izabrano pismo (DOM + MutationObserver, latinica→ćirilica i obrnuto), izbor se pamti u profilu (`user.script`, `PATCH /auth/me/script`) i u `localStorage`. Ono što ne sme da se pretvara (kod, oznake pisma, strani nazivi) dobija `translate="no"`; linkovi, mejlovi i domeni se ne diraju. Pretraga ćirilicom radi preko `toLatin` (filteri i `latinSearchInterceptor`).
 - Servisne informacije: kad se objavi vest vrste takmičenje / seminar / konkurs, `service-info:send` (svakih 5 min) je odmah šalje kolegama sa `users.service_info` (nivo prema školama u profilu, okrug prema profilu) i školama sa mejlom koje odgovaraju `news.audience_level` (osnovna / srednja / obe; bez nivoa školama ne ide) i `news.audience_district` (prazno = cela Srbija). Nivo i okrug predlaže AI iz predloga, urednik ih menja u formi vesti. Školama se šalje samo kad je `SCHOOL_MAILING=true` (lokalno isključeno). Mejlovi škola: MPN uvoz, `institutions:find-emails` (sajtovi, prednost sekretar / opšti mejl) i kolege u profilu; mejl koji je upisao kolega ili urednik uvoz ne briše. Dopuna samo škola bez mejla: `institutions:import-mpn --emails [--type=osnovna|srednja]`, na serveru `python deploy/deploy.py --import-only --school-emails` (svaki korak je poseban kratak zahtev). MPN ne objavljuje mejlove ni sajtove škola: sajtove nalazi `institutions:find-websites` (AI pretraga samo srpskih izvora, po 8 škola, 40 na sat, samo kad je AI siguran), a mejl sa sajta čita `SchoolEmailFinder`.

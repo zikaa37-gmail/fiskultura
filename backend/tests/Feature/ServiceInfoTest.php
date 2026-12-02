@@ -86,6 +86,18 @@ class ServiceInfoTest extends TestCase
         Mail::assertSent(ServiceInfoMail::class, 3);
     }
 
+    public function test_author_and_publisher_do_not_get_service_info_about_their_own_news(): void
+    {
+        $author = $this->user('autor@example.com');
+        $publisher = $this->user('urednik@example.com');
+        $this->user('kolega@example.com');
+        $this->competition(['author_id' => $author->id, 'published_by' => $publisher->id]);
+
+        $this->artisan('service-info:send')->assertSuccessful();
+
+        $this->assertSame(['kolega@example.com'], ServiceDelivery::pluck('email')->all());
+    }
+
     public function test_school_mailing_switch_ordinary_news_and_unknown_level(): void
     {
         $this->school('OŠ „Vuk Karadžić”', 'osnovna', 'Raški', 'os@skola.test');

@@ -115,7 +115,14 @@ class AdminNewsSuggestionController extends Controller
             $suggestion->forceFill(['relevant' => $data['relevant']])->save();
         }
         if (isset($data['status'])) {
-            $this->review($suggestion, $data['status'], $data['status'] === NewsSuggestion::NEW ? null : $request->user()->id);
+            DB::transaction(function () use ($suggestion, $data, $request) {
+                $draft = $data['status'] === NewsSuggestion::DISMISSED && $suggestion->news?->status === News::DRAFT ? $suggestion->news : null;
+                if ($draft) {
+                    $suggestion->forceFill(['news_id' => null])->save();
+                    $draft->delete();
+                }
+                $this->review($suggestion, $data['status'], $data['status'] === NewsSuggestion::NEW ? null : $request->user()->id);
+            });
         }
 
         return response()->json($this->present($suggestion->fresh(['organization', 'source', 'news', 'reviewer'])));
