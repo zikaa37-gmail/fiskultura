@@ -141,6 +141,23 @@ class NewsSuggestionTest extends TestCase
         $this->assertSame(3, OrganizationSource::count());
     }
 
+    public function test_draft_published_from_edit_form_leaves_drafts(): void
+    {
+        $organization = $this->organization();
+        $suggestion = NewsSuggestion::create(['organization_id' => $organization->id, 'origin' => NewsSuggestion::FEED, 'title' => 'Seminar o igrama', 'url' => 'https://upfk.example.org/seminar', 'url_hash' => NewsSuggestion::hashUrl('https://upfk.example.org/seminar'), 'published_on' => '2026-11-20']);
+        $newsId = $this->withJwt($this->editor)->postJson("/api/admin/news-suggestions/{$suggestion->id}/accept")->assertCreated()->json('news_id');
+        $news = $this->withJwt($this->editor)->getJson("/api/admin/news/{$newsId}")->json();
+
+        $payload = collect($news)->only(['title', 'summary', 'body', 'category', 'audience_level', 'audience_district', 'organization_id', 'source_url', 'source_type', 'source_published_at', 'featured', 'slug'])->all();
+        $this->withJwt($this->editor)->patchJson("/api/admin/news/{$newsId}", [...$payload, 'status' => News::PUBLISHED])
+            ->assertOk()
+            ->assertJsonPath('status', News::PUBLISHED)
+            ->assertJsonPath('is_visible', true);
+
+        $this->withJwt($this->editor)->postJson('/api/admin/news-suggestions/list', ['status' => 'drafts'])->assertJsonPath('meta.total', 0)->assertJsonPath('counts.drafts', 0);
+        $this->withJwt($this->editor)->getJson('/api/admin/news-suggestions/pending')->assertJsonPath('drafts', 0);
+    }
+
     public function test_robots_disallow_and_missing_feed_are_recorded(): void
     {
         Http::fake([

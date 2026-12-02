@@ -15,6 +15,25 @@
   --mat-slide-toggle-selected-focus-handle-color: var(--color-on-primary);
   --mat-slide-toggle-selected-pressed-handle-color: var(--color-on-primary);
   --mat-slide-toggle-selected-icon-color: var(--color-primary);
+  --mat-slide-toggle-track-height: 20px;
+  --mat-slide-toggle-track-width: 34px;
+  --mat-slide-toggle-track-outline-width: 1.5px;
+  --mat-slide-toggle-selected-track-outline-width: 1.5px;
+  --mat-slide-toggle-handle-width: 14px;
+  --mat-slide-toggle-handle-height: 14px;
+  --mat-slide-toggle-unselected-handle-size: 10px;
+  --mat-slide-toggle-selected-handle-size: 14px;
+  --mat-slide-toggle-with-icon-handle-size: 14px;
+  --mat-slide-toggle-pressed-handle-size: 16px;
+  --mat-slide-toggle-unselected-handle-horizontal-margin: 0 5px;
+  --mat-slide-toggle-unselected-with-icon-handle-horizontal-margin: 0 3px;
+  --mat-slide-toggle-unselected-pressed-handle-horizontal-margin: 0 2px;
+  --mat-slide-toggle-selected-handle-horizontal-margin: 0 0 0 -3px;
+  --mat-slide-toggle-selected-with-icon-handle-horizontal-margin: 0 0 0 -3px;
+  --mat-slide-toggle-selected-pressed-handle-horizontal-margin: 0 0 0 -4px;
+  --mat-slide-toggle-state-layer-size: 32px;
+  --mat-slide-toggle-selected-icon-size: 10px;
+  --mat-slide-toggle-unselected-icon-size: 10px;
 }
 
 .app-toggle .mdc-label {

@@ -1146,7 +1146,13 @@ app-sports .module {
 
 .publish-toggles {
   display: grid;
-  gap: 16px;
+  gap: 4px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .post.post-featured {

@@ -228,6 +228,7 @@ export class NewsList {
 
   protected reload(): void {
     this.#resource.reload();
+    this.#status.refresh();
   }
 
   protected socialLabel(social: NonNullable<AdminNews['social']>): NewsCardState {

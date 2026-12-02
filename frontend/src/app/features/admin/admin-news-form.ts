@@ -9,16 +9,18 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { InfoTip } from '../../shared/info-tip/info-tip';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { aiBusy } from '../../core/http/busy';
 import { NotificationService } from '../../core/notification.service';
+import { SuggestionsStatusService } from '../../core/inbox/suggestions-status.service';
 import { formatDateTime, NEWS_CATEGORY_LABELS, NewsCategory, organizationLabel, SOURCE_TYPE_LABELS, SourceType } from '../../core/content/content.model';
 import { DISTRICTS } from '../../content/districts';
 import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, AudienceLevel, newsState } from './admin.model';
 
 @Component({
   selector: 'app-admin-news-form',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, TOGGLE_IMPORTS],
+  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, TOGGLE_IMPORTS, InfoTip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="inline-link small" routerLink="/admin/vesti">← Sve vesti</a>
@@ -128,14 +130,14 @@ import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, 
       <fieldset class="admin-fieldset">
         <legend>Objavljivanje</legend>
         <div class="publish-toggles mb-4">
-          <mat-slide-toggle formControlName="published">
-            Objavljeno
-            <span class="small muted consent-note">{{ publishedNote() }}</span>
-          </mat-slide-toggle>
-          <mat-slide-toggle formControlName="featured">
-            Istaknuta vest
-            <span class="small muted consent-note">Stoji na vrhu liste vesti i na naslovnoj dok je ne isključiš.</span>
-          </mat-slide-toggle>
+          <div class="toggle-row">
+            <mat-slide-toggle formControlName="published">Objavljeno</mat-slide-toggle>
+            <app-info-tip label="Objašnjenje: Objavljeno">{{ publishedNote() }}</app-info-tip>
+          </div>
+          <div class="toggle-row">
+            <mat-slide-toggle formControlName="featured">Istaknuta vest</mat-slide-toggle>
+            <app-info-tip label="Objašnjenje: Istaknuta vest">Stoji na vrhu liste vesti i na naslovnoj dok je ne isključiš.</app-info-tip>
+          </div>
         </div>
         <mat-form-field subscriptSizing="dynamic" appearance="outline">
           <mat-label>Adresa (slug, nije obavezno)</mat-label>
@@ -160,6 +162,7 @@ export class AdminNewsForm {
   readonly #http = inject(HttpClient);
   readonly #router = inject(Router);
   readonly #notifications = inject(NotificationService);
+  readonly #status = inject(SuggestionsStatusService);
 
   protected readonly categoryLabels = NEWS_CATEGORY_LABELS;
   protected readonly audienceLevels = Object.entries(AUDIENCE_LEVEL_LABELS) as [AudienceLevel, string][];
@@ -277,6 +280,7 @@ export class AdminNewsForm {
       next: (saved) => {
         this.busy.set(false);
         this.#notifications.show('Vest je sačuvana.');
+        this.#status.refresh();
         if (this.id()) {
           this.resource.set(saved);
         } else {
