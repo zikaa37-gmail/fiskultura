@@ -207,7 +207,7 @@ odgovori: `backend/database/data/questions.json` (uvoz kao kod propisa: menja sa
 | POST | `/admin/debates/{id}/promotions` | admin (5 za 10 min), tema `open` | `message` (teaser); poziv šalje `notifications:send` postepeno, u okviru limita po satu, svakome jednom, sa linkom za odjavu |
 
 Moderator teme je automatski urednik sa najmanje aktivnih tema (urednik koji sam otvori temu postaje njen moderator);
-ako urednika nema, admin. AI (`App\Services\Ai\ClaudeAssistant`, model `claude-opus-5-5`, ključ `ANTHROPIC_API_KEY`)
+ako urednika nema, admin. AI (`App\Services\Ai\ClaudeAssistant`, model `claude-haiku-5-5`, ključ `ANTHROPIC_API_KEY`)
 dobija priloge kao podatke i vraća JSON po šemi; ID-jevi priloga koji ne postoje se odbacuju. Ograničenja broja
 zahteva (`throttle`) računaju se po korisniku, ne po IP adresi. Zatvorena tema je zamrznuta: prilozi, lajkovi,
 isticanje i analiza vraćaju 422. Korisnik sa zabranom (`my_ban` na temi) ne piše priloge, zahteve ni predloge tema

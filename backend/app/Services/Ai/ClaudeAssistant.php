@@ -2,7 +2,7 @@
 
 namespace App\Services\Ai;
 
-use Anthropic\Beta\Messages\BetaWebSearchTool20260209;
+use Anthropic\Beta\Messages\BetaWebSearchTool20250305;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
@@ -11,7 +11,9 @@ use Anthropic\Core\Exceptions\RateLimitException;
 
 class ClaudeAssistant implements Assistant
 {
-    private const MODEL = 'claude-opus-5-5';
+    private const MODEL = 'claude-haiku-5-5';
+
+    private const MAX_SEARCHES = 4;
 
     public function __construct(private readonly ?string $apiKey) {}
 
@@ -29,15 +31,13 @@ class ClaudeAssistant implements Assistant
         try {
             $message = (new Client(apiKey: $this->apiKey))->beta->messages->create(
                 model: self::MODEL,
-                maxTokens: 16000,
+                maxTokens: 8000,
                 system: $system,
                 messages: [['role' => 'user', 'content' => $prompt]],
                 outputConfig: [
-                    'effort' => 'high',
+                    'effort' => 'low',
                     'format' => ['type' => 'json_schema', 'schema' => $schema],
                 ],
-                fallbacks: 'default',
-                betas: ['server-side-fallback-2026-07-01'],
             );
         } catch (AuthenticationException $error) {
             report($error);
@@ -76,22 +76,20 @@ class ClaudeAssistant implements Assistant
 
         $client = new Client(apiKey: $this->apiKey, requestOptions: ['timeout' => 300]);
         $messages = [['role' => 'user', 'content' => $prompt]];
-        $tools = [BetaWebSearchTool20260209::with(maxUses: $maxUses)];
+        $tools = [BetaWebSearchTool20250305::with(maxUses: min($maxUses, self::MAX_SEARCHES))];
 
         try {
             for ($round = 0; $round < 4; $round++) {
                 $message = $client->beta->messages->create(
                     model: self::MODEL,
-                    maxTokens: 16000,
+                    maxTokens: 8000,
                     system: $system,
                     messages: $messages,
                     tools: $tools,
                     outputConfig: [
-                        'effort' => 'medium',
+                        'effort' => 'low',
                         'format' => ['type' => 'json_schema', 'schema' => $schema],
                     ],
-                    fallbacks: 'default',
-                    betas: ['server-side-fallback-2026-07-01'],
                 );
                 if ($message->stopReason !== 'pause_turn') {
                     break;
@@ -134,19 +132,17 @@ class ClaudeAssistant implements Assistant
 
         $client = new Client(apiKey: $this->apiKey, requestOptions: ['timeout' => 240]);
         $messages = [['role' => 'user', 'content' => $prompt]];
-        $tools = [BetaWebSearchTool20260209::with(maxUses: 8)];
+        $tools = [BetaWebSearchTool20250305::with(maxUses: self::MAX_SEARCHES)];
 
         try {
             for ($round = 0; $round < 4; $round++) {
                 $message = $client->beta->messages->create(
                     model: self::MODEL,
-                    maxTokens: 16000,
+                    maxTokens: 8000,
                     system: $system,
                     messages: $messages,
                     tools: $tools,
-                    outputConfig: ['effort' => 'medium'],
-                    fallbacks: 'default',
-                    betas: ['server-side-fallback-2026-07-01'],
+                    outputConfig: ['effort' => 'low'],
                 );
                 if ($message->stopReason !== 'pause_turn') {
                     break;

@@ -173,19 +173,6 @@ class NewsDrafter
                 $done++;
             });
 
-        NewsSuggestion::with('organization')
-            ->where('status', NewsSuggestion::NEW)
-            ->where('draft_status', NewsSuggestion::DRAFT_READY)
-            ->orderByDesc('id')
-            ->limit(300)
-            ->get()
-            ->filter(fn (NewsSuggestion $suggestion) => self::isThin($suggestion->draft['body'] ?? '') || self::isThin($suggestion->draft['summary'] ?? ''))
-            ->take(max(0, $limit - $done))
-            ->each(function (NewsSuggestion $suggestion) use (&$done) {
-                $this->draft($suggestion);
-                $done++;
-            });
-
         return $done;
     }
 

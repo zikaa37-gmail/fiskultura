@@ -138,7 +138,7 @@ Artisan::command('suggestions:draft {--limit=20}', function (NewsDrafter $drafte
     return 0;
 })->purpose('Pravi nacrte vesti za predloge koji čekaju (AI) i javlja uredništvu za nove predloge');
 
-Schedule::command('suggestions:draft')->hourlyAt(40)->withoutOverlapping(30);
+Schedule::command('suggestions:draft')->dailyAt('07:15')->withoutOverlapping(30);
 
 Artisan::command('news:fill-drafts {--limit=10}', function (NewsDrafter $drafter) {
     $done = 0;
@@ -157,16 +157,12 @@ Artisan::command('news:fill-drafts {--limit=10}', function (NewsDrafter $drafter
     return 0;
 })->purpose('Nacrtima vesti bez sažetka ili teksta AI piše ono što fali (postojeći tekst ne dira)');
 
-Schedule::command('news:fill-drafts')->hourlyAt(50)->withoutOverlapping(30);
-
 Artisan::command('debates:intros {--limit=2}', function (DebateIntroWriter $writer) {
     $done = $writer->runPending((int) $this->option('limit'));
     $this->info("Uvodni pregledi: obrađeno {$done}.");
 
     return 0;
 })->purpose('Pravi uvodne preglede tema koji čekaju (AI sa pretragom interneta)');
-
-Schedule::command('debates:intros')->everyFiveMinutes()->withoutOverlapping(20);
 
 Artisan::command('instagram:publish-scheduled', function (InstagramPublisher $publisher) {
     $this->info('Instagram: objavljeno zakazanih '.$publisher->publishDue().'.');
@@ -286,8 +282,6 @@ Artisan::command('institutions:find-emails {--limit=40} {--type=}', function (Sc
     return 0;
 })->purpose('Sa sajtova škola bez mejla čita kontakt mejl (sekretar ili opšti), uz poštovanje robots.txt');
 
-Schedule::command('institutions:find-emails')->hourlyAt(25)->withoutOverlapping(50);
-
 Artisan::command('institutions:find-websites {--limit=40} {--batch=8} {--type=}', function (App\Services\SchoolWebsiteFinder $finder) {
     if (! $finder->available()) {
         $this->warn('AI nije podešen (ANTHROPIC_API_KEY), sajtovi škola se ne traže.');
@@ -299,8 +293,7 @@ Artisan::command('institutions:find-websites {--limit=40} {--batch=8} {--type=}'
         ->where(fn ($query) => $query->whereNull('email')->orWhere('email', ''))
         ->where(fn ($query) => $query->whereNull('website')->orWhere('website', ''))
         ->whereNull('mailing_unsubscribed_at')
-        ->where(fn ($query) => $query->whereNull('website_searched_at')->orWhere('website_searched_at', '<', now()->subDays(90)))
-        ->orderBy('website_searched_at')
+        ->whereNull('website_searched_at')
         ->orderBy('id')
         ->limit((int) $this->option('limit'))
         ->get();
@@ -321,8 +314,6 @@ Artisan::command('institutions:find-websites {--limit=40} {--batch=8} {--type=}'
 
     return 0;
 })->purpose('AI pretragom (samo srpski izvori) nalazi zvanične sajtove škola bez mejla i sa njih čita mejl sekretarijata');
-
-Schedule::command('institutions:find-websites')->hourlyAt(15)->withoutOverlapping(55);
 
 Artisan::command('regulations:check {--key=} {--no-mail}', function (PisChecker $checker) {
     $counts = ['baseline' => 0, 'same' => 0, 'changed' => 0, 'skipped' => 0, 'failed' => 0];
@@ -377,8 +368,6 @@ Artisan::command('facilities:report', function (App\Services\Facilities\Facility
         $this->info("Infrastruktura ({$type}): izveštaj #{$report->id}".($report->error ? " bez AI teksta ({$report->error})" : '').'.');
     }
 })->purpose('Mesečni AI izveštaj o infrastrukturi za FV (osnovne i srednje škole)');
-
-Schedule::command('facilities:report')->monthlyOn(1, '05:00')->withoutOverlapping(30);
 
 Artisan::command('institutions:import-mpn {--dir=} {--emails : samo mejlovi za škole koje ih još nemaju} {--type= : osnovna ili srednja} {--timeout= : jedan pokušaj preuzimanja sa ovoliko sekundi (za deploy)}', function (App\Services\MpnSchoolImporter $importer) {
     if ($this->option('timeout')) {

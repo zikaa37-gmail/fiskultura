@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AdminDebateController;
+use App\Http\Controllers\Api\Admin\AdminJobController;
 use App\Http\Controllers\Api\FoundingController;
 use App\Http\Controllers\Api\Admin\AdminInstagramController;
 use App\Http\Controllers\Api\Admin\AdminMailboxController;
@@ -211,6 +212,8 @@ Route::middleware('jwt')->group(function () {
         Route::patch('/users/{user}', [AdminUserController::class, 'update'])->middleware('throttle:10,1');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
         Route::get('/subscriptions/stats', [AdminSubscriptionController::class, 'stats']);
+        Route::get('/jobs', [AdminJobController::class, 'index']);
+        Route::post('/jobs/{job}/run', [AdminJobController::class, 'run'])->middleware('throttle:10,1');
         Route::get('/members/stats', [MemberController::class, 'stats']);
         Route::delete('/questions/{question}', [AdminQuestionController::class, 'destroy']);
         Route::patch('/questions/{question}/assignee', [AdminQuestionController::class, 'assign']);
