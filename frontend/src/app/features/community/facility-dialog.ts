@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
+import { ICON_BUTTON_IMPORTS } from '../../../theme/ui/icon-button';
 import { AuthService } from '../../core/auth/auth.service';
 import { formatDate } from '../../core/content/content.model';
 import { DownloadService } from '../../core/download.service';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { NotificationService } from '../../core/notification.service';
 import { DialogShell } from '../../shared/dialog-shell/dialog-shell';
-import { Icon } from '../../shared/icon/icon';
 import { FacilityCatalogStore } from './facility-catalog.store';
 import { FacilityFormData, FacilityFormDialog, FacilityFormResult } from './facility-form-dialog';
 import { describeFacilities, ORIGIN_LABELS } from './facility.model';
@@ -17,7 +17,7 @@ import { InstitutionStore } from './institution.store';
 
 @Component({
   selector: 'app-facility-dialog',
-  imports: [MatDialogModule, RouterLink, BUTTON_IMPORTS, DialogShell, Icon],
+  imports: [MatDialogModule, RouterLink, BUTTON_IMPORTS, ICON_BUTTON_IMPORTS, DialogShell],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-dialog-shell [title]="'Infrastruktura: ' + item().name">
@@ -25,9 +25,7 @@ import { InstitutionStore } from './institution.store';
         @if (item().pending_submissions > 0) {
           <span class="state-chip state-warn">Na proveri</span>
         }
-        <button type="button" class="info-button" [attr.aria-expanded]="info()" aria-label="Šta znače oznake" title="Šta znače oznake" (click)="info.set(!info())">
-          <app-icon name="help" [size]="20" />
-        </button>
+        <button type="button" app-icon-button theme="ghost" icon="help" label="Šta znače oznake" class="info-button" [attr.aria-expanded]="info()" (click)="info.set(!info())"></button>
       </div>
       @if (info()) {
         <p class="small muted info-text mb-3">
@@ -86,18 +84,7 @@ import { InstitutionStore } from './institution.store';
     }
     .info-button {
       margin-left: auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      color: var(--color-muted);
-      cursor: pointer;
     }
-    .info-button:hover,
     .info-button[aria-expanded='true'] {
       background: var(--color-surface-alt);
       color: var(--color-primary);

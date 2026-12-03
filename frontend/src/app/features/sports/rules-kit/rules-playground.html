@@ -2,18 +2,18 @@
   <div class="container">
     <a class="inline-link small" routerLink="/sportovi">← Svi sportovi</a>
     <div class="section-head rules-head">
-      <p class="eyebrow">Sportovi i pravila</p>
-      <h1>Pravila malog fudbala (futsala) za decu</h1>
+      <p class="eyebrow">{{ sport.eyebrow }}</p>
+      <h1>{{ sport.title }}</h1>
       <p class="muted">
-        Otvori polje, pogledaj sličice i dodirni <span class="rules-i-inline" aria-hidden="true">i</span> da saznaš više. Pa probaj kviz!
-        Za nastavnike: zvanična pravila FIFA za futsal (izdanje 2025/26) su u trećoj kartici.
+        Otvori polje, pogledaj sličice i dodirni <span class="rules-i-inline" aria-hidden="true">i</span> da saznaš {{ sport.introAction ?? 'više' }}. Pa probaj kviz!
+        {{ sport.teacherNote }}
       </p>
     </div>
 
-    <mat-button-toggle-group class="level-filter" [value]="tab()" (change)="setTab($event.value)" aria-label="Deo pravila">
+    <mat-button-toggle-group class="level-filter" [value]="tab()" (change)="setTab($event.value)" [attr.aria-label]="sport.tabsLabel ?? 'Deo pravila'">
       <mat-button-toggle value="play">Igraonica</mat-button-toggle>
       <mat-button-toggle value="quiz">Kviz</mat-button-toggle>
-      <mat-button-toggle value="official">Zvanična pravila</mat-button-toggle>
+      <mat-button-toggle value="official">{{ sport.officialTab }}</mat-button-toggle>
     </mat-button-toggle-group>
 
     @if (tab() === 'play') {
@@ -29,7 +29,7 @@
         @for (card of cards; track card.id; let index = $index) {
           <button type="button" class="rules-tile" [class.rules-tile-done]="progress.isOpened(card.id)" (click)="openCard(card)">
             <span class="rules-tile-number">{{ index + 1 }}</span>
-            <app-futsal-rule-media [picture]="card.picture" [image]="card.image" [label]="card.title" />
+            <app-rule-media [picture]="card.picture" [image]="card.image" [label]="card.title" />
             <strong>{{ card.title }}</strong>
             @if (progress.isOpened(card.id)) {
               <span class="rules-tile-check" aria-label="Otkriveno"><app-icon name="check" [size]="14" /></span>
@@ -47,7 +47,7 @@
               }
             </span>
             <strong class="rules-quiz-score">{{ quizScore() }} / {{ quiz.length }}</strong>
-            <p>{{ stars() === 3 ? 'Bravo, pravi si futsal stručnjak!' : stars() === 2 ? 'Odlično! Još malo i znaš sve.' : 'Pogledaj još jednom polja u igraonici, pa probaj ponovo.' }}</p>
+            <p>{{ stars() === 3 ? sport.quizPraise : stars() === 2 ? 'Odlično! Još malo i znaš sve.' : 'Pogledaj još jednom polja u igraonici, pa probaj ponovo.' }}</p>
             @if (progress.state().best > 0) {
               <p class="muted small">Tvoj najbolji rezultat: {{ progress.state().best }} / {{ quiz.length }}</p>
             }
@@ -57,7 +57,7 @@
           @let question = currentQuestion();
           <span class="muted small">Pitanje {{ quizIndex() + 1 }} od {{ quiz.length }} · tačnih {{ quizScore() }}</span>
           @if (question.picture || question.image) {
-            <app-futsal-rule-media class="rules-quiz-picture" [picture]="question.picture" [image]="question.image" [label]="question.text" />
+            <app-rule-media class="rules-quiz-picture" [picture]="question.picture" [image]="question.image" [label]="question.text" />
           }
           <h2 class="rules-quiz-question">{{ question.text }}</h2>
           <div class="rules-quiz-options">
@@ -83,13 +83,13 @@
         }
       </div>
     } @else {
-      @for (group of groups; track group.title) {
+      @for (group of sport.groups; track group.title) {
         <section class="rules-doc-group">
           <h2>{{ group.title }}</h2>
           <p class="muted small">{{ group.description }}</p>
           @for (doc of group.documents; track doc.url) {
             <a class="rules-doc" [href]="doc.url" target="_blank" rel="noopener">
-              <app-icon [name]="doc.format === 'PDF' ? 'pdf' : 'external'" />
+              <app-icon [name]="docIcon(doc)" />
               <span class="rules-doc-text">
                 <strong>{{ doc.title }}</strong>
                 @if (doc.note) {
@@ -102,11 +102,21 @@
         </section>
       }
       <p class="muted small">
-        Izvor: <a class="inline-link" [href]="sourceUrl" target="_blank" rel="noopener">FIFA — Futsal Laws of the Game 2025/26</a>.
-        Igraonica je naš sažetak za decu; u spornim situacijama važe zvanična pravila.
+        {{ sport.source.prefix ?? 'Izvor' }}: <a class="inline-link" [href]="sport.sourceUrl" target="_blank" rel="noopener">{{ sport.source.label }}</a>{{ sport.source.suffix ?? '' }}.
+        {{ sport.source.note }}
       </p>
+      @if (sport.creditsNote) {
+        <p class="muted small">{{ sport.creditsNote }}</p>
+      }
+      @if (sport.credits?.length) {
+        <ul class="rules-credits muted small">
+          @for (credit of sport.credits; track credit.source) {
+            <li><a class="inline-link" [href]="credit.source" target="_blank" rel="noopener">{{ credit.author }}</a>, {{ credit.license }}</li>
+          }
+        </ul>
+      }
     }
   </div>
 </section>
 
-<app-futsal-rule-defs />
+<ng-container *ngComponentOutlet="sport.defs" />

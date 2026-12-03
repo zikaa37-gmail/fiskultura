@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type ElementaryGamesPicture =
   | 'pair-field'
   | 'pair-chase'
@@ -66,53 +68,7 @@ export type ElementaryGamesPicture =
   | 'border-pass'
   | 'border-line';
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: ElementaryGamesPicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: ElementaryGamesPicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: ElementaryGamesPicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'sajt';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<ElementaryGamesPicture>[] = [
   {
     id: 'own-pair',
     title: 'Hvatanje svog para',
@@ -313,7 +269,7 @@ export const RULE_CARDS: RuleCard[] = [
   },
 ];
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<ElementaryGamesPicture>[] = [
   { text: 'U igri „između dve vatre" gde ide pogođeni igrač?', picture: 'fires-hit', options: ['Na klupu do kraja', 'Kod svog kapitena iza protivničkog polja', 'U protivničku ekipu'], correct: 1, explanation: 'Pogođeni se pridružuje kapitenu i odatle gađa.' },
   { text: 'U graničaru, šta je pogodak?', picture: 'border-hit', options: ['Lopta pogodi igrača pa padne na pod', 'Lopta padne u polje', 'Lopta pogodi graničara'], correct: 0, explanation: 'Poen je kad lopta direktno pogodi igrača pa padne na pod.' },
   { text: 'U „Ledenom čiči" zaleđenog druga spasavaš…', picture: 'freeze-crawl', options: ['provlačenjem kroz njegove noge', 'guranjem', 'glasnim vikanjem'], correct: 0, explanation: 'Slobodan saigrač se oprezno provuče kroz raširene noge zaleđenog.' },

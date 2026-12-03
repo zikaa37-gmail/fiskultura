@@ -36,7 +36,10 @@ aplikacijama (e-pripreme, Evidencija FV, Jadžent, Zdravitas). Koncept: `docs/ko
 
 Isti obrasci kao `D:\Playground\Angular\evidencija-fv` (auth, kontroleri, deploy) i
 `D:\Playground\Angular\kosarkaska-evidencija` (`features/rules` — igraonica pravila, kviz, SVG
-sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano.
+sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano. Igraonice sportova ovde
+dele `features/sports/rules-kit` (stranica, dijalog kartice, napredak, prikaz sličica); novi sport
+daje samo `rules-content.ts`, `rule-picture`, `rule-defs` i omotač sa `RulesSport` (`RULES_SPORT`).
+Plan prelaska na Material po iteracijama: `docs/zadaci.md` #62.
 
 ## Working conventions
 

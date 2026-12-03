@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type PropsPicture =
   | 'rope-length'
   | 'rope-grip'
@@ -47,53 +49,7 @@ export type PropsPicture =
   | 'bench-bent-arms'
   | 'bench-pushup';
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: PropsPicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: PropsPicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: PropsPicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'sajt';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<PropsPicture>[] = [
   {
     id: 'rope-basics',
     title: 'Vijača — dužina i hvat',
@@ -231,7 +187,7 @@ export const RULE_CARDS: RuleCard[] = [
   },
 ];
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<PropsPicture>[] = [
   { text: 'Staneš na sredinu vijače. Dokle treba da dođu krajevi?', picture: 'rope-length', options: ['Do kolena', 'Do pazuha', 'Iznad glave'], correct: 1, explanation: 'Krajevi zategnute vijače treba da dođu do pazuha.' },
   { text: 'Kako se doskače posle preskoka vijače?', options: ['Glasno, na pete', 'Tiho, na prste', 'Na celo stopalo, što jače'], correct: 1, explanation: 'Odraz i doskok su sa prednjeg dela stopala — tiho i meko.' },
   { text: 'Koliko razmaka treba između dece koja skaču vijaču?', options: ['Pola metra', 'Najmanje 3 m', 'Nije važno'], correct: 1, explanation: 'Najmanje 3 m, da vijača nikoga ne udari.' },
