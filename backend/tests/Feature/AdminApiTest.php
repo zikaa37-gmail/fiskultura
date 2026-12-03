@@ -81,16 +81,16 @@ class AdminApiTest extends TestCase
 
     public function test_publish_time_is_set_on_publish_and_featured_goes_first_and_can_be_switched_off(): void
     {
-        $draft = $this->withJwt($this->editor)->postJson('/api/admin/news', $this->newsPayload(['status' => 'draft', 'published_at' => now()->addDays(2)->toIso8601String()]))
+        $draft = $this->withJwt($this->editor)->postJson('/api/admin/news', $this->newsPayload(['status' => 'draft', 'published_at' => now()->addDays(2)->toIso8601String(), 'source_url' => null, 'source_published_at' => null]))
             ->assertCreated()->assertJsonPath('published_at', null)->json();
 
         $this->travel(5)->minutes();
-        $published = $this->withJwt($this->editor)->patchJson("/api/admin/news/{$draft['id']}", $this->newsPayload(['status' => 'published', 'featured' => true]))
+        $published = $this->withJwt($this->editor)->patchJson("/api/admin/news/{$draft['id']}", $this->newsPayload(['status' => 'published', 'featured' => true, 'source_url' => null, 'source_published_at' => null]))
             ->assertOk()->assertJsonPath('is_visible', true)->json();
         $this->assertNotNull($published['published_at']);
 
         $this->travel(5)->minutes();
-        $this->withJwt($this->editor)->postJson('/api/admin/news', $this->newsPayload(['title' => 'Novija obična vest', 'featured' => false]))->assertCreated();
+        $this->withJwt($this->editor)->postJson('/api/admin/news', $this->newsPayload(['title' => 'Novija obična vest', 'featured' => false, 'source_url' => null, 'source_published_at' => null]))->assertCreated();
 
         $this->postJson('/api/news/list', [])->assertJsonPath('data.0.slug', $published['slug']);
 

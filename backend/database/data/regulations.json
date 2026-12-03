@@ -15,7 +15,7 @@
     "validFrom": null,
     "verification": "secondary",
     "verificationNote": "prečišćen tekst (paragraf.rs)",
-    "summary": "- **Radno vreme (čl. 159–160):** 40 sati nedeljno; norma je 24 časa neposrednog rada, od čega 20 časova nastave. Strukturu obaveza utvrđuje godišnji plan rada škole.\n- **Stručno usavršavanje (čl. 151):** obavezno.\n- **Bezbednost (čl. 108–112):** škola donosi akt o merama bezbednosti. Nesprovođenje mera je teža povreda radne obaveze (čl. 164).\n- **Podaci o učenicima (čl. 175–184):** registar u JISP-u sadrži i podatke o telesnom i motoričkom statusu iz nastave FZV (čl. 177 st. 1 tač. 3a); za analize se koriste tako da se lice ne može otkriti (čl. 184).\n- **Evidencija (čl. 15):** vodi se u štampanom i/ili elektronskom obliku."
+    "summary": "- **Radno vreme (čl. 159–160):** 40 sati nedeljno; norma je 24 časa neposrednog rada, od čega 20 časova nastave. Strukturu obaveza utvrđuje godišnji plan rada škole.\n- **Stručno usavršavanje (čl. 151):** obavezno.\n- **Bezbednost (čl. 108–112):** škola donosi akt o merama bezbednosti. Nesprovođenje mera je teža povreda radne obaveze (čl. 164).\n- **Podaci o učenicima (čl. 175–184):** registar u JISP-u sadrži i podatke o telesnom i motoričkom statusu iz nastave FZV (čl. 177 st. 1 tač. 3a); za analize se koriste tako da se lice ne može otkriti (čl. 184).\n- **Evidencija (čl. 176):** vodi se u štampanom i/ili elektronskom obliku."
   },
   {
     "key": "zosov-nacrt-2026",
@@ -99,11 +99,11 @@
       "podaci"
     ],
     "gazette": null,
-    "url": "https://www.pravniportal.com/?p=40685",
+    "url": "https://poverenik.rs/saopstenje-poverenika-zdravitas/",
     "validFrom": "2024-10-01",
-    "verification": "secondary",
-    "verificationNote": "prikaz na pravniportal.com",
-    "summary": "- Obrada je zakonita i pristanak nije potreban; pravni osnov za školu je zakonska obaveza (ZOSOV čl. 177).\n- Podaci o zdravlju se ne obrađuju.\n- Pristup imaju direktor, ovlašćeni zaposleni, odeljenjski starešina, učitelj i **nastavnik FZV samo za svoje učenike**; nastavnik ne vidi JMBG."
+    "verification": "verified",
+    "verificationNote": "saopštenje Poverenika",
+    "summary": "- Obrada je zakonita i pristanak nije potreban; pravni osnov za školu je zakonska obaveza (ZOSOV čl. 177).\n- Podaci o zdravlju se ne obrađuju.\n- Pristup imaju direktor, ovlašćeni zaposleni, odeljenjski starešina, učitelj i **nastavnik FZV samo za svoje učenike**."
   },
   {
     "key": "program-1-2017",
@@ -473,7 +473,7 @@
     ],
     "gazette": "„Sl. glasnik RS\" 10/2024",
     "url": "https://www.paragraf.rs/propisi/pravilnik-o-ocenjivanju-ucenika-u-osnovnom-obrazovanju-i-vaspitanju.html",
-    "validFrom": null,
+    "validFrom": "2024-02-10",
     "verification": "secondary",
     "verificationNote": "prečišćen tekst (paragraf.rs)",
     "summary": "- **FZV se ocenjuje (čl. 5)** na osnovu sposobnosti, spretnosti i umešnosti; kod učenika bez posebnih sposobnosti uvažava se napredak i angažovanje.\n- **Broj ocena:** najmanje 4 u polugodištu (2 za predmet sa jednim časom nedeljno).\n- **Inicijalno procenjivanje (čl. 10):** do kraja 3. nedelje; ne ocenjuje se, beleži se u pedagoškoj dokumentaciji.\n- **Formativne ocene** su u pedagoškoj dokumentaciji nastavnika, **sumativne** u dnevniku."
@@ -535,8 +535,8 @@
     "gazette": "„Prosvetni glasnik\" 2/92, 2/2000",
     "url": "https://unijasprs.org.rs/wp-content/uploads/2020/03/PRAVILNIK-O-NORMI-CASOVA-U-OSNOVNOJ-SKOLI.pdf",
     "validFrom": null,
-    "verification": "unverified",
-    "verificationNote": "novije izmene nisu proverene",
+    "verification": "secondary",
+    "verificationNote": "PIS registar (ELI 1992/2/3): izmene samo 2/1992 i 2/2000; tekst iz kopije Unije SPRS",
     "summary": "- 24 časa neposrednog rada nedeljno.\n- Sportske aktivnosti od 4. do 7. razreda: 1 čas nedeljno (36 godišnje); priprema za takmičenja; korektivni rad 1–2 časa nedeljno.\n- **10 časova nedeljno za pripremanje i planiranje.** Propisi predviđaju vreme za pripremu, ali ne i pisanu formu: obrazac pripreme uređuje škola."
   },
   {
@@ -547,12 +547,12 @@
       "norma",
       "planiranje"
     ],
-    "gazette": "„Prosvetni glasnik\" 1/92, …, 15/2019",
+    "gazette": "„Prosvetni glasnik\" 1/92, 23/97, 2/2000, 15/2019, 4/2026",
     "url": "https://etstesla.ni.ac.rs/dokumenti/skola/Pravilnik-o-pedagoskoj-normi-svih-oblika-obrazovno-vaspitnog-rada.pdf",
     "validFrom": null,
     "verification": "secondary",
-    "verificationNote": "kopija na sajtu škole",
-    "summary": "- Sekcije i sportske aktivnosti: 1 čas nedeljno; priprema za takmičenja: 1 čas nedeljno.\n- 10 časova nedeljno za pripremanje, uključujući **„pismene pripreme za svaki nastavni čas\"** (čl. 12): u srednjoj školi postoji normativni osnov za pisane pripreme."
+    "verificationNote": "kopija na sajtu škole; izmene 15/2019 i 4/2026 pročitane na PIS (ELI 1992/1/6)",
+    "summary": "- Sekcije i sportske aktivnosti: 1 čas nedeljno; priprema za takmičenja: 1 čas nedeljno.\n- 10 časova nedeljno za pripremanje, uključujući **„pismene pripreme za svaki nastavni čas\"** (čl. 12): u srednjoj školi postoji normativni osnov za pisane pripreme.\n- U dvojezičnim odeljenjima norma je manja za 1 čas (10–20 učenika), odnosno 2 časa (više od 20), od izmene 4/2026."
   },
   {
     "key": "strucno-usavrsavanje-2021",
@@ -618,10 +618,10 @@
       "prostor-oprema"
     ],
     "gazette": "„Prosvetni glasnik\" 5/2019",
-    "url": "https://www.pravniportal.com/?p=22751",
+    "url": "https://pravno-informacioni-sistem.rs/eli/rep/pg/ministarstva/pravilnik/2019/5/6/reg",
     "validFrom": "2019-06-04",
-    "verification": "unverified",
-    "verificationNote": "tabele prostora i sprava nisu pročitane (#12)",
+    "verification": "verified",
+    "verificationNote": "PIS (ELI pg 2019/5/6), sa izmenom PG 16/2020",
     "summary": "Normativi prostora i opreme, uključujući vežbalište, su minimum koji osnivač mora da obezbedi. Razlika između normativa i stvarne opreme škole može da bude osnov zahteva direktoru ili osnivaču."
   },
   {
@@ -632,10 +632,10 @@
       "bezbednost"
     ],
     "gazette": "„Sl. glasnik RS\" 11/2024",
-    "url": "https://www.pravniportal.com/?p=37961",
-    "validFrom": null,
-    "verification": "secondary",
-    "verificationNote": "prikaz na pravniportal.com",
+    "url": "https://pravno-informacioni-sistem.rs/eli/rep/sgrs/ministarstva/pravilnik/2024/11/6/reg",
+    "validFrom": "2024-02-22",
+    "verification": "verified",
+    "verificationNote": "PIS (ELI 2024/11/6); stupanje na snagu 22. 2. 2024 iz sekundarnog izvora",
     "summary": "Postupanje škole i zaposlenih kad postoji sumnja na nasilje, zlostavljanje ili zanemarivanje, i na časovima FZV."
   },
   {
@@ -646,10 +646,10 @@
       "bezbednost"
     ],
     "gazette": "„Sl. glasnik RS\" 67/2022",
-    "url": "https://www.pravniportal.com/?p=32756",
+    "url": "https://pravno-informacioni-sistem.rs/eli/rep/sgrs/ministarstva/uputstvo/2022/67/1/reg",
     "validFrom": "2022-06-25",
-    "verification": "secondary",
-    "verificationNote": "pravniportal.com: objavljeno 17. 6. 2022, primenjuje se od 25. 6. 2022.",
+    "verification": "verified",
+    "verificationNote": "PIS (ELI 2022/67/1)",
     "summary": "Na osnovu uputstva škola donosi akt o merama bezbednosti (ZOSOV čl. 108), koji uređuje i bezbednost na časovima. Za nesprovođenje mera postoji disciplinska odgovornost (ZOSOV čl. 164).\n\n- U biblioteci aktivnosti svaka aktivnost ima napomene o bezbednosti i čuvanju (pomoć nastavnika)."
   },
   {
@@ -662,9 +662,9 @@
     "gazette": "„Sl. list SFRJ\" 29/78, …",
     "url": "https://www.paragraf.rs/propisi/zakon_o_obligacionim_odnosima.html",
     "validFrom": null,
-    "verification": "unverified",
-    "verificationNote": "primena čl. 165 na školu nije proverena",
-    "summary": "Odštetnu odgovornost za štetu koju učenik pretrpi ili prouzrokuje dok je pod nadzorom škole po pravilu snosi škola (čl. 165)."
+    "verification": "secondary",
+    "verificationNote": "čl. 167 (maloletnik pod nadzorom škole) i čl. 170–171 (odgovornost poslodavca), paragraf.rs",
+    "summary": "- Za štetu koju maloletnik nanese drugome dok je pod nadzorom škole odgovara škola, osim ako dokaže da je nadzor vršila kako treba (čl. 167).\n- Za štetu koju zaposleni u radu nanese trećem licu odgovara poslodavac, a od zaposlenog može tražiti naknadu samo ako je štetu prouzrokovao namerno ili iz krajnje nepažnje (čl. 170–171)."
   },
   {
     "key": "strategija-sporta-2026-2035",
@@ -679,5 +679,276 @@
     "verification": "unverified",
     "verificationNote": "link je predlog iz februara 2026; konačni tekst nije pročitan",
     "summary": "Mera 1.1.6: nacionalni sistem periodičnog testiranja fizičkih sposobnosti, sa digitalnom platformom i jedinstvenom bazom (cilj ≥ 90% dece godišnje do 2035, platforma do kraja 2028).\n\nTestiranje vodi država kroz Zdravitas; aplikacija samo planira i priprema časove testiranja."
+  },
+  {
+    "key": "zakon-o-osnovnoj-skoli-1992",
+    "title": "Zakon o osnovnoj školi",
+    "kind": "zakon",
+    "areas": [
+      "oslobadjanje"
+    ],
+    "gazette": "„Sl. glasnik RS\" 50/92, …, 72/2009 – dr. zakon",
+    "url": "https://www.puma.vojvodina.gov.rs/dokumenti/_obrazovanje/propisi/zakon_o_osnovnoj_skoli.pdf",
+    "validFrom": null,
+    "validTo": "2013-08-31",
+    "replacedBy": [
+      "zoov"
+    ],
+    "verification": "secondary",
+    "verificationNote": "prečišćen tekst (puma.vojvodina.gov.rs), čl. 45; prestanak važenja: čl. 106 i 107 ZOOV (primena ZOOV od 2013/14)",
+    "summary": "Stari zakon o osnovnoj školi. **Ne važi** od školske 2013/14 (zamenio ga je ZOOV).\n\n- **Oslobađanje (čl. 45):** učenik se privremeno ili za školsku godinu oslobađa **savlađivanja programa fizičkog vaspitanja**, u celini ili delimično.\n- Odluku donosi **nastavničko veće** na predlog lekara."
+  },
+  {
+    "key": "zakon-o-srednjoj-skoli-1992",
+    "title": "Zakon o srednjoj školi",
+    "kind": "zakon",
+    "areas": [
+      "oslobadjanje"
+    ],
+    "gazette": "„Sl. glasnik RS\" 50/92, …, 72/2009 – dr. zakon",
+    "url": "https://www.puma.vojvodina.gov.rs/dokumenti/_obrazovanje/propisi/zakon_o_srednjoj_skoli.pdf",
+    "validFrom": null,
+    "validTo": "2013-08-31",
+    "replacedBy": [
+      "zsov"
+    ],
+    "verification": "secondary",
+    "verificationNote": "prečišćen tekst (puma.vojvodina.gov.rs), čl. 50; prestanak važenja: čl. 101 i 102 ZSOV (primena ZSOV od 2013/14, osim odredaba o planovima)",
+    "summary": "Stari zakon o srednjoj školi. **Ne važi** od školske 2013/14 (zamenio ga je ZSOV).\n\n- **Oslobađanje (čl. 50):** zbog bolesti ili telesnog nedostatka, privremeno ili za školsku godinu, delimično ili u celini.\n- O oslobađanju **i ocenjivanju** odlučuje **nastavničko veće** na predlog lekara."
+  },
+  {
+    "key": "ocenjivanje-os-2019",
+    "title": "Pravilnik o ocenjivanju učenika u osnovnom obrazovanju i vaspitanju (2019)",
+    "kind": "pravilnik",
+    "areas": [
+      "ocenjivanje"
+    ],
+    "gazette": "„Sl. glasnik RS” 34/2019, 59/2020, 81/2020",
+    "url": "https://www.pravniportal.com/?p=22659",
+    "validFrom": "2019-09-01",
+    "validTo": "2024-02-09",
+    "replacedBy": [
+      "ocenjivanje-os-2024"
+    ],
+    "verification": "secondary",
+    "verificationNote": "tekst preuzet sa PIS-a (kopija na sajtu OŠ, 34/2019 od 17. 5. 2019): čl. 13 vladanje, čl. 19 prestanak 67/13, čl. 20 stupa na snagu osmog dana, primena od 2019/20; prestao po čl. 22 pravilnika 10/2024",
+    "summary": "Stari pravilnik za osnovnu školu. **Ne važi** od 10. 2. 2024.\n\n- Najmanje 4 ocene u polugodištu (2 za predmet sa jednim časom nedeljno).\n- FZV: polazi se od sposobnosti, spretnosti i umešnosti; bez posebnih sposobnosti uvažava se napredak i angažovanje.\n- Vladanje 1–5. razreda opisno, ne utiče na opšti uspeh; 6–8. razreda brojčano na kraju polugodišta i utiče na opšti uspeh."
+  },
+  {
+    "key": "ocenjivanje-ss-2015",
+    "title": "Pravilnik o ocenjivanju učenika u srednjem obrazovanju i vaspitanju (2015)",
+    "kind": "pravilnik",
+    "areas": [
+      "ocenjivanje"
+    ],
+    "gazette": "„Sl. glasnik RS” 82/2015, 59/2020, 95/2022",
+    "url": "https://www.pravniportal.com/?p=37890",
+    "validFrom": null,
+    "validTo": "2024-02-09",
+    "replacedBy": [
+      "ocenjivanje-ss-2024"
+    ],
+    "verification": "secondary",
+    "verificationNote": "prečišćen tekst 82/2015 i 59/2020 (kopija na sajtu škole); prestanak važenja po čl. 28 pravilnika 10/2024 (82/15, 59/20 i 95/22)",
+    "summary": "Stari pravilnik za srednju školu. **Ne važi** od 10. 2. 2024.\n\n- Ocenjivanje uz uvažavanje sposobnosti, spretnosti i umešnosti.\n- Inicijalno procenjivanje se ne ocenjuje brojčano.\n- Vladanje opisno tokom polugodišta, brojčano na kraju; utiče na opšti uspeh."
+  },
+  {
+    "key": "ocenjivanje-os-2013",
+    "title": "Pravilnik o ocenjivanju učenika u osnovnom obrazovanju i vaspitanju (2013)",
+    "kind": "pravilnik",
+    "areas": [
+      "ocenjivanje"
+    ],
+    "gazette": "„Sl. glasnik RS” 67/2013",
+    "url": "https://www.pravniportal.com/?p=13278",
+    "validFrom": null,
+    "validTo": "2021-08-31",
+    "replacedBy": [
+      "ocenjivanje-os-2019"
+    ],
+    "verification": "secondary",
+    "verificationNote": "broj glasnika i prestanak važenja iz čl. 19 pravilnika 34/2019 (za učenike 3, 4, 7. i 8. razreda u 2019/20 važi do kraja ciklusa, tj. do kraja 2020/21)",
+    "summary": "Najstariji pravilnik o ocenjivanju u ovom katalogu. **Ne važi**: od 2019/20 zamenjen pravilnikom 34/2019; generacije koje su tada bile u 3, 4, 7. i 8. razredu završile su ciklus po njemu (do 2020/21)."
+  },
+  {
+    "key": "zosov-2009",
+    "title": "Zakon o osnovama sistema obrazovanja i vaspitanja (2009)",
+    "kind": "zakon",
+    "areas": [
+      "norma"
+    ],
+    "gazette": "„Sl. glasnik RS\" 72/2009, 52/2011, 55/2013, 35/2015 – autentično tumačenje, 68/2015, 62/2016 – US",
+    "url": "http://web.archive.org/web/20160522014847/http://www.paragraf.rs:80/propisi/zakon_o_osnovama_sistema_obrazovanja_i_vaspitanja.html",
+    "validFrom": null,
+    "validTo": "2017-10-06",
+    "replacedBy": [
+      "zosov"
+    ],
+    "verification": "secondary",
+    "verificationNote": "čl. 136–137 pročitani u arhiviranoj kopiji paragraf.rs (maj 2016, izmene do 68/2015); spisak glasnika i prestanak važenja potvrđeni na PIS (ZOSOV 88/2017, čl. 209–210: stupa na snagu osmog dana od objavljivanja, glasnik 88/2017 od 29. 9. 2017)",
+    "summary": "Prethodni zakon. **Ne važi** od 7. 10. 2017; zamenio ga je ZOSOV iz 2017.\n\n- **Norma (čl. 136):** nastavnik izvodi nastavu 20 časova i 4 časa drugih oblika neposrednog rada (dopunski, dodatni, individualizovani, pripremni rad), što je 60 odsto radnog vremena; nastavnik praktične nastave 26 časova.\n- **Rešenje (čl. 137):** direktor svake školske godine rešenjem utvrđuje status nastavnika u pogledu punog ili nepunog radnog vremena.\n- Normu svih oblika rada propisuje ministar; do šest časova nedeljno iz predmeta za koji škola nema stručno lice može se rasporediti nastavnicima tog predmeta kao rad preko pune norme."
+  },
+  {
+    "key": "evidencija-os-2018",
+    "title": "Pravilnik o sadržaju i načinu vođenja evidencije i izdavanju javnih isprava u osnovnoj školi (2018)",
+    "kind": "pravilnik",
+    "areas": [
+      "evidencija"
+    ],
+    "gazette": "„Sl. glasnik RS\" 66/2018, 82/2018, 37/2019, 56/2019, 112/2020, 6/2021, 85/2021",
+    "url": "https://www.paragraf.rs/propisi/pravilnik-sadrzaju-nacinu-vodjenja-evidencije-izdavanju-javnih-isprava-os.html",
+    "validFrom": "2018-09-01",
+    "validTo": "2022-09-06",
+    "replacedBy": [
+      "evidencija-os-2022"
+    ],
+    "verification": "secondary",
+    "verificationNote": "paragraf.rs (prečišćen tekst i arhiva Sl. glasnika); stupio na snagu 1. 9. 2018, prestao da važi danom stupanja na snagu pravilnika 102/2022 (osim obrazaca u prelaznom periodu)",
+    "summary": "Prethodni pravilnik o evidenciji u osnovnoj školi. Dnevnik se vodi **u štampanom i/ili elektronskom obliku**; elektronski dnevnik sadrži i JMBG učenika i roditelja; roditelj na zahtev dobija elektronski pristup ocenama i vladanju. **Ne važi** od 7. 9. 2022."
+  },
+  {
+    "key": "evidencija-ss-2019",
+    "title": "Pravilnik o evidenciji u srednjoj školi (2019)",
+    "kind": "pravilnik",
+    "areas": [
+      "evidencija"
+    ],
+    "gazette": "„Sl. glasnik RS\" 56/2019",
+    "url": "https://pravno-informacioni-sistem.rs/SlGlasnikPortal/eli/rep/sgrs/ministarstva/pravilnik/2019/56/2/reg",
+    "validFrom": "2019-09-01",
+    "validTo": "2022-09-07",
+    "replacedBy": [
+      "evidencija-ss-2022"
+    ],
+    "verification": "secondary",
+    "verificationNote": "tekst pročitan u arhivi Sl. glasnika na paragraf.rs (primena od 1. 9. 2019); ELI link iz pretrage PIS-a, stranica PIS-a nije učitana",
+    "summary": "Prethodni pravilnik o evidenciji u srednjoj školi: knjiga evidencije o obrazovno-vaspitnom radu (sa dnevnikom rada) u štampanom i/ili elektronskom obliku. **Ne važi** od 8. 9. 2022."
+  },
+  {
+    "key": "evidencija-os-2006",
+    "title": "Pravilnik o sadržaju i načinu vođenja evidencije i izdavanju javnih isprava u osnovnoj školi (2006)",
+    "kind": "pravilnik",
+    "areas": [
+      "evidencija"
+    ],
+    "gazette": "„Sl. glasnik RS\" 55/2006, 51/2007, 67/2008, 39/2011, 82/2012, 8/2013, 70/2015, 81/2017, 48/2018",
+    "url": "http://demo.paragraf.rs/demo/combined/Old/t/t2018_08/t08_0388.htm",
+    "validFrom": "2006-09-01",
+    "validTo": "2018-08-31",
+    "replacedBy": [
+      "evidencija-os-2018"
+    ],
+    "verification": "secondary",
+    "verificationNote": "prečišćen tekst u arhivi paragraf.rs; primena od 1. 9. 2006, prestao 1. 9. 2018 (obrasci ostali za započete generacije)",
+    "summary": "Stari pravilnik o evidenciji u osnovnoj školi sa obrascima dnevnika u obliku knjige. **Ne važi** od školske 2018/19."
+  },
+  {
+    "key": "mp-dopis-zdravitas-2024",
+    "title": "Ministarstvo prosvete: dopis nastavnicima o Zdravitasu (8. 11. 2024)",
+    "kind": "ostalo",
+    "areas": [
+      "ocenjivanje",
+      "podaci",
+      "evidencija"
+    ],
+    "gazette": null,
+    "url": "https://prosveta.gov.rs/wp-content/uploads/2024/11/Zadravitas-Dopis-nastavnicima.pdf",
+    "validFrom": "2024-11-08",
+    "validTo": null,
+    "replacedBy": [],
+    "verification": "verified",
+    "verificationNote": "dopis br. 610-00-970/1/2024-07 pročitan na sajtu Ministarstva (prosveta.gov.rs, vest od 8. 11. 2024)",
+    "summary": "- Testiranje po nacionalnoj bateriji: **od 3. razreda OŠ do kraja srednje škole, dva puta godišnje** (početak i kraj godine); u 1. i 2. razredu samo visina i masa.\n- Mere se visina, masa i BMI, trčanje 20 m sa progresivnim povećanjem brzine, ležanje–sed 30 s, izdržaj u zgibu, skok udalj, pretklon u sedu i čunasto trčanje 4 × 10 m.\n- **Učenici se ne ocenjuju na osnovu rezultata**, a rezultati ne služe za klasifikaciju ni selekciju.\n- Unos na administrativni portal do 22. 11. 2024; roditeljima koji podnesu prijavu najavljen pristup izveštaju preko eID-a od 2. 12. 2024."
+  },
+  {
+    "key": "protokol-nasilje-2019",
+    "title": "Pravilnik o protokolu postupanja u ustanovi u odgovoru na nasilje, zlostavljanje i zanemarivanje (2019)",
+    "kind": "protokol",
+    "areas": [
+      "bezbednost"
+    ],
+    "gazette": "„Sl. glasnik RS\" 46/2019, 104/2020",
+    "url": "https://pravno-informacioni-sistem.rs/eli/rep/sgrs/ministarstva/pravilnik/2019/46/7/reg",
+    "validFrom": null,
+    "validTo": "2024-02-21",
+    "replacedBy": [
+      "protokol-nasilje-2024"
+    ],
+    "verification": "verified",
+    "verificationNote": "PIS (ELI 2019/46/7): naslov i glasnici 46/2019-69, 104/2020-46; član 2 ukida protokol 30/2010. Prestanak: član 2 pravilnika 11/2024 (PIS); datum stupanja 11/2024 na snagu (22. 2. 2024) iz sekundarnog izvora. Datum objave 46/2019 nije proveren.",
+    "summary": "Prethodni protokol o nasilju. **Ne važi** od stupanja na snagu protokola iz 2024.\n\n- Isto kao danas: nivoi nasilja, tim za zaštitu, obaveza zaposlenih da reaguju."
+  },
+  {
+    "key": "protokol-nasilje-2010",
+    "title": "Pravilnik o protokolu postupanja u ustanovi u odgovoru na nasilje, zlostavljanje i zanemarivanje (2010)",
+    "kind": "protokol",
+    "areas": [
+      "bezbednost"
+    ],
+    "gazette": "„Sl. glasnik RS\" 30/2010",
+    "url": "https://pravno-informacioni-sistem.rs/eli/rep/sgrs/ministarstva/pravilnik/2010/30/5/reg",
+    "validFrom": null,
+    "validTo": null,
+    "replacedBy": [
+      "protokol-nasilje-2019"
+    ],
+    "verification": "verified",
+    "verificationNote": "PIS (ELI 2010/30/5): naslov i glasnik 30/2010-179; ukinut članom 2 pravilnika 46/2019 (PIS). Tačni datumi objave i prestanka nisu provereni.",
+    "summary": "Prvi protokol o postupanju škole u slučaju nasilja. **Ne važi** od 2019."
+  },
+  {
+    "key": "strucno-usavrsavanje-2017",
+    "title": "Pravilnik o stalnom stručnom usavršavanju i napredovanju u zvanja nastavnika, vaspitača i stručnih saradnika (2017)",
+    "kind": "pravilnik",
+    "areas": [
+      "usavrsavanje"
+    ],
+    "gazette": "„Sl. glasnik RS\" 81/2017, 48/2018",
+    "url": "https://etstesla.ni.ac.rs/dokumenti/skola/Pravilnik-o-stalnom-strucnom-usavrsavanju-i-napredovanju-u-zvanja-nastavnika-vaspitaca-i-strucnih-saradnika.pdf",
+    "validFrom": null,
+    "validTo": "2021-11-19",
+    "replacedBy": [
+      "strucno-usavrsavanje-2021"
+    ],
+    "verification": "secondary",
+    "verificationNote": "kopija na sajtu škole (zaglavlje 81/2017 i 48/2018): čl. 18 – 64 sata godišnje (44 u ustanovi + 20), 100 bodova u pet godina, od toga 80 iz programa; čl. 42 ukida pravilnike 86/15… i 85/13; stupa na snagu osmog dana od objavljivanja (datum objave nije potvrđen). Prestanak: pravilnik 109/2021 (Sl. glasnik od 19. 11. 2021, na snazi od narednog dana)",
+    "summary": "Raniji pravilnik. **Ne važi** od 20. novembra 2021.\n\n- 64 sata usavršavanja godišnje: 44 u ustanovi i 20 van nje, uz plaćeno odsustvo.\n- **Najmanje 100 bodova u pet godina**, od toga bar 80 iz odobrenih programa.\n- Uređivao i zvanja: pedagoški, samostalni, viši i visoki pedagoški savetnik."
+  },
+  {
+    "key": "strucno-usavrsavanje-2015",
+    "title": "Pravilnik o stalnom stručnom usavršavanju nastavnika, vaspitača i stručnih saradnika (2015)",
+    "kind": "pravilnik",
+    "areas": [
+      "usavrsavanje"
+    ],
+    "gazette": "„Sl. glasnik RS\" 86/2015, 3/2016, 73/2016, 80/2016",
+    "url": "https://kostaman.edu.rs/wp-content/uploads/2016/04/Pravilnik-o-stalnom-strucnom-usavrsavanju.pdf",
+    "validFrom": null,
+    "validTo": null,
+    "replacedBy": [
+      "strucno-usavrsavanje-2017"
+    ],
+    "verification": "secondary",
+    "verificationNote": "kopije na sajtovima škola (86/2015; 86/2015 i 3/2016): čl. 64 sata godišnje, 100 bodova u pet godina (80 iz programa); čl. 23 – 120 bodova za zaposlene posle 1. 7. 2004, a pre pravilnika 85/13 (28. 9. 2013); čl. 25 ukida čl. 2–28 pravilnika 85/13. Izmene 73/2016 i 80/2016 navedene po čl. 42 pravilnika iz 2017; datumi važenja nisu potvrđeni",
+    "summary": "Raniji pravilnik samo o usavršavanju. **Ne važi** (zamenjen 2017).\n\n- 64 sata godišnje (44 u ustanovi i 20 van nje).\n- **100 bodova u pet godina**, bar 80 iz odobrenih programa; za zaposlene od jula 2004. do septembra 2013. – 120 bodova."
+  },
+  {
+    "key": "strucno-usavrsavanje-2013",
+    "title": "Pravilnik o stalnom stručnom usavršavanju i sticanju zvanja nastavnika, vaspitača i stručnih saradnika (2013)",
+    "kind": "pravilnik",
+    "areas": [
+      "usavrsavanje"
+    ],
+    "gazette": "„Sl. glasnik RS\" 85/2013, 86/2015 – dr. pravilnik",
+    "url": "http://www.skolskaupravacacak.rs/struno-usavravanje/879-pravilnik-o-strucnomusavrsavanju-i-sticanju-zvanja-nastavnika-vaspitaca-i-strucnik-saradnika-85-2013",
+    "validFrom": "2013-09-28",
+    "validTo": null,
+    "replacedBy": [
+      "strucno-usavrsavanje-2015",
+      "strucno-usavrsavanje-2017"
+    ],
+    "verification": "secondary",
+    "verificationNote": "datum stupanja na snagu (28. 9. 2013) i prestanak čl. 2–28 iz pravilnika 86/2015 (čl. 23 i 25); ostatak (zvanja) ukinut čl. 42 pravilnika 81/2017. Sam tekst 85/2013 nije pročitan; link vodi na stranicu Školske uprave Čačak",
+    "summary": "Raniji pravilnik o usavršavanju i zvanjima. **Ne važi**: deo o usavršavanju zamenjen 2015, deo o zvanjima 2017."
   }
 ]
