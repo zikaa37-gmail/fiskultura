@@ -110,6 +110,7 @@ export class AdminShell {
         { route: 'posta', label: 'Pošta (admin@)', icon: 'mail', mail: true },
         { route: 'clanstvo', label: 'Članstvo', icon: 'people' },
         { route: 'obavestenja', label: 'Obaveštenja', icon: 'mail' },
+        { route: 'poslovi', label: 'Ručni poslovi', icon: 'settings' },
       ],
     },
   ];

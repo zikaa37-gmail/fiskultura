@@ -534,6 +534,7 @@ const allRoutes: Routes = [
       { path: 'infrastruktura', canActivate: [editorGuard], title: 'Admin: infrastruktura škola — Fiskultura', loadComponent: () => import('./features/admin/admin-infrastructure').then((m) => m.AdminInfrastructure) },
       { path: 'drustvene-mreze', canActivate: [editorGuard], title: 'Admin: društvene mreže — Fiskultura', loadComponent: () => import('./features/admin/admin-social').then((m) => m.AdminSocial) },
       { path: 'obavestenja', title: 'Admin: obaveštenja — Fiskultura', canActivate: [adminGuard], loadComponent: () => import('./features/admin/admin-notifications').then((m) => m.AdminNotifications) },
+      { path: 'poslovi', title: 'Admin: ručni poslovi — Fiskultura', canActivate: [adminGuard], loadComponent: () => import('./features/admin/admin-jobs').then((m) => m.AdminJobs) },
       { path: 'clanstvo', title: 'Admin: članstvo — Fiskultura', canActivate: [adminGuard], loadComponent: () => import('./features/admin/admin-members').then((m) => m.AdminMembers) },
       { path: 'posta', title: 'Admin: pošta — Fiskultura', canActivate: [adminGuard], loadComponent: () => import('./features/admin/mailbox/admin-mailbox').then((m) => m.AdminMailbox) },
       { path: 'moderatori', title: 'Admin: moderatori — Fiskultura', canActivate: [adminGuard], loadComponent: () => import('./features/admin/admin-moderators').then((m) => m.AdminModerators) },
