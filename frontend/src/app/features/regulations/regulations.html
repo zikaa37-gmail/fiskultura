@@ -211,18 +211,17 @@
             @for (item of shown(); track item.id) {
               <article class="regulation" [class.regulation-expired]="item.status === 'prestao'">
                 <div class="regulation-head">
-                  <span class="reg-label">{{ kindLabels[item.kind] }}</span>
-                  <span class="reg-label" [class]="'reg-label reg-status-' + item.status">{{
+                  <mat-chip tone="muted">{{ kindLabels[item.kind] }}</mat-chip>
+                  <mat-chip [tone]="item.status === 'vazi' ? 'ok' : item.status === 'prestao' ? 'muted' : 'warn'">{{
                     statusLabels[item.status]
-                  }}</span>
-                  <span
-                    class="reg-label verification"
-                    [class]="'reg-label verification verification-' + item.verification"
+                  }}</mat-chip>
+                  <mat-chip
+                    [tone]="item.verification === 'unverified' ? 'warn' : item.verification === 'verified' ? 'ok' : 'muted'"
                     [title]="item.verification_note ?? ''"
-                    >{{ verificationLabels[item.verification] }}</span
+                    >{{ verificationLabels[item.verification] }}</mat-chip
                   >
                   @for (tag of item.areas; track tag) {
-                    <span class="reg-label reg-area">{{ areaLabels[tag] }}</span>
+                    <mat-chip tone="muted">{{ areaLabels[tag] }}</mat-chip>
                   }
                 </div>
                 <h3>{{ item.title }}</h3>

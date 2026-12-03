@@ -22,9 +22,10 @@ type SuggestionAction = 'open' | 'dismiss' | 'restore' | 'redraft' | 'edit' | 'r
 import { NewsEditDialogService } from './news-edit-dialog';
 import { InfoTip } from '../../shared/info-tip/info-tip';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 @Component({
   selector: 'app-admin-suggestions',
-  imports: [MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs, InfoTip],
+  imports: [CHIP_IMPORTS, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs, InfoTip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .suggestion-excerpt {
@@ -80,12 +81,12 @@ import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
         <div class="admin-row">
           <div class="admin-row-main">
             <span class="admin-row-meta">
-              <span class="state-chip state-muted">{{ originLabels[item.origin] }}</span>
+              <mat-chip tone="muted">{{ originLabels[item.origin] }}</mat-chip>
               @if (item.category) {
-                <span class="state-chip">{{ categoryLabels[item.category] }}</span>
+                <mat-chip>{{ categoryLabels[item.category] }}</mat-chip>
               }
               @if (item.news?.status === 'draft') {
-                <span class="state-chip state-warn">Nacrt vesti</span>
+                <mat-chip tone="warn">Nacrt vesti</mat-chip>
               }
               @if (item.organization; as organization) {
                 <span>{{ organization.name }}</span>
@@ -108,10 +109,10 @@ import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
               <span class="small muted">Nacrt vesti se priprema.</span>
             }
             @if (item.similar; as similar) {
-              <span class="small"><span class="state-chip state-warn">{{ similar.kind === 'news' ? 'Liči na vest' : 'Liči na predlog' }}</span> {{ similar.title }}</span>
+              <span class="small"><mat-chip tone="warn">{{ similar.kind === 'news' ? 'Liči na vest' : 'Liči na predlog' }}</mat-chip> {{ similar.title }}</span>
             }
             @if (item.relevant === false && item.relevance_reason) {
-              <span class="small"><span class="state-chip state-warn">Nije za portal</span> {{ item.relevance_reason }}</span>
+              <span class="small"><mat-chip tone="warn">Nije za portal</mat-chip> {{ item.relevance_reason }}</span>
             }
             @if (item.sender; as sender) {
               <span class="small">Poslao/la: {{ sender.name }} · <a class="inline-link" [href]="'mailto:' + sender.email">{{ sender.email }}</a></span>

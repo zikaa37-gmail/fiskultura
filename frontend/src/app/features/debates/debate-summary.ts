@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { formatDate } from '../../core/content/content.model';
 import { DebateSummary, POST_KIND_LABELS, SUPPORT_LABELS } from './debate.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-debate-summary',
+  imports: [CHIP_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'debate-summary', '[class.debate-summary-draft]': 'draft()' },
   template: `
@@ -25,7 +27,7 @@ import { DebateSummary, POST_KIND_LABELS, SUPPORT_LABELS } from './debate.model'
         @for (item of data.positions; track $index) {
           <li>
             <strong>{{ item.title }}</strong>
-            <span class="state-chip" [class]="item.support === 'jaka' ? 'state-ok' : item.support === 'srednja' ? 'state-warn' : 'state-muted'">{{ supportLabels[item.support] }}</span>
+            <mat-chip [tone]="item.support === 'jaka' ? 'ok' : item.support === 'srednja' ? 'warn' : 'muted'">{{ supportLabels[item.support] }}</mat-chip>
             <p class="small">{{ item.summary }}</p>
           </li>
         }

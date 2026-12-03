@@ -14,6 +14,7 @@ import { queryFilters } from '../../shared/list-filters/query-filters';
 import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { Page } from './admin.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 type SubmissionStatus = 'pending' | 'approved' | 'rejected';
 
@@ -78,7 +79,7 @@ export class RejectSubmissionDialogService {
 
 @Component({
   selector: 'app-admin-infrastructure',
-  imports: [MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
+  imports: [CHIP_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-list-filters [fields]="fields" [values]="filters.values()" emptySummary="Čeka proveru" (filterChange)="filters.set($event)" (clearAll)="filters.clear()" />
@@ -91,7 +92,7 @@ export class RejectSubmissionDialogService {
         <div class="admin-row">
           <div class="admin-row-main">
             <span class="admin-row-meta">
-              <span class="state-chip" [class]="item.status === 'pending' ? 'state-warn' : item.status === 'approved' ? 'state-ok' : 'state-muted'">{{ statusLabels[item.status] }}</span>
+              <mat-chip [tone]="item.status === 'pending' ? 'warn' : item.status === 'approved' ? 'ok' : 'muted'">{{ statusLabels[item.status] }}</mat-chip>
               <span>{{ item.user?.name }}{{ item.user?.school ? ' · ' + item.user?.school : '' }}</span>
               <span>{{ date(item.created_at) }}</span>
             </span>

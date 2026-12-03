@@ -3,17 +3,18 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Icon, IconName } from '../icon/icon';
 import { ModuleAccent, ModuleStatus } from '../../content/portal-content';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-module-card',
-  imports: [NgTemplateOutlet, RouterLink, Icon],
+  imports: [CHIP_IMPORTS, NgTemplateOutlet, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-template #body>
       <span class="module-icon"><app-icon [name]="icon()" [size]="26" /></span>
       <h3>{{ title() }}</h3>
       <p>{{ description() }}</p>
-      <span class="status" [class.status-next]="status() !== 'soon'">{{ statusLabel() }}</span>
+      <mat-chip [tone]="status() !== 'soon' ? 'ok' : 'muted'">{{ statusLabel() }}</mat-chip>
     </ng-template>
 
     @if (route(); as path) {

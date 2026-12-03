@@ -14,12 +14,13 @@ import { ListHeader } from '../../shared/list-header/list-header';
 import { questionShare } from '../../shared/social-share/share-data';
 import { ShareAction, SocialShareService } from '../../shared/social-share/social-share.service';
 import { AdminQuestion, QUESTION_CATEGORY_LABELS, QUESTION_STATUS_LABELS, QuestionStatus } from '../questions/question.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 type RowAction = ShareAction | 'view' | 'edit' | 'remove';
 
 @Component({
   selector: 'app-admin-questions',
-  imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
+  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-list-filters [fields]="fields()" [values]="filters.values()" emptySummary="Sva pitanja" (filterChange)="filters.set($event)" (clearAll)="filters.clear()" />
@@ -36,8 +37,8 @@ type RowAction = ShareAction | 'view' | 'edit' | 'remove';
         <div class="admin-row admin-row-compact">
           <div class="admin-row-main">
             <span class="admin-row-meta">
-              <span class="state-chip" [class]="item.status === 'pending' ? 'state-warn' : item.status === 'published' ? 'state-ok' : 'state-muted'">{{ statusLabels[item.status] }}</span>
-              <span class="state-chip state-muted">{{ categoryLabels[item.category] }}</span>
+              <mat-chip [tone]="item.status === 'pending' ? 'warn' : item.status === 'published' ? 'ok' : 'muted'">{{ statusLabels[item.status] }}</mat-chip>
+              <mat-chip tone="muted">{{ categoryLabels[item.category] }}</mat-chip>
               @if (item.asker) {
                 <span>{{ item.asker.name }}</span>
               }

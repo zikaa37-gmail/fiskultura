@@ -3,10 +3,11 @@ import { httpResource } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { API_URL } from '../../core/http/api';
 import { Coverage, COVERAGE_LABELS } from './founding.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-founding-coverage',
-  imports: [RouterLink],
+  imports: [CHIP_IMPORTS, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .coverage-grid {
@@ -33,10 +34,6 @@ import { Coverage, COVERAGE_LABELS } from './founding.model';
 
     .coverage-none {
       background: var(--color-surface-alt);
-    }
-
-    .coverage-card .status {
-      font-size: 11px;
     }
 
     .coverage-orgs {
@@ -68,7 +65,7 @@ import { Coverage, COVERAGE_LABELS } from './founding.model';
         @for (item of data.districts; track item.district) {
           <article class="coverage-card" [class.coverage-none]="item.status === 'nema'">
             <h3>{{ item.district }}</h3>
-            <span class="status" [class.status-next]="item.status === 'aktivno'">{{ labels[item.status] }}</span>
+            <mat-chip [tone]="item.status === 'aktivno' ? 'ok' : 'muted'">{{ labels[item.status] }}</mat-chip>
             @if (item.organizations.length) {
               <div class="coverage-orgs">
                 @for (organization of item.organizations; track organization.slug) {

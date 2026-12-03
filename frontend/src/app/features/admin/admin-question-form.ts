@@ -23,6 +23,7 @@ import {
   QuestionCategory,
   QuestionStatus,
 } from '../questions/question.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 interface StaffMember {
   id: number;
@@ -40,7 +41,7 @@ interface AnswerDraft {
 
 @Component({
   selector: 'app-admin-question-form',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, SimpleMarkdownPipe],
+  imports: [CHIP_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, SimpleMarkdownPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .assignee-row {
@@ -77,7 +78,7 @@ interface AnswerDraft {
       <div class="admin-form-head">
         <h2>{{ isEdit() ? 'Pitanje i odgovor' : 'Novo pitanje i odgovor' }}</h2>
         @if (loaded(); as item) {
-          <span class="state-chip state-muted">{{ statusLabels[item.status] }}</span>
+          <mat-chip tone="muted">{{ statusLabels[item.status] }}</mat-chip>
         }
       </div>
 

@@ -18,12 +18,13 @@ import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { SOCIAL_STATUS_LABELS, SocialPost, SocialState, SocialStatus } from '../../shared/social-share/social.model';
 import { SocialShareService } from '../../shared/social-share/social-share.service';
+import { CHIP_IMPORTS, ChipTone } from '../../../theme/ui/chip';
 
 type PostAction = 'instagram' | 'facebook' | 'retry' | 'remove';
 
 @Component({
   selector: 'app-admin-social',
-  imports: [FormsModule, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, Icon, ListHeader, OptionsMenu],
+  imports: [CHIP_IMPORTS, FormsModule, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, Icon, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="social-accounts mb-4">
@@ -122,13 +123,13 @@ type PostAction = 'instagram' | 'facebook' | 'retry' | 'remove';
         <div class="admin-row admin-row-compact">
           <div class="admin-row-main">
             <span class="admin-row-meta">
-              <span class="state-chip" [class]="chip(post.status)">{{ statusLabels[post.status] }}</span>
+              <mat-chip [tone]="chip(post.status)">{{ statusLabels[post.status] }}</mat-chip>
               <span>{{ post.kind === 'story' ? 'Story' : 'Objava' }}</span>
               @if (post.networks.includes('instagram')) {
-                <span class="state-chip" [class]="post.permalink ? 'state-ok' : post.error ? 'state-danger' : 'state-muted'">Instagram</span>
+                <mat-chip [tone]="post.permalink ? 'ok' : post.error ? 'danger' : 'muted'">Instagram</mat-chip>
               }
               @if (post.networks.includes('facebook')) {
-                <span class="state-chip" [class]="chip(post.facebook_status ?? 'scheduled')">Facebook</span>
+                <mat-chip [tone]="chip(post.facebook_status ?? 'scheduled')">Facebook</mat-chip>
               }
               <span>{{ post.status === 'published' ? date(post.published_at) : date(post.scheduled_at, true) }}</span>
               @if (post.author) {
@@ -280,8 +281,8 @@ export class AdminSocial {
     }
   }
 
-  protected chip(status: SocialStatus): string {
-    return status === 'published' ? 'state-ok' : status === 'failed' ? 'state-danger' : status === 'scheduled' ? 'state-warn' : 'state-muted';
+  protected chip(status: SocialStatus): ChipTone {
+    return status === 'published' ? 'ok' : status === 'failed' ? 'danger' : status === 'scheduled' ? 'warn' : 'muted';
   }
 
   protected firstLine(post: SocialPost): string {
