@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type HandballPicture =
   | 'court-full'
   | 'court-lines'
@@ -52,53 +54,7 @@ export type HandballPicture =
   | 'respect-ref'
   | 'cheer';
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: HandballPicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: HandballPicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: HandballPicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'sajt';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<HandballPicture>[] = [
   {
     id: 'court',
     title: 'Teren i gol',
@@ -265,7 +221,7 @@ export const RULE_CARDS: RuleCard[] = [
   },
 ];
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<HandballPicture>[] = [
   { text: 'Koliko igrača jedne ekipe je na terenu?', options: ['6', '7 (6 + golman)', '8'], correct: 1, explanation: '6 igrača u polju i golman.' },
   { text: 'Ko sme da stoji u prostoru golmana?', picture: 'area-keeper', options: ['Svi', 'Samo golman', 'Golman i branioci'], correct: 1, explanation: 'U prostor golmana sme samo golman.' },
   { text: 'Koliko koraka smeš sa loptom u ruci?', options: ['2', '3', '4'], correct: 1, explanation: 'Najviše 3 koraka.' },

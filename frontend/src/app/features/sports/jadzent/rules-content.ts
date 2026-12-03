@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type JadzentPicture =
   | 'court-full'
   | 'dama-field'
@@ -28,53 +30,7 @@ export type JadzentPicture =
   | 'handshake'
   | 'help-up';
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: JadzentPicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: JadzentPicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: JadzentPicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'sajt';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<JadzentPicture>[] = [
   {
     id: 'about',
     title: 'Šta je jadžent',
@@ -194,7 +150,7 @@ export const RULE_CARDS: RuleCard[] = [
   },
 ];
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<JadzentPicture>[] = [
   { text: 'Na kom terenu se igra jadžent?', options: ['Rukometnom', 'Odbojkaškom', 'Košarkaškom'], correct: 1, explanation: 'Na odbojkaškom terenu, odbojkaškom loptom.' },
   { text: 'Na kojoj visini je mreža?', picture: 'net-height', options: ['1 m', '2,24 m', '2,43 m'], correct: 0, explanation: 'Mreža je na visini od 1 m.' },
   { text: 'Koliko parova čini ekipu?', options: ['4', '6', '8'], correct: 1, explanation: '6 parova: 4 u polju i 2 para džokera.' },

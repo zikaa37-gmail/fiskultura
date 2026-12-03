@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type VolleyballPicture =
   | 'court-full'
   | 'court-zones'
@@ -54,53 +56,7 @@ export type VolleyballPicture =
   | 'respect-ref'
   | 'cheer';
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: VolleyballPicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: VolleyballPicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: VolleyballPicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'sajt';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<VolleyballPicture>[] = [
   {
     id: 'court',
     title: 'Teren i mreža',
@@ -279,7 +235,7 @@ export const RULE_CARDS: RuleCard[] = [
   },
 ];
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<VolleyballPicture>[] = [
   { text: 'Koliko igrača jedne ekipe je na terenu?', options: ['5', '6', '7'], correct: 1, explanation: 'Po 6 igrača svake ekipe.' },
   { text: 'Lopta je pala na liniju. Šta je to?', picture: 'ball-on-line', options: ['Aut', 'Unutra — poen', 'Ponavlja se'], correct: 1, explanation: 'U odbojci linija pripada terenu.' },
   { text: 'Koliko puta ekipa sme da dodirne loptu?', options: ['2', '3', '4'], correct: 1, explanation: 'Najviše 3 puta (blok se ne računa).' },

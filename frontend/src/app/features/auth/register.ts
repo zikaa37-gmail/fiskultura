@@ -3,7 +3,7 @@ import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -13,7 +13,7 @@ import { apiErrorMessage } from '../../core/http/api';
 
 @Component({
   selector: 'app-register',
-  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatCheckboxModule, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
+  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -57,14 +57,14 @@ import { apiErrorMessage } from '../../core/http/api';
               </mat-select>
             </mat-form-field>
             <p class="small muted">Školu, opštinu i okrug možeš da dodaš kasnije u profilu.</p>
-            <mat-checkbox formControlName="directory_consent">
+            <mat-slide-toggle formControlName="directory_consent">
               Prikaži me u imeniku struke
               <span class="small muted consent-note">Ime, status, škola, opština i okrug, samo članovima koji su i sami u imeniku. Mejl se ne prikazuje.</span>
-            </mat-checkbox>
-            <mat-checkbox formControlName="surveys_consent">
+            </mat-slide-toggle>
+            <mat-slide-toggle formControlName="surveys_consent">
               Pozivaj me na ankete i inicijative struke
               <span class="small muted consent-note">Povremeni mejl kad struka treba da kaže svoje mišljenje. Obe saglasnosti menjaš u profilu kad hoćeš.</span>
-            </mat-checkbox>
+            </mat-slide-toggle>
             @if (error(); as message) {
               <p class="form-error" role="alert">{{ message }}</p>
             }

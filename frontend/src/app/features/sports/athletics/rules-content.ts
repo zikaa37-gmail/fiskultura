@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type AthleticsPicture =
   | 'track-lanes'
   | 'lane-line-bad'
@@ -46,53 +48,7 @@ export type AthleticsPicture =
   | 'safety-pit'
   | 'compare-self';
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: AthleticsPicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: AthleticsPicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: AthleticsPicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'DOCX' | 'sajt';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<AthleticsPicture>[] = [
   {
     id: 'lanes',
     title: 'Staza i trkačke staze',
@@ -246,7 +202,7 @@ export const RULE_CARDS: RuleCard[] = [
   },
 ];
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<AthleticsPicture>[] = [
   { text: 'Koje su komande za niski start?', picture: 'start-set', options: ['„Na mesta“ i „Pozor“', '„Spremi se“ i „Idi“', 'Samo „Start“'], correct: 0, explanation: '„Na mesta“, „Pozor“, pa pucanj.' },
   { text: 'Šta je ovo?', picture: 'false-start', options: ['Pogrešan start', 'Dobar start', 'Visoki start'], correct: 0, explanation: 'Krenuo je pre pucnja — pogrešan start i diskvalifikacija.' },
   { text: 'Koji deo tela odlučuje ko je prvi na cilju?', options: ['Ruka', 'Glava', 'Trup'], correct: 2, explanation: 'Računa se samo trup.' },

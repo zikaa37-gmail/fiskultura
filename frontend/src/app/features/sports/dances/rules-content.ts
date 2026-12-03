@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type DancesPicture =
   | 'beat-24'
   | 'beat-34'
@@ -43,53 +45,7 @@ export type DancesPicture =
   | 'rope-jump'
   | 'rope-run';
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: DancesPicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: DancesPicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: DancesPicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'sajt' | 'video';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<DancesPicture>[] = [
   {
     id: 'rhythm',
     title: 'Takt i ritam',
@@ -235,7 +191,7 @@ export const RULE_CARDS: RuleCard[] = [
   },
 ];
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<DancesPicture>[] = [
   { text: 'U kom taktu se igraju narodna kola?', options: ['2/4', '3/4', '4/4'], correct: 0, explanation: 'Kolo se igra u 2/4 — „jedan–dva”.' },
   { text: 'Koji takt ima valcer?', picture: 'beat-34', options: ['2/4', '3/4', '4/4'], correct: 1, explanation: 'Valcer je u 3/4 — „prva–druga–treća”.' },
   { text: 'Gde stoji kolovođa?', picture: 'kolo-open', options: ['Na levom kraju', 'U sredini', 'Na desnom kraju'], correct: 2, explanation: 'Kolovođa je na desnom kraju i vodi kolo.' },

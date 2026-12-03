@@ -12,7 +12,7 @@ import { BATTERIES, BatteryGuide, REFERENCE_TABLES } from './testing-content';
   imports: [RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, Icon, TestPictureView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  styleUrls: ['../sports/basketball/basketball-rules.scss', './testing.scss'],
+  styleUrls: ['../sports/rules-kit/rules-playground.scss', './testing.scss'],
   templateUrl: './testing.html',
   host: { class: 'rules-scope rules-testing' },
 })

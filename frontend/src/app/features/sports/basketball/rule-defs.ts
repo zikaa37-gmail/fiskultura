@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'app-rule-defs',
+  selector: 'app-basketball-rule-defs',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'rp-defs', 'aria-hidden': 'true' },
   template: `
@@ -24,4 +24,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     </svg>
   `,
 })
-export class RuleDefs {}
+export class BasketballRuleDefs {}

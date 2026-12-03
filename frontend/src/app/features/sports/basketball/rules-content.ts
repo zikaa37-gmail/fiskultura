@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type RulePicture =
   | 'court-full'
   | 'court-hoop'
@@ -60,53 +62,7 @@ export type RulePicture =
   | 'cheer'
   | 'respect-ref';
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: RulePicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: RulePicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: RulePicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'sajt';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<RulePicture>[] = [
   {
     id: 'court',
     title: 'Teren',
@@ -300,7 +256,7 @@ export const RULE_CARDS: RuleCard[] = [
 
 export const PHOTO_CREDITS_NOTE = 'Sudijski znaci: FIBA / PlayPic®, iz Službenih pravila igre 2022 (prevod KSS). Fotografije: Flickr i Wikimedia Commons, pod navedenim licencama.';
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<RulePicture>[] = [
   { text: 'Koliko igrača jedne ekipe je na terenu?', options: ['4', '5', '6'], correct: 1, explanation: 'Po 5 igrača svake ekipe.' },
   { text: 'Koliko vredi koš iza luka?', options: ['2 poena', '3 poena', '4 poena'], correct: 1, explanation: 'Iza luka — 3 poena (noge ne smeju biti na liniji).' },
   { text: 'Šta je ovo?', picture: 'dribble-two-hands', options: ['Dozvoljeno', 'Dupla lopta', 'Koraci'], correct: 1, explanation: 'Vođenje obema rukama je dupla lopta.' },

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
+import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { DISTRICTS } from '../../content/districts';
 import { AuthService } from '../../core/auth/auth.service';
@@ -12,7 +12,7 @@ import { API_URL, apiErrorMessage } from '../../core/http/api';
 
 @Component({
   selector: 'app-founding-interest-form',
-  imports: [ReactiveFormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, MatCheckboxModule],
+  imports: [ReactiveFormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, TOGGLE_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     form {
@@ -61,9 +61,9 @@ import { API_URL, apiErrorMessage } from '../../core/http/api';
             <mat-label>Škola (nije obavezno)</mat-label>
             <input matInput formControlName="school" autocomplete="organization" />
           </mat-form-field>
-          <mat-checkbox class="consent" formControlName="consent">
+          <mat-slide-toggle class="consent" formControlName="consent">
             Saglasan sam da kolege iz istog mesta i SSPFVS dobiju moje ime, mejl i školu.
-          </mat-checkbox>
+          </mat-slide-toggle>
           @if (error(); as message) {
             <p class="form-error" role="alert">{{ message }}</p>
           }

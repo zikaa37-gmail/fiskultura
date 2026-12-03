@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type GymnasticsPicture =
   | 'mats-joined'
   | 'mats-gap'
@@ -110,53 +112,7 @@ export interface GymnasticsPose {
   arms: string;
 }
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: GymnasticsPicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: GymnasticsPicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: GymnasticsPicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'sajt';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<GymnasticsPicture>[] = [
   {
     id: 'safety',
     title: 'Sigurno vežbanje',
@@ -330,7 +286,7 @@ export const RULE_CARDS: RuleCard[] = [
   },
 ];
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<GymnasticsPicture>[] = [
   { text: 'Šta nije dobro na slici?', picture: 'roll-head', options: ['Oslonac na teme', 'Ruke na strunjači', 'Strunjača'], correct: 0, explanation: 'U kolutu napred brada je na grudima, a oslonac je na potiljku i lopaticama.' },
   { text: 'Strunjače su razmaknute. Šta radimo?', picture: 'mats-gap', options: ['Vežbamo odmah', 'Spojimo ih bez razmaka', 'Preskačemo razmak'], correct: 1, explanation: 'Strunjače se spajaju bez razmaka, pa tek onda vežbamo.' },
   { text: 'Gde su palčevi u kolutu nazad?', options: ['Kod ušiju', 'Na kolenima', 'Iza leđa'], correct: 0, explanation: 'Šake su ravno na tlu, palčevi kod ušiju, pa snažno odgurivanje.' },

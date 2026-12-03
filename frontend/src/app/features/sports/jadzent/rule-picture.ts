@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { FigureTeam, RuleFigure } from '../basketball/rule-figure';
+import { FigureTeam, RuleFigure } from '../rules-kit/rule-figure';
 import { JadzentPicture } from './rules-content';
 
 interface CourtPlayer {

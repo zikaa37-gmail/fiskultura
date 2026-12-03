@@ -3,11 +3,11 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
+import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { AuthService } from '../../core/auth/auth.service';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
@@ -18,7 +18,7 @@ import { SocialNetwork, SocialPost, SocialShareData, SocialState } from './socia
 
 @Component({
   selector: 'app-social-share-dialog',
-  imports: [FormsModule, RouterLink, MatDialogModule, MatCheckboxModule, MatInputModule, MatProgressBarModule, MatButtonToggleModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, DialogShell],
+  imports: [FormsModule, RouterLink, MatDialogModule, TOGGLE_IMPORTS, MatInputModule, MatProgressBarModule, MatButtonToggleModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, DialogShell],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-dialog-shell title="Objavi na Instagram i Facebook" [closable]="!busy()">
@@ -66,15 +66,15 @@ import { SocialNetwork, SocialPost, SocialShareData, SocialState } from './socia
             }
 
             <div class="share-networks">
-              <mat-checkbox [checked]="networks().includes('instagram')" [disabled]="!state.value()?.connected" (change)="toggle('instagram', $event.checked)">
+              <mat-slide-toggle [checked]="networks().includes('instagram')" [disabled]="!state.value()?.connected" (change)="toggle('instagram', $event.checked)">
                 Instagram {{ state.value()?.username ? '@' + state.value()?.username : '(nije povezan)' }}
-              </mat-checkbox>
-              <mat-checkbox [checked]="networks().includes('facebook')" [disabled]="!state.value()?.facebook?.connected || kind() === 'story'" (change)="toggle('facebook', $event.checked)">
+              </mat-slide-toggle>
+              <mat-slide-toggle [checked]="networks().includes('facebook')" [disabled]="!state.value()?.facebook?.connected || kind() === 'story'" (change)="toggle('facebook', $event.checked)">
                 Facebook {{ state.value()?.facebook?.username ?? '(nije povezana)' }}
-              </mat-checkbox>
+              </mat-slide-toggle>
             </div>
 
-            <mat-checkbox [checked]="scheduled()" (change)="scheduled.set($event.checked)">Zakaži za kasnije</mat-checkbox>
+            <mat-slide-toggle [checked]="scheduled()" (change)="scheduled.set($event.checked)">Zakaži za kasnije</mat-slide-toggle>
             @if (scheduled()) {
               <mat-form-field appearance="outline" subscriptSizing="dynamic">
                 <mat-label>Datum i vreme</mat-label>

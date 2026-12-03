@@ -3,13 +3,13 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { BUTTON_IMPORTS } from '../../../../theme/ui/button';
 import { DialogShell } from '../../../shared/dialog-shell/dialog-shell';
 import { Icon } from '../../../shared/icon/icon';
-import { DancesRuleMedia } from './rule-media';
-import { RULE_CARDS } from './rules-content';
-import { DancesRulesProgress } from './rules-progress';
+import { RuleMedia } from './rule-media';
+import { RulesProgressStore } from './rules-progress';
+import { RULES_SPORT } from './rules-sport';
 
 @Component({
-  selector: 'app-dances-rule-card-dialog',
-  imports: [MatDialogModule, BUTTON_IMPORTS, DialogShell, Icon, DancesRuleMedia],
+  selector: 'app-rule-card-dialog',
+  imports: [MatDialogModule, BUTTON_IMPORTS, DialogShell, Icon, RuleMedia],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let card = current();
@@ -18,7 +18,7 @@ import { DancesRulesProgress } from './rules-progress';
       <div class="rules-frames">
         @for (frame of card.frames; track $index; let frameIndex = $index) {
           <figure class="rules-frame" [class.rules-frame-ok]="frame.verdict === 'ok'" [class.rules-frame-bad]="frame.verdict === 'bad'">
-            <app-dances-rule-media [picture]="frame.picture" [image]="frame.image" [focus]="frame.focus" [label]="frame.caption" [interactive]="frame.interactive ?? false" />
+            <app-rule-media [picture]="frame.picture" [image]="frame.image" [focus]="frame.focus" [label]="frame.caption" [interactive]="frame.interactive ?? false" />
             @if (frame.verdict) {
               <span class="rules-verdict" [attr.aria-label]="frame.verdict === 'ok' ? 'dozvoljeno' : 'nije dozvoljeno'">
                 <app-icon [name]="frame.verdict === 'ok' ? 'check' : 'close'" [size]="18" />
@@ -65,14 +65,15 @@ import { DancesRulesProgress } from './rules-progress';
     </app-dialog-shell>
   `,
 })
-export class DancesRuleCardDialog {
-  readonly #ref = inject(MatDialogRef<DancesRuleCardDialog>);
-  readonly #progress = inject(DancesRulesProgress);
+export class RuleCardDialog {
+  readonly #ref = inject(MatDialogRef<RuleCardDialog>);
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly #cards = inject(RULES_SPORT).cards;
+  readonly #progress = inject(RulesProgressStore).forSport(inject(RULES_SPORT));
 
-  protected readonly total = RULE_CARDS.length;
+  protected readonly total = this.#cards.length;
   protected readonly index = signal(inject<{ index: number }>(MAT_DIALOG_DATA).index);
-  protected readonly current = computed(() => RULE_CARDS[this.index()]);
+  protected readonly current = computed(() => this.#cards[this.index()]);
   protected readonly answerShown = signal(false);
   protected readonly infoShown = signal<number[]>([]);
 

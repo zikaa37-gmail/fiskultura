@@ -11,7 +11,7 @@ import { CROSS_SECTIONS } from './cross-content';
   imports: [RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, Icon, TestPictureView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  styleUrls: ['../sports/basketball/basketball-rules.scss', '../testing/testing.scss'],
+  styleUrls: ['../sports/rules-kit/rules-playground.scss', '../testing/testing.scss'],
   templateUrl: './cross.html',
   host: { class: 'rules-scope rules-testing' },
 })
