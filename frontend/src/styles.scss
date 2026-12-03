@@ -1539,16 +1539,19 @@ a.post-title:hover {
 
 .admin-nav-tab {
   position: relative;
-  min-height: 40px;
+  min-height: 36px;
   min-width: 0;
-  padding: 6px 4px;
+  padding: 6px;
+  overflow: hidden;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: color-mix(in srgb, var(--color-on-band) 80%, transparent);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1568,10 +1571,10 @@ a.post-title:hover {
 
 .admin-nav-tab-dot {
   position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
   background: var(--color-rose);
 }
@@ -1625,7 +1628,7 @@ a.post-title:hover {
   }
 
   .admin-layout {
-    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-columns: 248px minmax(0, 1fr);
     gap: 32px;
     align-items: start;
   }
@@ -1637,7 +1640,8 @@ a.post-title:hover {
     left: auto;
     z-index: auto;
     width: auto;
-    max-height: calc(100vh - 92px);
+    height: calc(100dvh - 92px);
+    scrollbar-width: thin;
     padding: 12px;
     border-radius: 16px;
     visibility: visible;
