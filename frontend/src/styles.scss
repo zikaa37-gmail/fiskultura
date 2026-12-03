@@ -1510,6 +1510,7 @@ a.post-title:hover {
   left: 0;
   z-index: 9;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 16px;
   width: min(280px, 85vw);
@@ -1525,6 +1526,54 @@ a.post-title:hover {
 .admin-nav.admin-nav-open {
   visibility: visible;
   transform: none;
+}
+
+.admin-nav-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-on-band) 12%, transparent);
+}
+
+.admin-nav-tab {
+  position: relative;
+  min-height: 40px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: color-mix(in srgb, var(--color-on-band) 80%, transparent);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-nav-tab:hover {
+  color: var(--color-on-band);
+}
+
+.admin-nav-tab:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 1px;
+}
+
+.admin-nav-tab.admin-nav-tab-active {
+  background: var(--color-on-band);
+  color: var(--color-band);
+}
+
+.admin-nav-tab-dot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-rose);
 }
 
 .admin-nav-title {
@@ -1576,7 +1625,7 @@ a.post-title:hover {
   }
 
   .admin-layout {
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 232px minmax(0, 1fr);
     gap: 32px;
     align-items: start;
   }
