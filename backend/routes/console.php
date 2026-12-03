@@ -189,7 +189,7 @@ Artisan::command('ai:check', function () {
     }
 
     try {
-        $model = (new Anthropic\Client(apiKey: $key))->models->retrieve('claude-opus-5-5');
+        $model = (new Anthropic\Client(apiKey: $key))->models->retrieve('claude-haiku-5-5');
         $this->line("AI: ključ radi ({$model->id}).");
 
         return 0;
