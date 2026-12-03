@@ -25,7 +25,7 @@ aplikacijama (e-pripreme, Evidencija FV, Jadžent, Zdravitas). Koncept: `docs/ko
   odobrava, u testovima se `Assistant` zamenjuje lažnim. Autor u adminu vidi samo pitanja dodeljena njemu.
   **AI trošak plaća vlasnik lično**: najjeftiniji model, bez AI poslova u rasporedu osim `sources:check` i
   `suggestions:draft` (jednom dnevno), bez petlji koje ponavljaju neuspele nacrte. Ostali AI i dugi poslovi su ručni
-  (`App\Services\ManualJobs`, admin `/admin/poslovi` „Ručni poslovi”, `POST api/admin/jobs/{job}/run`, radi posle odgovora,
+  (`App\Services\ManualJobs`, admin `/admin/poslovi` „Ručni i AI poslovi” (tab „Podešavanja” u admin meniju), `POST api/admin/jobs/{job}/run`, radi posle odgovora,
   jedan istovremeno); novi AI posao ide tamo, ne u `Schedule`.
   Kolumne i autorski tekstovi („Priče kolega”, `/tekstovi`, `features/articles`): svaki tekst je potpisan nalogom autora
   (potpis `byline` obavezan pre slanja), urednik vraća sa napomenom ili objavljuje; blok `app-articles-showcase` stoji na
