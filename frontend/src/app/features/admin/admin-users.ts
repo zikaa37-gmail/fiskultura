@@ -25,12 +25,13 @@ import { RoleDialog } from './role-dialog';
 import { Icon } from '../../shared/icon/icon';
 import { UserFormDialog } from './user-form-dialog';
 import { Pagination } from '../../shared/pagination/pagination';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 type UserAction = 'invite' | 'edit' | 'block' | 'unblock' | 'remove';
 
 @Component({
   selector: 'app-admin-users',
-  imports: [Pagination, FormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, OptionsMenu, Icon, FilterPanel, ListHeader],
+  imports: [CHIP_IMPORTS, Pagination, FormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, OptionsMenu, Icon, FilterPanel, ListHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-filter-panel [summary]="filterSummary()">
@@ -74,18 +75,18 @@ type UserAction = 'invite' | 'edit' | 'block' | 'unblock' | 'remove';
           <div class="admin-row-main">
             <span class="admin-row-meta">
               @if (user.blocked) {
-                <span class="state-chip state-warn">Blokiran</span>
+                <mat-chip tone="warn">Blokiran</mat-chip>
               } @else if (!user.verified) {
-                <span class="state-chip state-muted">Čeka aktivaciju</span>
+                <mat-chip tone="muted">Čeka aktivaciju</mat-chip>
               }
               @if (user.invited_at && !user.verified) {
                 <span>poziv poslat {{ date(user.invited_at) }} ·</span>
               }
               <span>od {{ date(user.created_at) }}</span>
               @if (isSelf) {
-                <span class="state-chip">{{ roleLabels[user.role] }}</span>
+                <mat-chip>{{ roleLabels[user.role] }}</mat-chip>
               } @else {
-                <button type="button" class="state-chip role-chip" [attr.aria-label]="'Uloga: ' + roleLabels[user.role] + ' (promeni)'" (click)="openRole(user)">
+                <button type="button" class="role-chip" [attr.aria-label]="'Uloga: ' + roleLabels[user.role] + ' (promeni)'" (click)="openRole(user)">
                   {{ roleLabels[user.role] }}
                   <app-icon name="chevron-down" [size]="14" />
                 </button>
@@ -97,7 +98,7 @@ type UserAction = 'invite' | 'edit' | 'block' | 'unblock' | 'remove';
             <strong>{{ user.name }}</strong>
             @if (user.author_request; as request) {
               @if (user.role === 'user') {
-                <span class="small"><span class="state-chip state-warn">Želi da piše</span> {{ request.byline }} · prijava {{ date(request.requested_at) }}</span>
+                <span class="small"><mat-chip tone="warn">Želi da piše</mat-chip> {{ request.byline }} · prijava {{ date(request.requested_at) }}</span>
                 <span class="small muted">{{ request.note }}</span>
               }
             }

@@ -20,10 +20,11 @@ import { isCustomValue, SelectSearch, SelectSearchValue } from '../../shared/sel
 import { SimpleMarkdownPipe } from '../../shared/simple-markdown.pipe';
 import { ArticleTopicStore } from '../articles/article-topic-store';
 import { AdminArticle, ARTICLE_KIND_LABELS, ArticleAuthor, ArticleKind, ArticleOptions, articleState } from '../articles/article.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-admin-article-form',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, AuthorByline, FieldLabel, InfoTip, SelectSearch, SimpleMarkdownPipe],
+  imports: [CHIP_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, AuthorByline, FieldLabel, InfoTip, SelectSearch, SimpleMarkdownPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="inline-link small" routerLink="/admin/tekstovi">← Priče kolega</a>
@@ -38,7 +39,7 @@ import { AdminArticle, ARTICLE_KIND_LABELS, ArticleAuthor, ArticleKind, ArticleO
         </h2>
         @if (loaded(); as item) {
           @let state = stateOf(item);
-          <span class="state-chip" [class]="'state-' + state.tone">{{ state.label }}</span>
+          <mat-chip [tone]="state.tone">{{ state.label }}</mat-chip>
           @if (item.is_visible) {
             <a class="inline-link small" [routerLink]="['/tekstovi', item.slug]" target="_blank">Pogledaj na sajtu →</a>
           }

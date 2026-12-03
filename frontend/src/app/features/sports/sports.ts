@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { Icon } from '../../shared/icon/icon';
 import { DISABLED_LINK_TITLE, isLinkDisabled } from '../../core/disabled-links';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-sports',
-  imports: [Icon, RouterLink, BUTTON_IMPORTS],
+  imports: [CHIP_IMPORTS, Icon, RouterLink, BUTTON_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -28,7 +29,7 @@ import { DISABLED_LINK_TITLE, isLinkDisabled } from '../../core/disabled-links';
                   <span class="module-icon"><app-icon name="ball" [size]="26" /></span>
                   <h3>{{ sport.name }}</h3>
                   <p>{{ sport.summary }}</p>
-                  <span class="status" [class.status-next]="sport.status !== 'soon'">{{ statusLabel[sport.status] }}</span>
+                  <mat-chip [tone]="sport.status !== 'soon' ? 'ok' : 'muted'">{{ statusLabel[sport.status] }}</mat-chip>
                   @if (sport.rulesPage) {
                     <a mat-flat-button [routerLink]="sport.rulesPage">{{ sport.pageLabel ?? 'Pravila za decu i kviz' }}</a>
                   }

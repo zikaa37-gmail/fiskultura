@@ -3,12 +3,13 @@ import { formatDate } from '../../core/content/content.model';
 import { Icon } from '../../shared/icon/icon';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { DebatePost, POST_KIND_ICONS, POST_KIND_LABELS, REACTIONS, ReactionType } from './debate.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 export type PostAction = 'highlight' | 'hide' | 'ban';
 
 @Component({
   selector: 'app-debate-post-card',
-  imports: [Icon, OptionsMenu],
+  imports: [CHIP_IMPORTS, Icon, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'debate-post', '[class.debate-post-highlighted]': 'post().highlighted', '[class.debate-post-hidden]': 'post().hidden' },
   template: `
@@ -21,10 +22,10 @@ export type PostAction = 'highlight' | 'hide' | 'ban';
           <span>{{ date(item.created_at) }}</span>
         }
         @if (item.highlighted) {
-          <span class="state-chip state-ok">istaknuto</span>
+          <mat-chip tone="ok">istaknuto</mat-chip>
         }
         @if (item.hidden) {
-          <span class="state-chip state-muted">sakriveno</span>
+          <mat-chip tone="muted">sakriveno</mat-chip>
         }
       </span>
       @if (moderating()) {

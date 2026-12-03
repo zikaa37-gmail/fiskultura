@@ -16,6 +16,7 @@ import { Pagination } from '../../shared/pagination/pagination';
 import { AdminArticle, AdminArticlePage, ARTICLE_KIND_LABELS, ARTICLE_STATUS_LABELS, ArticleKind, articleState } from '../articles/article.model';
 import { Icon } from '../../shared/icon/icon';
 import { ArticleTopicStore } from '../articles/article-topic-store';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 type RowAction = 'view' | 'edit' | 'feature' | 'remove';
 
@@ -23,7 +24,7 @@ const QUERY_KEYS = ['status', 'vrsta', 'tema', 'pretraga'] as const;
 
 @Component({
   selector: 'app-admin-articles',
-  imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu, Pagination, Icon],
+  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu, Pagination, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-list-filters [fields]="fields()" [values]="filters()" emptySummary="Svi tekstovi" (filterChange)="setFilter($event)" (clearAll)="clearFilters()" />
@@ -43,12 +44,12 @@ const QUERY_KEYS = ['status', 'vrsta', 'tema', 'pretraga'] as const;
           <div class="admin-row admin-row-compact">
             <div class="admin-row-main">
               <span class="admin-row-meta">
-                <span class="state-chip" [class]="'state-' + state.tone">{{ state.label }}</span>
-                <span class="state-chip state-muted">{{ kindLabels[item.kind] }}</span>
+                <mat-chip [tone]="state.tone">{{ state.label }}</mat-chip>
+                <mat-chip tone="muted">{{ kindLabels[item.kind] }}</mat-chip>
                 @if (item.topic) {
                   <span>{{ item.topic.name }}</span>
                 } @else if (item.topic_proposal) {
-                  <span class="state-chip state-warn">Nova tema: {{ item.topic_proposal }}</span>
+                  <mat-chip tone="warn">Nova tema: {{ item.topic_proposal }}</mat-chip>
                 }
                 @if (auth.isEditor()) {
                   <span>{{ item.author.name }}</span>

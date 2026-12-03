@@ -12,6 +12,7 @@ import { matchesSearch, queryFilters } from '../../shared/list-filters/query-fil
 import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { AdminOrganization } from './admin.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 type RowAction = 'view' | 'edit' | 'remove';
 
@@ -23,7 +24,7 @@ const STATUS_OPTIONS = [
 
 @Component({
   selector: 'app-admin-organizations',
-  imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
+  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-list-filters [fields]="fields" [values]="filters.values()" emptySummary="Sve organizacije" (filterChange)="filters.set($event)" (clearAll)="filters.clear()" />
@@ -38,7 +39,7 @@ const STATUS_OPTIONS = [
         <div class="admin-row admin-row-compact">
           <div class="admin-row-main">
             <span class="admin-row-meta">
-              <span class="state-chip" [class]="item.status === 'aktivno' ? 'state-ok' : 'state-muted'">{{ item.status }}</span>
+              <mat-chip [tone]="item.status === 'aktivno' ? 'ok' : 'muted'">{{ item.status }}</mat-chip>
               <span>{{ typeLabels[item.type] }} · {{ levelLabels[item.level] }}</span>
               @if (item.city) {
                 <span>· {{ item.city }}</span>

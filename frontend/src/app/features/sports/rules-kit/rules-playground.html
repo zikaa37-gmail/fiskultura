@@ -21,7 +21,7 @@
         <span>Otkriveno <strong>{{ progress.openedCount() }}</strong> od {{ cards.length }} polja</span>
         <span class="rules-progress-bar"><span [style.width.%]="(progress.openedCount() / cards.length) * 100"></span></span>
         @if (progress.allOpened()) {
-          <span class="status status-next">Sva polja otkrivena — probaj kviz!</span>
+          <mat-chip tone="ok">Sva polja otkrivena — probaj kviz!</mat-chip>
         }
       </div>
 

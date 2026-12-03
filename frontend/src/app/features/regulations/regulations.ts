@@ -41,6 +41,7 @@ import { ScrollArea } from '../../shared/scroll-area/scroll-area';
 import { SimpleMarkdownPipe } from '../../shared/simple-markdown.pipe';
 import { RegulationHistoryService } from './regulation-history';
 import { ContactDialogService } from './contact-dialog';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 export type RegulationsTab = 'vazece' | 'ranije' | 'kako-se-menjalo' | 'kontakti';
 
@@ -53,7 +54,7 @@ export const REGULATIONS_TABS: { id: RegulationsTab; label: string }[] = [
 
 @Component({
   selector: 'app-regulations',
-  imports: [
+  imports: [CHIP_IMPORTS, 
     RouterLink,
     BUTTON_IMPORTS,
     MatProgressBarModule,

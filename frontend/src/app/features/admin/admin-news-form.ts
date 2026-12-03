@@ -18,10 +18,11 @@ import { SuggestionsStatusService } from '../../core/inbox/suggestions-status.se
 import { formatDateTime, NEWS_CATEGORY_LABELS, NewsCategory, organizationLabel, SOURCE_TYPE_LABELS, SourceType } from '../../core/content/content.model';
 import { DISTRICTS } from '../../content/districts';
 import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, AudienceLevel, newsState } from './admin.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-admin-news-form',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, TOGGLE_IMPORTS, InfoTip, FieldLabel],
+  imports: [CHIP_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, TOGGLE_IMPORTS, InfoTip, FieldLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!embedded()) {
@@ -37,7 +38,7 @@ import { AdminNews, AdminNewsPayload, AdminOrganization, AUDIENCE_LEVEL_LABELS, 
         }
         @if (loaded(); as item) {
           @let state = stateOf(item);
-          <span class="state-chip" [class]="'state-' + state.tone">{{ state.label }}</span>
+          <mat-chip [tone]="state.tone">{{ state.label }}</mat-chip>
           @if (item.is_visible) {
             <a class="inline-link small" [routerLink]="['/vesti', item.slug]" target="_blank">Pogledaj na sajtu →</a>
           }

@@ -1,0 +1,64 @@
+.mat-mdc-standard-chip.app-chip {
+  --chip-bg: var(--color-surface);
+  --chip-fg: var(--color-text);
+  --chip-border: var(--color-border);
+  --mat-chip-container-height: 22px;
+  --mat-chip-container-shape-radius: 999px;
+  --mat-chip-label-text-size: 12px;
+  --mat-chip-label-text-weight: 700;
+  --mat-chip-label-text-line-height: 16px;
+  --mat-chip-label-text-tracking: 0;
+  --mat-chip-elevated-container-color: var(--chip-bg);
+  --mat-chip-label-text-color: var(--chip-fg);
+  --mat-chip-outline-width: 1px;
+  --mat-chip-outline-color: var(--chip-border);
+  --mat-chip-with-avatar-avatar-size: 16px;
+  justify-self: start;
+  align-self: start;
+  max-width: 100%;
+  height: auto;
+  min-height: 22px;
+  vertical-align: middle;
+
+  .mdc-evolution-chip__cell--primary,
+  .mdc-evolution-chip__action--primary {
+    max-width: 100%;
+  }
+
+  .mdc-evolution-chip__action--primary {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .mdc-evolution-chip__text-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-block: 2px;
+  }
+
+  .mat-mdc-chip-focus-overlay,
+  .mat-ripple {
+    display: none;
+  }
+}
+
+.app-chip.chip-tone-muted {
+  --chip-bg: var(--color-surface-alt);
+  --chip-fg: var(--color-muted);
+}
+
+.app-chip.chip-tone-ok {
+  --chip-bg: var(--color-lime);
+  --chip-fg: #1a2e05;
+  --chip-border: transparent;
+}
+
+.app-chip.chip-tone-warn {
+  --chip-bg: color-mix(in srgb, var(--color-orange) 18%, var(--color-surface));
+  --chip-fg: var(--color-orange);
+}
+
+.app-chip.chip-tone-danger {
+  --chip-bg: color-mix(in srgb, var(--mat-sys-error) 14%, var(--color-surface));
+  --chip-fg: var(--mat-sys-error);
+}

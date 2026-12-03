@@ -64,9 +64,9 @@ Pravila za svaku iteraciju:
 - [x] A: obrisano ~175 linija nekorišćenog CSS-a iz `styles.scss` (ostaci statičke naslovne i starih ekrana)
 - [x] A: igraonice sportova spojene u `features/sports/rules-kit` (jedan dijalog, napredak, prikaz
   sličica i stranica; sport daje samo `RulesSport`: tekstove, sadržaj, sličice i SVG definicije)
-- [ ] B1 Oznake (1–1,5 dan): `.status`, `.state-chip`, `.post-category`, `.reg-label` → `mat-chip-set`
-  / `mat-chip` (nisu interaktivne) kroz `theme/ui/chip` (`CHIP_IMPORTS`, `tone`: neutral, info,
-  success, warn, danger, accent), stilovi u `chips.scss`
+- [x] B1 Oznake: `.status`, `.state-chip`, `.reg-label` (oko 70 mesta) → `mat-chip` kroz `theme/ui/chip`
+  (`CHIP_IMPORTS`, `tone`: neutral, muted, ok, warn, danger), stilovi u `chips.scss`; `.post-category`
+  je običan siv tekst i ostaje
 - [ ] B2 Kartice (2–3 dana, po grupama: vesti i tekstovi, moduli i sportovi, imenik i ustanove,
   admin i auth): `mat-card` (`appearance="outlined"`) kroz `theme/ui/card` (`accent` umesto `.accent-*`);
   kartica koja se klikće ostaje `<a>`/`<button>` oko `mat-card`, ne `(click)` na kartici

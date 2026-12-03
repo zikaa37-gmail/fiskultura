@@ -19,12 +19,13 @@ import { UserPickerData, UserPickerDialog } from './user-picker-dialog';
 import { PromoteDebateDialog } from './promote-debate-dialog';
 import { debateShare } from '../../shared/social-share/share-data';
 import { ShareAction, SocialShareService } from '../../shared/social-share/social-share.service';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 type RowAction = ShareAction | 'view' | 'approve' | 'reject' | 'close' | 'open' | 'promote' | 'moderator' | 'remove';
 
 @Component({
   selector: 'app-admin-debates',
-  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu],
+  imports: [CHIP_IMPORTS, RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-list-filters [fields]="fields()" [values]="filters.values()" emptySummary="Sve teme" (filterChange)="filters.set($event)" (clearAll)="filters.clear()" />
@@ -39,7 +40,7 @@ type RowAction = ShareAction | 'view' | 'approve' | 'reject' | 'close' | 'open' 
         <div class="admin-row admin-row-compact">
           <div class="admin-row-main">
             <span class="admin-row-meta">
-              <span class="state-chip" [class]="item.status === 'proposed' ? 'state-warn' : item.status === 'open' ? 'state-ok' : 'state-muted'">{{ statusLabels[item.status] }}</span>
+              <mat-chip [tone]="item.status === 'proposed' ? 'warn' : item.status === 'open' ? 'ok' : 'muted'">{{ statusLabels[item.status] }}</mat-chip>
               <span>{{ item.posts_count }} priloga</span>
               <span>moderator: {{ item.moderator?.name ?? '—' }}</span>
               @if (item.creator) {
@@ -49,10 +50,10 @@ type RowAction = ShareAction | 'view' | 'approve' | 'reject' | 'close' | 'open' 
                 <span>{{ date(item.created_at) }}</span>
               }
               @if (item.summary_pending) {
-                <span class="state-chip state-warn">nacrt sažetka</span>
+                <mat-chip tone="warn">nacrt sažetka</mat-chip>
               }
               @if (item.last_promotion; as promotion) {
-                <span class="state-chip" [class]="promotion.finished ? 'state-muted' : 'state-warn'">poziv {{ promotion.finished ? 'poslat' : 'se šalje' }} {{ promotion.sent }}/{{ promotion.recipients }}</span>
+                <mat-chip [tone]="promotion.finished ? 'muted' : 'warn'">poziv {{ promotion.finished ? 'poslat' : 'se šalje' }} {{ promotion.sent }}/{{ promotion.recipients }}</mat-chip>
               }
             </span>
             <a class="post-title" [routerLink]="['/debate', item.slug]">{{ item.title }}</a>

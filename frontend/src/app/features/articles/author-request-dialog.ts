@@ -11,6 +11,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { formatDate } from '../../core/content/content.model';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { DialogShell } from '../../shared/dialog-shell/dialog-shell';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 interface AuthorRequest {
   is_author: boolean;
@@ -23,7 +24,7 @@ interface AuthorRequest {
 
 @Component({
   selector: 'app-author-request-dialog',
-  imports: [ReactiveFormsModule, RouterLink, MatDialogModule, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, DialogShell],
+  imports: [CHIP_IMPORTS, ReactiveFormsModule, RouterLink, MatDialogModule, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, DialogShell],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-dialog-shell [title]="auth.isAuthenticated() ? 'Prijava za autora' : 'Želiš da pišeš?'">
@@ -46,7 +47,7 @@ interface AuthorRequest {
           dodeljuje ulogu autora, a ti onda tekst nalepiš u formu i šalješ na pregled pre objave.
         </p>
         @if (requestedAt(); as date) {
-          <p class="state-chip mb-3">Prijava poslata {{ date }}. Možeš da je dopuniš.</p>
+          <p class="mb-3"><mat-chip>Prijava poslata {{ date }}. Možeš da je dopuniš.</mat-chip></p>
         }
         <form class="admin-form" [formGroup]="form" (ngSubmit)="send()">
           <mat-form-field subscriptSizing="dynamic" appearance="outline">

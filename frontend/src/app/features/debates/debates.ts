@@ -13,10 +13,11 @@ import { QaTabs } from '../questions/qa-tabs';
 import { Debate, DEBATE_STATUS_LABELS } from './debate.model';
 import { debateShare } from '../../shared/social-share/share-data';
 import { ShareMenu } from '../../shared/social-share/share-menu';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-debates',
-  imports: [RouterLink, MatProgressBarModule, ListFilters, ListHeader, Icon, QaTabs, ScrollArea, ShareMenu],
+  imports: [CHIP_IMPORTS, RouterLink, MatProgressBarModule, ListFilters, ListHeader, Icon, QaTabs, ScrollArea, ShareMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section qa-section">
@@ -33,7 +34,7 @@ import { ShareMenu } from '../../shared/social-share/share-menu';
               <h2 id="my-proposals" class="mb-2">Tvoji predlozi tema</h2>
               @for (item of proposals(); track item.id) {
                 <p class="small">
-                  <span class="state-chip" [class]="item.status === 'rejected' ? 'state-muted' : 'state-warn'">{{ statusLabels[item.status] }}</span>
+                  <mat-chip [tone]="item.status === 'rejected' ? 'muted' : 'warn'">{{ statusLabels[item.status] }}</mat-chip>
                   {{ item.title }}
                 </p>
               }
@@ -53,7 +54,7 @@ import { ShareMenu } from '../../shared/social-share/share-menu';
                 <article class="qa-card">
                   <div class="post-head">
                     <span class="post-meta">
-                      <span class="state-chip" [class]="item.status === 'open' ? 'state-ok' : 'state-muted'">{{ statusLabels[item.status] }}</span>
+                      <mat-chip [tone]="item.status === 'open' ? 'ok' : 'muted'">{{ statusLabels[item.status] }}</mat-chip>
                       <span>{{ item.posts_count }} {{ item.posts_count === 1 ? 'prilog' : 'priloga' }}</span>
                       @if (item.last_post_at) {
                         <span>poslednji {{ date(item.last_post_at) }}</span>

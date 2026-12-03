@@ -11,6 +11,7 @@ import { NotificationService } from '../../core/notification.service';
 import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { UserPickerData, UserPickerDialog } from './user-picker-dialog';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 interface ModeratorRow {
   id: number;
@@ -46,7 +47,7 @@ const REASON_LABELS: Record<LogEntry['reason'], string> = {
 
 @Component({
   selector: 'app-admin-moderators',
-  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListHeader, OptionsMenu],
+  imports: [CHIP_IMPORTS, RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="small muted mb-3">
@@ -70,13 +71,13 @@ const REASON_LABELS: Record<LogEntry['reason'], string> = {
         <div class="admin-row admin-row-compact">
           <div class="admin-row-main">
             <span class="admin-row-meta">
-              <span class="state-chip" [class]="row.in_pool ? 'state-ok' : 'state-muted'">{{ row.in_pool ? 'u rotaciji' : 'van rotacije' }}</span>
+              <mat-chip [tone]="row.in_pool ? 'ok' : 'muted'">{{ row.in_pool ? 'u rotaciji' : 'van rotacije' }}</mat-chip>
               <span>{{ roleLabels[row.role] }}</span>
               @if (row.last_assigned_at) {
                 <span>poslednja dodela {{ date(row.last_assigned_at) }}</span>
               }
               @if (row.blocked) {
-                <span class="state-chip state-warn">blokiran</span>
+                <mat-chip tone="warn">blokiran</mat-chip>
               }
             </span>
             <span class="moderator-name"><strong>{{ row.name }}</strong> <a class="small muted" [href]="'mailto:' + row.email">{{ row.email }}</a></span>

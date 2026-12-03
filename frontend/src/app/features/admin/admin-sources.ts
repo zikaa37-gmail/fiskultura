@@ -16,12 +16,13 @@ import { ScrollArea } from '../../shared/scroll-area/scroll-area';
 import { AdminOrganization } from './admin.model';
 import { SourceFormData, SourceFormDialog } from './source-form-dialog';
 import { FEED_SOURCE_TYPE_LABELS, OrganizationSource, SOURCE_MODE_LABELS, SOURCE_STATUS_LABELS } from './sources.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 type SourceAction = 'open' | 'check' | 'edit' | 'remove';
 
 @Component({
   selector: 'app-admin-sources',
-  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, ScrollArea],
+  imports: [CHIP_IMPORTS, RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, ScrollArea],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .source-url {
@@ -47,10 +48,10 @@ type SourceAction = 'open' | 'check' | 'edit' | 'remove';
           <div class="admin-row admin-row-compact">
             <div class="admin-row-main">
               <span class="admin-row-meta">
-                <span class="state-chip state-muted">{{ typeLabels[item.type] }}</span>
-                <span class="state-chip" [class]="item.mode === 'auto' ? 'state-ok' : 'state-muted'">{{ modeLabels[item.mode] }}</span>
+                <mat-chip tone="muted">{{ typeLabels[item.type] }}</mat-chip>
+                <mat-chip [tone]="item.mode === 'auto' ? 'ok' : 'muted'">{{ modeLabels[item.mode] }}</mat-chip>
                 @if (item.last_status; as status) {
-                  <span class="state-chip" [class]="status === 'ok' ? 'state-ok' : 'state-warn'">{{ statusLabels[status] }}</span>
+                  <mat-chip [tone]="status === 'ok' ? 'ok' : 'warn'">{{ statusLabels[status] }}</mat-chip>
                 }
                 @if (item.last_checked_at) {
                   <span>provereno {{ dateTime(item.last_checked_at) }}@if (item.last_status === 'ok') { · novih {{ item.last_found }}}</span>

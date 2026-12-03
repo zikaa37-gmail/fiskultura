@@ -5,14 +5,15 @@ import { openFacilityDialog } from './facility-dialog';
 import { DialogShell } from '../../shared/dialog-shell/dialog-shell';
 import { ContactItem } from '../../shared/contact-item/contact-item';
 import { Institution, INSTITUTION_TYPE_ACCENTS, INSTITUTION_TYPE_LABELS } from './institution.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-institution-dialog',
-  imports: [MatDialogModule, BUTTON_IMPORTS, DialogShell, ContactItem],
+  imports: [CHIP_IMPORTS, MatDialogModule, BUTTON_IMPORTS, DialogShell, ContactItem],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-dialog-shell [title]="item().name" [class]="'accent-' + accents[item().type]">
-      <span dialogMeta class="reg-label">{{ typeLabels[item().type] }}</span>
+      <mat-chip tone="muted" dialogMeta>{{ typeLabels[item().type] }}</mat-chip>
 
       @if (address()) {
         <app-contact-item kind="address" [value]="address()" [mapQuery]="item().name + ', ' + address()" />
@@ -43,7 +44,7 @@ import { Institution, INSTITUTION_TYPE_ACCENTS, INSTITUTION_TYPE_LABELS } from '
         <button type="button" mat-flat-button (click)="facilities()">
           Infrastruktura
           @if (item().pending_submissions > 0) {
-            <span class="state-chip state-warn">na proveri</span>
+            <mat-chip tone="warn">na proveri</mat-chip>
           }
         </button>
         <button type="button" mat-button theme="tertiary" mat-dialog-close>Zatvori</button>

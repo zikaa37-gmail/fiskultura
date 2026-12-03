@@ -65,7 +65,8 @@ Plan prelaska na Material po iteracijama: `docs/zadaci.md` #62.
   iste veličine uvek iste visine.
 - Kartice su male i stoje jedna do druge (na telefonu dve u redu gde stane); dugačak sadržaj ide u modal, a
   kartica ima naziv i kratak tekst. Boja kartice dolazi iz `.accent-*` (ikonica u `.tint-icon`, blaga pozadina).
-  Oznake (oblast, status) su male labele, ne linkovi. Telefon i mejl su `tel:` i `mailto:` linkovi
+  Oznake (oblast, status) su male labele, ne linkovi: `<mat-chip tone="ok|warn|muted|danger">` (`CHIP_IMPORTS` iz
+  `theme/ui/chip`, stilovi u `chips.scss`), bez sopstvenih klasa za boju oznake. Telefon i mejl su `tel:` i `mailto:` linkovi
   (`telHref`), mejl se lomi pre „@” i ima dugme za kopiranje. Dugme „na vrh” (`app-back-to-top`) je globalno.
 - Za ljude, ne za advokate: na vrhu ide sažetak „šta važi i šta se menja” jednostavnim rečima, a spisak
   propisa je ispod ili sklopljen. Link na propis vodi na navedeni član (`regulationTextUrl`, sidra

@@ -20,10 +20,11 @@ import {
   VERIFICATION_LABELS,
 } from '../../core/content/regulation.model';
 import { SimpleMarkdownPipe } from '../../shared/simple-markdown.pipe';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-admin-regulation-form',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, SimpleMarkdownPipe],
+  imports: [CHIP_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, SimpleMarkdownPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="inline-link small" routerLink="/admin/propisi">← Svi propisi</a>
@@ -34,7 +35,7 @@ import { SimpleMarkdownPipe } from '../../shared/simple-markdown.pipe';
       <div class="admin-form-head">
         <h2>{{ isEdit() ? 'Izmena propisa' : 'Novi propis' }}</h2>
         @if (loaded(); as item) {
-          <span class="state-chip state-muted">verzija {{ item.version }}</span>
+          <mat-chip tone="muted">verzija {{ item.version }}</mat-chip>
         }
       </div>
 
