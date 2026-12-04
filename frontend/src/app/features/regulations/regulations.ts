@@ -42,6 +42,7 @@ import { SimpleMarkdownPipe } from '../../shared/simple-markdown.pipe';
 import { RegulationHistoryService } from './regulation-history';
 import { ContactDialogService } from './contact-dialog';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 export type RegulationsTab = 'vazece' | 'ranije' | 'kako-se-menjalo' | 'kontakti';
 
@@ -54,7 +55,7 @@ export const REGULATIONS_TABS: { id: RegulationsTab; label: string }[] = [
 
 @Component({
   selector: 'app-regulations',
-  imports: [CHIP_IMPORTS, 
+  imports: [CARD_IMPORTS, CHIP_IMPORTS, 
     RouterLink,
     BUTTON_IMPORTS,
     MatProgressBarModule,

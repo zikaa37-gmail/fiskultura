@@ -5,15 +5,16 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { FoundingConfirmation } from './founding.model';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-founding-confirm',
-  imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule],
+  imports: [CARD_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <div class="auth-card">
+        <mat-card class="auth-card" size="lg">
           <p class="eyebrow">Osnivanje društva</p>
           @if (result(); as data) {
             <h1 class="mb-3">Prijava je potvrđena</h1>
@@ -37,7 +38,7 @@ import { FoundingConfirmation } from './founding.model';
             <h1 class="mb-3">Potvrđujemo prijavu…</h1>
             <mat-progress-bar mode="indeterminate" />
           }
-        </div>
+        </mat-card>
       </div>
     </section>
   `,

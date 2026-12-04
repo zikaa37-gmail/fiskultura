@@ -4,17 +4,18 @@ import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AuthService } from '../../core/auth/auth.service';
 import { apiErrorMessage } from '../../core/http/api';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 type VerifyState = 'pending' | 'done' | 'failed';
 
 @Component({
   selector: 'app-verify-email',
-  imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule],
+  imports: [CARD_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <div class="auth-card">
+        <mat-card class="auth-card" size="lg">
           <h1>Potvrda naloga</h1>
           @switch (state()) {
             @case ('pending') {
@@ -29,7 +30,7 @@ type VerifyState = 'pending' | 'done' | 'failed';
               <a mat-stroked-button routerLink="/prijava">Na prijavu</a>
             }
           }
-        </div>
+        </mat-card>
       </div>
     </section>
   `,

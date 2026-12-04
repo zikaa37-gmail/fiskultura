@@ -13,6 +13,7 @@ import { Institution, INSTITUTION_TYPE_ACCENTS, InstitutionType } from './instit
 import { InstitutionStore } from './institution.store';
 import { FacilityCatalogStore } from './facility-catalog.store';
 import { FacilityReportPanel } from './facility-report';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 const PAGE_SIZE = 30;
 
@@ -32,7 +33,7 @@ function sorted(values: (string | null)[]): string[] {
 
 @Component({
   selector: 'app-institutions',
-  imports: [MatProgressBarModule, Icon, ListFilters, ListHeader, Pagination, DirectoryTabs, FacilityReportPanel],
+  imports: [CARD_IMPORTS, MatProgressBarModule, Icon, ListFilters, ListHeader, Pagination, DirectoryTabs, FacilityReportPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section section-compact">
@@ -52,11 +53,13 @@ function sorted(values: (string | null)[]): string[] {
           <app-list-header [count]="state().items ? filtered().length : null" [page]="page()" [lastPage]="lastPage()" label="Ukupno" />
           <div class="directory-grid">
             @for (item of pageItems(); track item.id) {
-              <button type="button" class="directory-card institution-card" [class]="'accent-' + accent()" (click)="open(item)">
-                <strong>{{ item.name }}</strong>
-                @if (item.place) {
-                  <span class="small muted"><app-icon name="pin" [size]="14" /> {{ item.place }}</span>
-                }
+              <button appCardLink type="button" (click)="open(item)">
+                <mat-card class="directory-card institution-card" size="sm" [accent]="accent()">
+                  <strong>{{ item.name }}</strong>
+                  @if (item.place) {
+                    <span class="small muted"><app-icon name="pin" [size]="14" /> {{ item.place }}</span>
+                  }
+                </mat-card>
               </button>
             } @empty {
               @if (state().items) {
@@ -70,14 +73,6 @@ function sorted(values: (string | null)[]): string[] {
     </section>
   `,
   styles: `
-    .institution-card {
-      width: 100%;
-      min-height: 44px;
-      text-align: left;
-      font: inherit;
-      color: inherit;
-      cursor: pointer;
-    }
     .institution-card app-icon {
       vertical-align: -2px;
     }

@@ -10,10 +10,12 @@ import { ScriptService } from './core/script/script.service';
 import { SeoTitleStrategy } from './core/seo/seo-title.strategy';
 import { routes } from './app.routes';
 import { reloadOnStaleChunk } from './core/stale-chunk';
+import { CARD_CONFIG } from '../theme/ui/card';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    CARD_CONFIG,
     provideHttpClient(withFetch(), withInterceptors([busyInterceptor, latinSearchInterceptor, authInterceptor, apiOriginInterceptor])),
     provideRouter(
       routes,

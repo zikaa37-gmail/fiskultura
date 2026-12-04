@@ -1,0 +1,87 @@
+.mat-mdc-card.app-card {
+  --card-accent: var(--accent, var(--color-primary));
+  --mat-card-outlined-container-color: var(--color-surface);
+  --mat-card-outlined-outline-color: var(--color-border);
+  --mat-card-outlined-outline-width: 1px;
+  --mat-card-outlined-container-shape: var(--radius);
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+  padding: 16px;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+
+  > * {
+    max-width: 100%;
+  }
+
+  :is(h2, h3, h4) {
+    margin: 0;
+  }
+}
+
+.mat-mdc-card.app-card-sm {
+  --mat-card-outlined-container-shape: 12px;
+  gap: 4px;
+  min-height: 44px;
+  padding: 10px 12px;
+}
+
+.mat-mdc-card.app-card-lg {
+  gap: 10px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+
+.mat-mdc-card.app-card-tint {
+  --mat-card-outlined-outline-color: color-mix(in srgb, var(--card-accent) 28%, var(--color-border));
+  --mat-card-outlined-container-color: color-mix(in srgb, var(--card-accent) 6%, var(--color-surface));
+}
+
+.mat-mdc-card.app-card-edge-left {
+  border-left: 4px solid var(--card-accent);
+}
+
+.mat-mdc-card.app-card-edge-top {
+  border-top: 4px solid var(--card-accent);
+}
+
+.app-card-link {
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  > .app-card {
+    height: 100%;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+
+  > .app-card-sm {
+    border-radius: 12px;
+  }
+
+  &:hover > .app-card,
+  &:focus-visible > .app-card {
+    border-color: var(--card-accent);
+  }
+
+  &:hover > .app-card-lg {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}

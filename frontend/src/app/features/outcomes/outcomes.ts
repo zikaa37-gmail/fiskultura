@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { changesNextYear, OUTCOME_GRADES } from '../../content/outcomes/outcomes';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-outcomes',
-  imports: [RouterLink],
+  imports: [CARD_IMPORTS, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -21,12 +22,14 @@ import { changesNextYear, OUTCOME_GRADES } from '../../content/outcomes/outcomes
         <h2 class="outcomes-group-title">Osnovna škola</h2>
         <div class="outcomes-grid">
           @for (grade of primary; track grade.slug) {
-            <a class="outcomes-card" [routerLink]="['/ishodi', grade.slug]">
-              <strong>{{ grade.label }}</strong>
-              <span class="muted small">{{ grade.funds['2026/27'] }}</span>
-              @if (changes(grade)) {
-                <span class="post-category">Promena od 2027/28.</span>
-              }
+            <a appCardLink [routerLink]="['/ishodi', grade.slug]">
+              <mat-card class="outcomes-card">
+                <strong>{{ grade.label }}</strong>
+                <span class="muted small">{{ grade.funds['2026/27'] }}</span>
+                @if (changes(grade)) {
+                  <span class="post-category">Promena od 2027/28.</span>
+                }
+              </mat-card>
             </a>
           }
         </div>
@@ -34,12 +37,14 @@ import { changesNextYear, OUTCOME_GRADES } from '../../content/outcomes/outcomes
         <h2 class="outcomes-group-title">Srednja škola</h2>
         <div class="outcomes-grid">
           @for (grade of secondary; track grade.slug) {
-            <a class="outcomes-card" [routerLink]="['/ishodi', grade.slug]">
-              <strong>{{ grade.label }}</strong>
-              <span class="muted small">{{ grade.funds['2026/27'] }}</span>
-              @if (changes(grade)) {
-                <span class="post-category">Promena od 2027/28.</span>
-              }
+            <a appCardLink [routerLink]="['/ishodi', grade.slug]">
+              <mat-card class="outcomes-card">
+                <strong>{{ grade.label }}</strong>
+                <span class="muted small">{{ grade.funds['2026/27'] }}</span>
+                @if (changes(grade)) {
+                  <span class="post-category">Promena od 2027/28.</span>
+                }
+              </mat-card>
             </a>
           }
         </div>

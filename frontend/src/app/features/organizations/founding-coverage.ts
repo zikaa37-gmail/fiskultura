@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { API_URL } from '../../core/http/api';
 import { Coverage, COVERAGE_LABELS } from './founding.model';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-founding-coverage',
-  imports: [CHIP_IMPORTS, RouterLink],
+  imports: [CARD_IMPORTS, CHIP_IMPORTS, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .coverage-grid {
@@ -16,15 +17,9 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
       gap: 8px;
     }
 
-    .coverage-card {
-      display: grid;
+    .mat-mdc-card.coverage-card {
       gap: 6px;
-      align-content: start;
       padding: 12px;
-      border-radius: var(--radius);
-      border: 1px solid var(--color-border);
-      background: var(--color-surface);
-      min-width: 0;
     }
 
     .coverage-card h3 {
@@ -32,8 +27,8 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
       overflow-wrap: anywhere;
     }
 
-    .coverage-none {
-      background: var(--color-surface-alt);
+    .mat-mdc-card.coverage-none {
+      --mat-card-outlined-container-color: var(--color-surface-alt);
     }
 
     .coverage-orgs {
@@ -63,7 +58,7 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
       </p>
       <div class="coverage-grid">
         @for (item of data.districts; track item.district) {
-          <article class="coverage-card" [class.coverage-none]="item.status === 'nema'">
+          <mat-card class="coverage-card" size="sm" [class.coverage-none]="item.status === 'nema'">
             <h3>{{ item.district }}</h3>
             <mat-chip [tone]="item.status === 'aktivno' ? 'ok' : 'muted'">{{ labels[item.status] }}</mat-chip>
             @if (item.organizations.length) {
@@ -76,7 +71,7 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
             @for (place of item.interest; track place.city) {
               <span class="small muted">{{ place.city }}: {{ place.people }} / {{ data.threshold }} kolege</span>
             }
-          </article>
+          </mat-card>
         }
       </div>
     } @else if (coverage.error()) {

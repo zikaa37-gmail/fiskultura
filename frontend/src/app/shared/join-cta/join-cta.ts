@@ -3,21 +3,22 @@ import { RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { AuthService } from '../../core/auth/auth.service';
 import { Icon } from '../icon/icon';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-join-cta',
-  imports: [RouterLink, BUTTON_IMPORTS, Icon],
+  imports: [CARD_IMPORTS, RouterLink, BUTTON_IMPORTS, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!auth.isAuthenticated()) {
-      <aside class="join-cta accent-lime">
+      <mat-card class="join-cta" tint accent="lime">
         <span class="tint-icon"><app-icon name="people" [size]="20" /></span>
         <div class="join-cta-text">
           <strong>{{ title() }}</strong>
           <span class="small">{{ text() }}</span>
         </div>
         <a mat-flat-button routerLink="/registracija">Napravi nalog</a>
-      </aside>
+      </mat-card>
     }
   `,
 })

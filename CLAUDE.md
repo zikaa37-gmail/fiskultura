@@ -64,7 +64,10 @@ Plan prelaska na Material po iteracijama: `docs/zadaci.md` #62.
   `size` (stilovi u `form-fields.scss`); prekidači (da/ne) su `mat-slide-toggle` sa `TOGGLE_IMPORTS` iz `theme/ui/toggle` (direktiva `AppToggle`, isti `size`, stilovi u `toggles.scss`), ne checkbox; visine i zaobljenje su zajednički u `sizes.scss`, pa su dugme i polje
   iste veličine uvek iste visine.
 - Kartice su male i stoje jedna do druge (na telefonu dve u redu gde stane); dugačak sadržaj ide u modal, a
-  kartica ima naziv i kratak tekst. Boja kartice dolazi iz `.accent-*` (ikonica u `.tint-icon`, blaga pozadina).
+  kartica ima naziv i kratak tekst. Kartica je `<mat-card>` (`CARD_IMPORTS` iz `theme/ui/card`, stilovi u `cards.scss`,
+  `appearance="outlined"` je podrazumevan): `accent="lime|sky|..."` daje boju (ikonica u `.tint-icon`), `tint` blagu pozadinu,
+  `edge="left|top"` traku u boji, `size="sm|md|lg"` razmak. Kartica koja se klikće je `<a appCardLink>` / `<button appCardLink>`
+  oko `mat-card`, ne `(click)` na kartici. Forma u kartici: `<mat-card class="auth-card"><form class="auth-form">`.
   Oznake (oblast, status) su male labele, ne linkovi: `<mat-chip tone="ok|warn|muted|danger">` (`CHIP_IMPORTS` iz
   `theme/ui/chip`, stilovi u `chips.scss`), bez sopstvenih klasa za boju oznake. Telefon i mejl su `tel:` i `mailto:` linkovi
   (`telHref`), mejl se lomi pre „@” i ima dugme za kopiranje. Dugme „na vrh” (`app-back-to-top`) je globalno.

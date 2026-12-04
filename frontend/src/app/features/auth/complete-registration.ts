@@ -16,6 +16,7 @@ import { UserSchool } from '../../core/auth/user.model';
 import { Institution, matchDistrict } from '../community/institution.model';
 import { formatPhone, isValidPhone } from '../../core/phone';
 import { PhoneField } from '../../shared/phone-field/phone-field';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 interface Invitation {
   name: string;
@@ -30,63 +31,65 @@ interface Invitation {
 
 @Component({
   selector: 'app-complete-registration',
-  imports: [PasswordToggle, FormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, PhoneField, SchoolsField],
+  imports: [CARD_IMPORTS, PasswordToggle, FormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, PhoneField, SchoolsField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <form class="auth-card" (ngSubmit)="submit()">
-          <h1>Završetak registracije</h1>
-          @if (doneMessage(); as message) {
-            <p>{{ message }}</p>
-            <a mat-flat-button routerLink="/prijava">Prijavi se</a>
-          } @else if (invitation(); as data) {
-            <p>Dobro došli, {{ data.name }}. Proverite podatke za nalog <strong>{{ data.email }}</strong> i postavite lozinku.</p>
-            <mat-form-field appearance="outline">
-              <mat-label>Ime i prezime</mat-label>
-              <input matInput name="name" required maxlength="120" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
-            </mat-form-field>
-            <app-phone-field class="mb-4" label="Telefon (nije obavezno)" [(value)]="phone" />
-            <mat-form-field appearance="outline">
-              <mat-label>Status</mat-label>
-              <mat-select name="member_status" [ngModel]="memberStatus()" (ngModelChange)="memberStatus.set($event)">
-                @for (option of statuses; track option) {
-                  <mat-option [value]="option">{{ statusLabels[option] }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            <app-schools-field class="mb-4" [(value)]="schools" (picked)="pickSchool($event)" />
-            <mat-form-field appearance="outline">
-              <mat-label>Opština</mat-label>
-              <input matInput name="municipality" maxlength="120" [ngModel]="municipality()" (ngModelChange)="municipality.set($event)" />
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Okrug</mat-label>
-              <mat-select name="district" [ngModel]="district()" (ngModelChange)="district.set($event)">
-                @for (option of districts; track option) {
-                  <mat-option [value]="option">{{ option }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Lozinka</mat-label>
-              <input #pwc matInput name="password" type="password" required minlength="8" autocomplete="new-password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
-              <app-password-toggle matSuffix [input]="pwc" />
-              <mat-hint>Najmanje 8 znakova</mat-hint>
-            </mat-form-field>
-            <mat-slide-toggle name="directory_consent" [ngModel]="directoryConsent()" (ngModelChange)="directoryConsent.set($event)">Prikaži me u imeniku članova</mat-slide-toggle>
-            <mat-slide-toggle name="surveys_consent" [ngModel]="surveysConsent()" (ngModelChange)="surveysConsent.set($event)">Povremeno me pozovite na stručne ankete</mat-slide-toggle>
-            @if (error(); as message) {
-              <p class="form-error" role="alert">{{ message }}</p>
+        <mat-card class="auth-card" size="lg">
+          <form class="auth-form" (ngSubmit)="submit()">
+            <h1>Završetak registracije</h1>
+            @if (doneMessage(); as message) {
+              <p>{{ message }}</p>
+              <a mat-flat-button routerLink="/prijava">Prijavi se</a>
+            } @else if (invitation(); as data) {
+              <p>Dobro došli, {{ data.name }}. Proverite podatke za nalog <strong>{{ data.email }}</strong> i postavite lozinku.</p>
+              <mat-form-field appearance="outline">
+                <mat-label>Ime i prezime</mat-label>
+                <input matInput name="name" required maxlength="120" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+              </mat-form-field>
+              <app-phone-field class="mb-4" label="Telefon (nije obavezno)" [(value)]="phone" />
+              <mat-form-field appearance="outline">
+                <mat-label>Status</mat-label>
+                <mat-select name="member_status" [ngModel]="memberStatus()" (ngModelChange)="memberStatus.set($event)">
+                  @for (option of statuses; track option) {
+                    <mat-option [value]="option">{{ statusLabels[option] }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <app-schools-field class="mb-4" [(value)]="schools" (picked)="pickSchool($event)" />
+              <mat-form-field appearance="outline">
+                <mat-label>Opština</mat-label>
+                <input matInput name="municipality" maxlength="120" [ngModel]="municipality()" (ngModelChange)="municipality.set($event)" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Okrug</mat-label>
+                <mat-select name="district" [ngModel]="district()" (ngModelChange)="district.set($event)">
+                  @for (option of districts; track option) {
+                    <mat-option [value]="option">{{ option }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Lozinka</mat-label>
+                <input #pwc matInput name="password" type="password" required minlength="8" autocomplete="new-password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+                <app-password-toggle matSuffix [input]="pwc" />
+                <mat-hint>Najmanje 8 znakova</mat-hint>
+              </mat-form-field>
+              <mat-slide-toggle name="directory_consent" [ngModel]="directoryConsent()" (ngModelChange)="directoryConsent.set($event)">Prikaži me u imeniku članova</mat-slide-toggle>
+              <mat-slide-toggle name="surveys_consent" [ngModel]="surveysConsent()" (ngModelChange)="surveysConsent.set($event)">Povremeno me pozovite na stručne ankete</mat-slide-toggle>
+              @if (error(); as message) {
+                <p class="form-error" role="alert">{{ message }}</p>
+              }
+              <button type="submit" mat-flat-button [disabled]="busy() || !name().trim() || password().length < 8">Završi registraciju</button>
+            } @else if (invalid()) {
+              <p class="form-error" role="alert">Poziv je istekao ili je već iskorišćen. Zatražite novi od uredništva ili se prijavite ako već imate lozinku.</p>
+              <a mat-flat-button routerLink="/prijava">Prijava</a>
+            } @else {
+              <p class="muted">Učitavanje poziva…</p>
             }
-            <button type="submit" mat-flat-button [disabled]="busy() || !name().trim() || password().length < 8">Završi registraciju</button>
-          } @else if (invalid()) {
-            <p class="form-error" role="alert">Poziv je istekao ili je već iskorišćen. Zatražite novi od uredništva ili se prijavite ako već imate lozinku.</p>
-            <a mat-flat-button routerLink="/prijava">Prijava</a>
-          } @else {
-            <p class="muted">Učitavanje poziva…</p>
-          }
-        </form>
+          </form>
+        </mat-card>
       </div>
     </section>
   `,

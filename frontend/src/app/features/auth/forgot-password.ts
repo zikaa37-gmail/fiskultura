@@ -6,31 +6,34 @@ import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { AuthService } from '../../core/auth/auth.service';
 import { apiErrorMessage } from '../../core/http/api';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule],
+  imports: [CARD_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()">
-          <h1>Zaboravljena lozinka</h1>
-          @if (sentMessage(); as message) {
-            <p>{{ message }}</p>
-            <a mat-stroked-button routerLink="/prijava" [queryParams]="{ email: form.controls.email.value || null }">Na prijavu</a>
-          } @else {
-            <p class="muted">Upiši mejl naloga i poslaćemo ti link za novu lozinku.</p>
-            <mat-form-field appearance="outline">
-              <mat-label>Mejl</mat-label>
-              <input matInput type="email" formControlName="email" autocomplete="email" />
-            </mat-form-field>
-            @if (error(); as message) {
-              <p class="form-error" role="alert">{{ message }}</p>
+        <mat-card class="auth-card" size="lg">
+          <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+            <h1>Zaboravljena lozinka</h1>
+            @if (sentMessage(); as message) {
+              <p>{{ message }}</p>
+              <a mat-stroked-button routerLink="/prijava" [queryParams]="{ email: form.controls.email.value || null }">Na prijavu</a>
+            } @else {
+              <p class="muted">Upiši mejl naloga i poslaćemo ti link za novu lozinku.</p>
+              <mat-form-field appearance="outline">
+                <mat-label>Mejl</mat-label>
+                <input matInput type="email" formControlName="email" autocomplete="email" />
+              </mat-form-field>
+              @if (error(); as message) {
+                <p class="form-error" role="alert">{{ message }}</p>
+              }
+              <button type="submit" mat-flat-button [disabled]="busy()">Pošalji link</button>
             }
-            <button type="submit" mat-flat-button [disabled]="busy()">Pošalji link</button>
-          }
-        </form>
+          </form>
+        </mat-card>
       </div>
     </section>
   `,

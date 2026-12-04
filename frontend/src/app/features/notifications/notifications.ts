@@ -7,12 +7,13 @@ import { AuthService } from '../../core/auth/auth.service';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { MailPreferences } from './mail-preferences';
 import { Subscription } from './subscription.model';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 type Mode = 'public' | 'link' | 'mine';
 
 @Component({
   selector: 'app-notifications',
-  imports: [RouterLink, MatProgressBarModule, BUTTON_IMPORTS, MailPreferences],
+  imports: [CARD_IMPORTS, RouterLink, MatProgressBarModule, BUTTON_IMPORTS, MailPreferences],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .actions {
@@ -23,7 +24,7 @@ type Mode = 'public' | 'link' | 'mine';
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <div class="auth-card">
+        <mat-card class="auth-card" size="lg">
           <p class="eyebrow">Obaveštenja mejlom</p>
           <h1>{{ mode() === 'public' ? 'Pregled novosti mejlom' : 'Moja obaveštenja' }}</h1>
 
@@ -73,7 +74,7 @@ type Mode = 'public' | 'link' | 'mine';
               </div>
             }
           }
-        </div>
+        </mat-card>
       </div>
     </section>
   `,

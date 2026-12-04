@@ -6,10 +6,11 @@ import { APP_LINKS } from '../../content/portal-content';
 import { regulationTextUrl } from '../../core/content/regulation-links';
 import { Icon } from '../../shared/icon/icon';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-templates',
-  imports: [CHIP_IMPORTS, BUTTON_IMPORTS, RouterLink, Icon],
+  imports: [CARD_IMPORTS, CHIP_IMPORTS, BUTTON_IMPORTS, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -29,26 +30,26 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
         </p>
         <div class="module-grid">
           @for (item of templates; track item.id) {
-            <article class="module" [class]="'accent-' + item.accent">
-              <span class="module-icon"><app-icon [name]="item.icon" [size]="26" /></span>
-              <h3>{{ item.title }}</h3>
-              <p>{{ item.summary }}</p>
-              <mat-chip tone="muted">Word · {{ item.pages }} · {{ version }}</mat-chip>
-              @if (item.references.length) {
-                <p class="small">
-                  Propis:
-                  @for (reference of item.references; track reference.label; let last = $last) {
-                    <a class="inline-link" [href]="referenceUrl(reference.url, reference.article)" target="_blank" rel="noopener">{{ reference.label }}{{ reference.article ? ', čl. ' + reference.article : '' }}</a>{{ last ? '' : '; ' }}
-                  }
-                </p>
-              }
-              @if (item.related; as related) {
-                <a class="inline-link small" [routerLink]="related.route">{{ related.label }}</a>
-              }
-              <a mat-flat-button [href]="'/sabloni/' + item.file" download>
-                <app-icon name="download" [size]="18" /> Preuzmi
-              </a>
-            </article>
+            <mat-card class="module" size="lg" [accent]="item.accent">
+                <span class="module-icon"><app-icon [name]="item.icon" [size]="26" /></span>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.summary }}</p>
+                <mat-chip tone="muted">Word · {{ item.pages }} · {{ version }}</mat-chip>
+                @if (item.references.length) {
+                  <p class="small">
+                    Propis:
+                    @for (reference of item.references; track reference.label; let last = $last) {
+                      <a class="inline-link" [href]="referenceUrl(reference.url, reference.article)" target="_blank" rel="noopener">{{ reference.label }}{{ reference.article ? ', čl. ' + reference.article : '' }}</a>{{ last ? '' : '; ' }}
+                    }
+                  </p>
+                }
+                @if (item.related; as related) {
+                  <a class="inline-link small" [routerLink]="related.route">{{ related.label }}</a>
+                }
+                <a mat-flat-button [href]="'/sabloni/' + item.file" download>
+                  <app-icon name="download" [size]="18" /> Preuzmi
+                </a>
+            </mat-card>
           }
         </div>
       </div>

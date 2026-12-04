@@ -5,10 +5,11 @@ import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { Subscription } from './subscription.model';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-subscription-link',
-  imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule],
+  imports: [CARD_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .actions {
@@ -19,7 +20,7 @@ import { Subscription } from './subscription.model';
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <div class="auth-card">
+        <mat-card class="auth-card" size="lg">
           <p class="eyebrow">Obaveštenja mejlom</p>
           @if (result(); as subscription) {
             <h1>{{ action() === 'confirm' ? 'Prijava je potvrđena' : 'Odjavljeni ste' }}</h1>
@@ -42,7 +43,7 @@ import { Subscription } from './subscription.model';
             <h1>{{ action() === 'confirm' ? 'Potvrđujemo prijavu…' : 'Odjavljujemo…' }}</h1>
             <mat-progress-bar mode="indeterminate" />
           }
-        </div>
+        </mat-card>
       </div>
     </section>
   `,
