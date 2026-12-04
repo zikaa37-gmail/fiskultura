@@ -40,6 +40,8 @@ sličice) — pogledaj te repoe ako nešto ovde nije eksplicitno napisano. Igrao
 dele `features/sports/rules-kit` (stranica, dijalog kartice, napredak, prikaz sličica); novi sport
 daje samo `rules-content.ts`, `rule-picture`, `rule-defs` i omotač sa `RulesSport` (`RULES_SPORT`).
 Plan prelaska na Material po iteracijama: `docs/zadaci.md` #62.
+Zaglavlje je `mat-toolbar` (`TOOLBAR_IMPORTS` iz `theme/ui/toolbar`), admin meni je `mat-sidenav` (`SIDENAV_IMPORTS` i
+`wideScreen()` iz `theme/ui/sidenav`: na desktopu `side` i lepljiv, na telefonu `over` ispod zaglavlja).
 
 ## Working conventions
 
