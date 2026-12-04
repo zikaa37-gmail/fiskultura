@@ -70,8 +70,9 @@ Pravila za svaku iteraciju:
 - [x] B2 Kartice (2–3 dana, po grupama: vesti i tekstovi, moduli i sportovi, imenik i ustanove,
   admin i auth): `mat-card` (`appearance="outlined"`) kroz `theme/ui/card` (`accent` umesto `.accent-*`);
   kartica koja se klikće ostaje `<a>`/`<button>` oko `mat-card`, ne `(click)` na kartici
-- [ ] B3 Zaglavlje i admin meni (2 dana): `mat-toolbar` za `site-header`, `mat-sidenav` (na telefonu
-  `mode="over"`, na desktopu `side`) za mobilni meni i `admin-shell`; provera SSR-a i lepljivog zaglavlja
+- [x] B3 Zaglavlje i admin meni (2 dana): `mat-toolbar` za `site-header`, `mat-sidenav` (na telefonu
+  `mode="over"`, na desktopu `side`) za `admin-shell`; provera SSR-a i lepljivog zaglavlja. Glavni meni na telefonu
+  ostaje padajući ispod zaglavlja (`mat-sidenav` bi tražio omotač oko cele aplikacije, a padajući meni radi dobro)
 - [ ] B4 Liste (1,5 dan): `mat-nav-list` / `mat-list` za notifikacije, poštu, redove u adminu i spisak
   dokumenata u igraonici (`rules-doc`)
 - [ ] B5 Info-tip (0,5–1 dan): popover na `cdk/overlay` (`CdkConnectedOverlay`) umesto ručnog
