@@ -8,10 +8,11 @@ import { formatDate } from '../../core/content/content.model';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { createQuestionForm, QuestionFields, questionPayload } from './question-fields';
 import { LEGAL_DISCLAIMER, OwnQuestion, QUESTION_STATUS_LABELS } from './question.model';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-ask-question',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, QuestionFields],
+  imports: [CARD_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, QuestionFields],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     form {
@@ -41,7 +42,7 @@ import { LEGAL_DISCLAIMER, OwnQuestion, QUESTION_STATUS_LABELS } from './questio
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <div class="auth-card">
+        <mat-card class="auth-card" size="lg">
           <a class="inline-link small" routerLink="/pitanja">← Sva pitanja</a>
           <h1>Postavi pitanje</h1>
           @if (!auth.isAuthenticated()) {
@@ -67,10 +68,10 @@ import { LEGAL_DISCLAIMER, OwnQuestion, QUESTION_STATUS_LABELS } from './questio
             </form>
           }
           <p class="muted small">{{ disclaimer }}</p>
-        </div>
+        </mat-card>
 
         @if (auth.isAuthenticated() && ownQuestions().length) {
-          <div class="auth-card">
+          <mat-card class="auth-card" size="lg">
             <h2>Moja pitanja</h2>
             <ul class="own-list">
               @for (item of ownQuestions(); track item.id) {
@@ -84,7 +85,7 @@ import { LEGAL_DISCLAIMER, OwnQuestion, QUESTION_STATUS_LABELS } from './questio
                 </li>
               }
             </ul>
-          </div>
+          </mat-card>
         }
       </div>
     </section>

@@ -10,12 +10,13 @@ import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { AuthService } from '../../core/auth/auth.service';
 import { Organization } from '../../core/content/content.model';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 const OTHER = 0;
 
 @Component({
   selector: 'app-send-post',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
+  imports: [CARD_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     form {
@@ -26,7 +27,7 @@ const OTHER = 0;
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <div class="auth-card">
+        <mat-card class="auth-card" size="lg">
           <p class="eyebrow">Udruženja</p>
           <h1 class="mb-3">Pošalji objavu</h1>
           <p class="muted mb-4">
@@ -86,7 +87,7 @@ const OTHER = 0;
               <button type="submit" mat-flat-button [disabled]="busy()">Pošalji uredništvu</button>
             </form>
           }
-        </div>
+        </mat-card>
       </div>
     </section>
   `,

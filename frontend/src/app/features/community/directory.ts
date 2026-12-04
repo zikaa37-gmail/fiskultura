@@ -56,7 +56,7 @@ interface Member {
 
         <app-directory-tabs active="kolege">
         @if (consentRequired()) {
-          <div class="auth-card directory-consent">
+          <mat-card class="auth-card directory-consent" size="lg">
             <h2>Imenik vide oni koji su i sami u njemu</h2>
             <p>
               Ako pristaneš, kolege će videti tvoje ime, status, školu, opštinu i okrug. Mejl se ne
@@ -68,7 +68,7 @@ interface Member {
               </button>
               <a mat-stroked-button routerLink="/profil">Na profil</a>
             </div>
-          </div>
+          </mat-card>
         } @else {
           <app-list-filters
             [fields]="fields()"

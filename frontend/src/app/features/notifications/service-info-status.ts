@@ -2,15 +2,16 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { AuthService } from '../../core/auth/auth.service';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-service-info-status',
-  imports: [RouterLink, BUTTON_IMPORTS],
+  imports: [CARD_IMPORTS, RouterLink, BUTTON_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <div class="auth-card">
+        <mat-card class="auth-card" size="lg">
           <h1>Servisne informacije</h1>
           @if (stanje() === 'skola-odjava') {
             <p class="mb-2">Odjava je sačuvana. Na ovu adresu škole više nećemo slati takmičenja ni seminare.</p>
@@ -27,7 +28,7 @@ import { AuthService } from '../../core/auth/auth.service';
               <a mat-flat-button routerLink="/vesti">Pogledaj vesti</a>
             }
           }
-        </div>
+        </mat-card>
       </div>
     </section>
   `,

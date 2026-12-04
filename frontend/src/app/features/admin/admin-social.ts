@@ -19,16 +19,17 @@ import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu'
 import { SOCIAL_STATUS_LABELS, SocialPost, SocialState, SocialStatus } from '../../shared/social-share/social.model';
 import { SocialShareService } from '../../shared/social-share/social-share.service';
 import { CHIP_IMPORTS, ChipTone } from '../../../theme/ui/chip';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 type PostAction = 'instagram' | 'facebook' | 'retry' | 'remove';
 
 @Component({
   selector: 'app-admin-social',
-  imports: [CHIP_IMPORTS, FormsModule, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, Icon, ListHeader, OptionsMenu],
+  imports: [CARD_IMPORTS, CHIP_IMPORTS, FormsModule, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, Icon, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="social-accounts mb-4">
-      <article class="social-account accent-primary">
+      <mat-card class="social-account" size="sm" accent="primary">
         <span class="tint-icon"><app-icon name="instagram" /></span>
         <div class="social-account-main">
           <strong>Instagram</strong>
@@ -49,8 +50,8 @@ type PostAction = 'instagram' | 'facebook' | 'retry' | 'remove';
             <button type="button" mat-flat-button size="sm" [disabled]="busy()" (click)="authorize('instagram')">Poveži</button>
           }
         }
-      </article>
-      <article class="social-account accent-primary">
+      </mat-card>
+      <mat-card class="social-account" size="sm" accent="primary">
         <span class="tint-icon"><app-icon name="facebook" /></span>
         <div class="social-account-main">
           <strong>Facebook stranica</strong>
@@ -67,7 +68,7 @@ type PostAction = 'instagram' | 'facebook' | 'retry' | 'remove';
             <button type="button" mat-flat-button size="sm" [disabled]="busy()" (click)="authorize('facebook')">Poveži</button>
           }
         }
-      </article>
+      </mat-card>
     </div>
 
     @if (auth.isAdmin()) {
@@ -158,14 +159,11 @@ type PostAction = 'instagram' | 'facebook' | 'retry' | 'remove';
       display: grid;
       gap: 8px;
     }
-    .social-account {
+    .mat-mdc-card.social-account {
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 12px;
-      border: 1px solid var(--color-border);
-      border-radius: 12px;
-      background: var(--color-surface);
     }
     .social-account-main {
       display: grid;

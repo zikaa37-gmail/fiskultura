@@ -1075,27 +1075,31 @@ app-sports .module {
 }
 
 .auth-card {
-  display: grid;
-  gap: 8px;
   width: 100%;
   max-width: 480px;
+}
+
+.mat-mdc-card.auth-card {
+  gap: 8px;
+  justify-items: stretch;
   padding: 28px;
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow);
+}
+
+.auth-form {
+  display: contents;
 }
 
 .auth-card h1 {
   font-size: 30px;
 }
 
-.auth-card h2 {
+.mat-mdc-card.auth-card h2 {
   font-size: 22px;
   margin-bottom: 8px;
 }
 
-.auth-card > p {
+.auth-card > p,
+.auth-form > p {
   margin-bottom: 8px;
 }
 
@@ -1989,20 +1993,10 @@ a.org-link:hover {
   gap: 10px;
 }
 
-.outcomes-card {
-  display: grid;
+.mat-mdc-card.outcomes-card {
   gap: 4px;
   min-height: 44px;
   padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.outcomes-card:hover {
-  border-color: var(--color-primary);
 }
 
 .outcomes-card strong {
@@ -2562,16 +2556,13 @@ a.org-link:hover {
   }
 }
 
-.join-cta {
-  display: grid;
+.mat-mdc-card.join-cta {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 12px;
   align-items: start;
+  justify-items: stretch;
   margin-top: 24px;
   padding: 16px;
-  border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--color-border));
-  background: color-mix(in srgb, var(--accent) 8%, var(--color-surface));
 }
 
 .join-cta-text {
@@ -2585,7 +2576,7 @@ a.org-link:hover {
 }
 
 @media (min-width: 640px) {
-  .join-cta {
+  .mat-mdc-card.join-cta {
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
   }
@@ -2724,13 +2715,10 @@ a.org-link:hover {
   color: var(--color-lime-strong);
 }
 
-.gate-card {
-  display: grid;
+.mat-mdc-card.gate-card {
   gap: 12px;
+  justify-items: stretch;
   padding: 20px;
-  border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
 }
 
 .gate-card .profile-links .mat-mdc-button-base {

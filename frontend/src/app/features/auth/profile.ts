@@ -106,102 +106,104 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
           </section>
 
           <div class="profile-grid">
-            <form class="auth-card" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
-              <h2>Podaci</h2>
-              <mat-form-field appearance="outline">
-                <mat-label>Ime i prezime</mat-label>
-                <input matInput formControlName="name" autocomplete="name" />
-              </mat-form-field>
-              <div class="form-row">
+            <mat-card class="auth-card" size="lg">
+              <form class="auth-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+                <h2>Podaci</h2>
                 <mat-form-field appearance="outline">
-                  <mat-label>Ja sam</mat-label>
-                  <mat-select formControlName="member_status">
-                    <mat-option value="">—</mat-option>
-                    @for (status of statuses; track status) {
-                      <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
-                    }
-                  </mat-select>
+                  <mat-label>Ime i prezime</mat-label>
+                  <input matInput formControlName="name" autocomplete="name" />
                 </mat-form-field>
-              </div>
-              <app-schools-field class="mb-4" [value]="schools()" (valueChange)="schools.set($event); profileForm.markAsDirty()" (picked)="pickSchool($event)" />
-              <div class="form-row">
-                <mat-form-field appearance="outline">
-                  <mat-label>Opština / grad</mat-label>
-                  <input matInput formControlName="municipality" />
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>Okrug</mat-label>
-                  <mat-select formControlName="district">
-                    <mat-option value="">—</mat-option>
-                    @for (district of districts; track district) {
-                      <mat-option [value]="district">{{ district }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
-
-              @if (auth.isStaff()) {
-                <h3 class="mb-1">Potpis autora</h3>
-                <p class="small muted mb-2">Ide ispod imena na svakom tvom tekstu.</p>
-                <mat-form-field subscriptSizing="dynamic" appearance="outline">
-                  <mat-label>Zvanje, specijalnost i mesto</mat-label>
-                  <input matInput formControlName="byline" maxlength="160" placeholder="npr. profesor FV, instruktor skijanja, Kopaonik" />
-                  <mat-hint>Obavezno pre slanja teksta uredniku.</mat-hint>
-                </mat-form-field>
-                <mat-form-field subscriptSizing="dynamic" appearance="outline" class="mb-4">
-                  <mat-label>Kratka biografija (nije obavezno)</mat-label>
-                  <textarea matInput formControlName="bio" rows="3" maxlength="1000"></textarea>
-                  <mat-hint>Gde radiš, šta si završio i koje licence ili zvanja imaš.</mat-hint>
-                </mat-form-field>
-              }
-
-              <h3 class="mb-1">Saglasnosti</h3>
-              <p class="small muted mb-2">
-                Svaku možeš da isključiš kad hoćeš. Bez saglasnosti tvoji podaci ostaju samo
-                uredništvu.
-              </p>
-              <mat-slide-toggle formControlName="directory_consent">
-                Prikaži me u imeniku struke
-                <span class="small muted consent-note"
-                  >Ime, status, škola, opština i okrug, vidljivo samo članovima koji su i sami u
-                  imeniku. Mejl se ne prikazuje.</span
-                >
-              </mat-slide-toggle>
-              <mat-slide-toggle formControlName="surveys_consent">
-                Pozivaj me na ankete i inicijative struke
-                <span class="small muted consent-note"
-                  >Povremeni mejl kad struka treba da kaže svoje mišljenje.</span
-                >
-              </mat-slide-toggle>
-              <mat-slide-toggle formControlName="newsletter">
-                Šalji mi pregled novosti
-                <span class="small muted consent-note"
-                  >Dva puta mesečno: seminari, takmičenja, vesti iz prosvete i tekstovi kolega, sa linkovima na portal.</span
-                >
-              </mat-slide-toggle>
-              <mat-slide-toggle formControlName="service_info">
-                Šalji mi servisne informacije
-                <span class="small muted consent-note"
-                  >Mejl čim objavimo takmičenje, seminar ili konkurs za vaš nivo škole i okrug, da ništa ne propustite.</span
-                >
-              </mat-slide-toggle>
-              @if (schoolIds().length) {
-                <div class="mb-3">
-                  <h3 class="mb-1">Mejl škole za servisne informacije</h3>
-                  <p class="small muted mb-2">
-                    Takmičenja i seminari idu i školama, na mejl sekretarijata, za aktiv fizičkog. Ako škola nema mejl kod nas,
-                    upišite ga.
-                  </p>
-                  @for (id of schoolIds(); track id) {
-                    <app-school-email-row class="mb-2" [institutionId]="id" />
-                  }
+                <div class="form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Ja sam</mat-label>
+                    <mat-select formControlName="member_status">
+                      <mat-option value="">—</mat-option>
+                      @for (status of statuses; track status) {
+                        <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
                 </div>
-              }
-              <button type="submit" mat-flat-button [disabled]="busy()">Sačuvaj podatke</button>
-            </form>
+                <app-schools-field class="mb-4" [value]="schools()" (valueChange)="schools.set($event); profileForm.markAsDirty()" (picked)="pickSchool($event)" />
+                <div class="form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Opština / grad</mat-label>
+                    <input matInput formControlName="municipality" />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Okrug</mat-label>
+                    <mat-select formControlName="district">
+                      <mat-option value="">—</mat-option>
+                      @for (district of districts; track district) {
+                        <mat-option [value]="district">{{ district }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+
+                @if (auth.isStaff()) {
+                  <h3 class="mb-1">Potpis autora</h3>
+                  <p class="small muted mb-2">Ide ispod imena na svakom tvom tekstu.</p>
+                  <mat-form-field subscriptSizing="dynamic" appearance="outline">
+                    <mat-label>Zvanje, specijalnost i mesto</mat-label>
+                    <input matInput formControlName="byline" maxlength="160" placeholder="npr. profesor FV, instruktor skijanja, Kopaonik" />
+                    <mat-hint>Obavezno pre slanja teksta uredniku.</mat-hint>
+                  </mat-form-field>
+                  <mat-form-field subscriptSizing="dynamic" appearance="outline" class="mb-4">
+                    <mat-label>Kratka biografija (nije obavezno)</mat-label>
+                    <textarea matInput formControlName="bio" rows="3" maxlength="1000"></textarea>
+                    <mat-hint>Gde radiš, šta si završio i koje licence ili zvanja imaš.</mat-hint>
+                  </mat-form-field>
+                }
+
+                <h3 class="mb-1">Saglasnosti</h3>
+                <p class="small muted mb-2">
+                  Svaku možeš da isključiš kad hoćeš. Bez saglasnosti tvoji podaci ostaju samo
+                  uredništvu.
+                </p>
+                <mat-slide-toggle formControlName="directory_consent">
+                  Prikaži me u imeniku struke
+                  <span class="small muted consent-note"
+                    >Ime, status, škola, opština i okrug, vidljivo samo članovima koji su i sami u
+                    imeniku. Mejl se ne prikazuje.</span
+                  >
+                </mat-slide-toggle>
+                <mat-slide-toggle formControlName="surveys_consent">
+                  Pozivaj me na ankete i inicijative struke
+                  <span class="small muted consent-note"
+                    >Povremeni mejl kad struka treba da kaže svoje mišljenje.</span
+                  >
+                </mat-slide-toggle>
+                <mat-slide-toggle formControlName="newsletter">
+                  Šalji mi pregled novosti
+                  <span class="small muted consent-note"
+                    >Dva puta mesečno: seminari, takmičenja, vesti iz prosvete i tekstovi kolega, sa linkovima na portal.</span
+                  >
+                </mat-slide-toggle>
+                <mat-slide-toggle formControlName="service_info">
+                  Šalji mi servisne informacije
+                  <span class="small muted consent-note"
+                    >Mejl čim objavimo takmičenje, seminar ili konkurs za vaš nivo škole i okrug, da ništa ne propustite.</span
+                  >
+                </mat-slide-toggle>
+                @if (schoolIds().length) {
+                  <div class="mb-3">
+                    <h3 class="mb-1">Mejl škole za servisne informacije</h3>
+                    <p class="small muted mb-2">
+                      Takmičenja i seminari idu i školama, na mejl sekretarijata, za aktiv fizičkog. Ako škola nema mejl kod nas,
+                      upišite ga.
+                    </p>
+                    @for (id of schoolIds(); track id) {
+                      <app-school-email-row class="mb-2" [institutionId]="id" />
+                    }
+                  </div>
+                }
+                <button type="submit" mat-flat-button [disabled]="busy()">Sačuvaj podatke</button>
+              </form>
+            </mat-card>
 
             <div class="profile-side">
-              <div class="auth-card">
+              <mat-card class="auth-card" size="lg">
                 <h2>Izgled</h2>
                 <p class="small muted mb-2">
                   Tema važi na ovom uređaju. „Kao uređaj” prati svetli ili tamni režim telefona i
@@ -234,26 +236,28 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
                     <mat-button-toggle [value]="option.value"><span translate="no">{{ option.label }}</span></mat-button-toggle>
                   }
                 </mat-button-toggle-group>
-              </div>
+              </mat-card>
 
-              <form class="auth-card" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
-                <h2>Promena lozinke</h2>
-                <mat-form-field appearance="outline">
-                  <mat-label>Trenutna lozinka</mat-label>
-                  <input #pw1 matInput type="password" formControlName="current" autocomplete="current-password" />
-                  <app-password-toggle matSuffix [input]="pw1" />
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label>Nova lozinka</mat-label>
-                  <input #pw2 matInput type="password" formControlName="password" autocomplete="new-password" />
-                  <app-password-toggle matSuffix [input]="pw2" /><mat-hint>Najmanje 8 znakova</mat-hint>
-                </mat-form-field>
-                <button type="submit" mat-stroked-button [disabled]="busy()">
-                  Promeni lozinku
-                </button>
-              </form>
+              <mat-card class="auth-card" size="lg">
+                <form class="auth-form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+                  <h2>Promena lozinke</h2>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Trenutna lozinka</mat-label>
+                    <input #pw1 matInput type="password" formControlName="current" autocomplete="current-password" />
+                    <app-password-toggle matSuffix [input]="pw1" />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Nova lozinka</mat-label>
+                    <input #pw2 matInput type="password" formControlName="password" autocomplete="new-password" />
+                    <app-password-toggle matSuffix [input]="pw2" /><mat-hint>Najmanje 8 znakova</mat-hint>
+                  </mat-form-field>
+                  <button type="submit" mat-stroked-button [disabled]="busy()">
+                    Promeni lozinku
+                  </button>
+                </form>
+              </mat-card>
 
-              <div class="auth-card">
+              <mat-card class="auth-card" size="lg">
                 <h2>Nalog i podaci</h2>
                 <p class="small muted">
                   Ako si se prijavio na tuđem računaru, odjavi se sa svih uređaja.
@@ -294,7 +298,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
                     </button>
                   </form>
                 </details>
-              </div>
+              </mat-card>
             </div>
           </div>
         }

@@ -8,38 +8,41 @@ import { MatInputModule } from '@angular/material/input';
 import { AuthService } from '../../core/auth/auth.service';
 import { apiErrorMessage } from '../../core/http/api';
 import { NotificationService } from '../../core/notification.service';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-login',
-  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule],
+  imports: [CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
       <div class="container auth-wrap">
-        <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()">
-          <h1>Prijava</h1>
-          <p class="muted">Prijavi se da pratiš vesti i udruženja i dobijaš obaveštenja.</p>
-          <mat-form-field appearance="outline">
-            <mat-label>Mejl</mat-label>
-            <input matInput type="email" formControlName="email" autocomplete="email" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Lozinka</mat-label>
-            <input #pw1 matInput type="password" formControlName="password" autocomplete="current-password" />
-            <app-password-toggle matSuffix [input]="pw1" />
-          </mat-form-field>
-          @if (error(); as message) {
-            <p class="form-error" role="alert">{{ message }}</p>
-          }
-          @if (unverified()) {
-            <button type="button" mat-button (click)="resend()">Pošalji ponovo link za potvrdu</button>
-          }
-          <button type="submit" mat-flat-button [disabled]="busy()">Prijavi se</button>
-          <div class="auth-links">
-            <a class="inline-link" routerLink="/zaboravljena-lozinka" [queryParams]="{ email: form.controls.email.value || null }">Zaboravljena lozinka</a>
-            <a class="inline-link" routerLink="/registracija">Napravi nalog</a>
-          </div>
-        </form>
+        <mat-card class="auth-card" size="lg">
+          <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+            <h1>Prijava</h1>
+            <p class="muted">Prijavi se da pratiš vesti i udruženja i dobijaš obaveštenja.</p>
+            <mat-form-field appearance="outline">
+              <mat-label>Mejl</mat-label>
+              <input matInput type="email" formControlName="email" autocomplete="email" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Lozinka</mat-label>
+              <input #pw1 matInput type="password" formControlName="password" autocomplete="current-password" />
+              <app-password-toggle matSuffix [input]="pw1" />
+            </mat-form-field>
+            @if (error(); as message) {
+              <p class="form-error" role="alert">{{ message }}</p>
+            }
+            @if (unverified()) {
+              <button type="button" mat-button (click)="resend()">Pošalji ponovo link za potvrdu</button>
+            }
+            <button type="submit" mat-flat-button [disabled]="busy()">Prijavi se</button>
+            <div class="auth-links">
+              <a class="inline-link" routerLink="/zaboravljena-lozinka" [queryParams]="{ email: form.controls.email.value || null }">Zaboravljena lozinka</a>
+              <a class="inline-link" routerLink="/registracija">Napravi nalog</a>
+            </div>
+          </form>
+        </mat-card>
       </div>
     </section>
   `,
