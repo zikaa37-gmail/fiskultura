@@ -24,6 +24,7 @@ import {
 import { Icon } from '../../shared/icon/icon';
 import { ContactGuideDialogService } from './contact-guide-dialog';
 import { DirectoryTabs } from './directory-tabs';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-public-institutions',
@@ -35,7 +36,7 @@ import { DirectoryTabs } from './directory-tabs';
       padding-left: 22px;
     }
   `,
-  imports: [Icon, DirectoryTabs],
+  imports: [CARD_IMPORTS, Icon, DirectoryTabs],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section section-compact">
@@ -50,15 +51,17 @@ import { DirectoryTabs } from './directory-tabs';
           <div class="contact-grid mb-5">
             @for (guide of guides; track guide.id) {
               <button
+                appCardLink
                 type="button"
-                [class]="'contact-card accent-' + guide.accent"
                 (click)="openGuide(guide)"
               >
-                <span class="contact-card-head">
-                  <span class="tint-icon"><app-icon [name]="guide.icon" [size]="18" /></span>
-                  <strong>{{ guide.title }}</strong>
-                </span>
-                <span class="small">{{ guide.short }}</span>
+                <mat-card class="contact-card" size="sm" tint edge="left" [accent]="guide.accent">
+                  <span class="contact-card-head">
+                    <span class="tint-icon"><app-icon [name]="guide.icon" [size]="18" /></span>
+                    <strong>{{ guide.title }}</strong>
+                  </span>
+                  <span class="small">{{ guide.short }}</span>
+                </mat-card>
               </button>
             }
           </div>
@@ -69,15 +72,17 @@ import { DirectoryTabs } from './directory-tabs';
           <div class="contact-grid mb-5">
             @for (institution of contacts; track institution.id) {
               <button
+                appCardLink
                 type="button"
-                [class]="'contact-card accent-' + institution.accent"
                 (click)="openInstitution(institution)"
               >
-                <span class="contact-card-head">
-                  <span class="tint-icon"><app-icon [name]="institution.icon" [size]="18" /></span>
-                  <strong>{{ institution.name }}</strong>
-                </span>
-                <span class="small">{{ institution.when }}</span>
+                <mat-card class="contact-card" size="sm" tint edge="left" [accent]="institution.accent">
+                  <span class="contact-card-head">
+                    <span class="tint-icon"><app-icon [name]="institution.icon" [size]="18" /></span>
+                    <strong>{{ institution.name }}</strong>
+                  </span>
+                  <span class="small">{{ institution.when }}</span>
+                </mat-card>
               </button>
             }
           </div>
@@ -110,15 +115,17 @@ import { DirectoryTabs } from './directory-tabs';
           <div class="contact-grid mb-5">
             @for (institution of sport; track institution.id) {
               <button
+                appCardLink
                 type="button"
-                [class]="'contact-card accent-' + institution.accent"
                 (click)="openInstitution(institution)"
               >
-                <span class="contact-card-head">
-                  <span class="tint-icon"><app-icon [name]="institution.icon" [size]="18" /></span>
-                  <strong>{{ institution.name }}</strong>
-                </span>
-                <span class="small">{{ institution.when }}</span>
+                <mat-card class="contact-card" size="sm" tint edge="left" [accent]="institution.accent">
+                  <span class="contact-card-head">
+                    <span class="tint-icon"><app-icon [name]="institution.icon" [size]="18" /></span>
+                    <strong>{{ institution.name }}</strong>
+                  </span>
+                  <span class="small">{{ institution.when }}</span>
+                </mat-card>
               </button>
             }
           </div>
@@ -130,15 +137,17 @@ import { DirectoryTabs } from './directory-tabs';
           <div class="contact-grid">
             @for (institution of inspections; track institution.id) {
               <button
+                appCardLink
                 type="button"
-                [class]="'contact-card accent-' + institution.accent"
                 (click)="openInstitution(institution)"
               >
-                <span class="contact-card-head">
-                  <span class="tint-icon"><app-icon [name]="institution.icon" [size]="18" /></span>
-                  <strong>{{ institution.name }}</strong>
-                </span>
-                <span class="small">{{ institution.when }}</span>
+                <mat-card class="contact-card" size="sm" tint edge="left" [accent]="institution.accent">
+                  <span class="contact-card-head">
+                    <span class="tint-icon"><app-icon [name]="institution.icon" [size]="18" /></span>
+                    <strong>{{ institution.name }}</strong>
+                  </span>
+                  <span class="small">{{ institution.when }}</span>
+                </mat-card>
               </button>
             }
           </div>

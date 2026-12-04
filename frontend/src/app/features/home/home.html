@@ -41,10 +41,12 @@
     </div>
     <div class="rule-topic-grid">
       @for (topic of ruleTopics; track topic.slug) {
-        <a class="rule-topic-card" [class]="'rule-topic-card accent-' + topic.accent" [routerLink]="['/propisi', topic.slug]">
-          <span class="tint-icon"><app-icon [name]="topic.icon" [size]="18" /></span>
-          <strong>{{ topic.cardTitle }}</strong>
-          <span class="small">{{ topic.card }}</span>
+        <a appCardLink [routerLink]="['/propisi', topic.slug]">
+          <mat-card class="rule-topic-card" size="sm" tint [accent]="topic.accent">
+            <span class="tint-icon"><app-icon [name]="topic.icon" [size]="18" /></span>
+            <strong>{{ topic.cardTitle }}</strong>
+            <span class="small">{{ topic.card }}</span>
+          </mat-card>
         </a>
       }
     </div>

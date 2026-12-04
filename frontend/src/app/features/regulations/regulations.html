@@ -40,31 +40,36 @@
             <div class="rule-topic-grid">
               @for (topic of topics; track topic.slug) {
                 <a
-                  class="rule-topic-card"
-                  [class]="'rule-topic-card accent-' + topic.accent"
+                  appCardLink
                   [routerLink]="['/propisi', topic.slug]"
                 >
-                  <span class="tint-icon"><app-icon [name]="topic.icon" [size]="18" /></span>
-                  <strong>{{ topic.cardTitle }}</strong>
-                  <span class="small">{{ topic.short }}</span>
-                  @if (topic.change) {
-                    <span class="rule-topic-change">menja se {{ topic.change }}</span>
-                  }
+                  <mat-card class="rule-topic-card" size="sm" tint [accent]="topic.accent">
+                    <span class="tint-icon"><app-icon [name]="topic.icon" [size]="18" /></span>
+                    <strong>{{ topic.cardTitle }}</strong>
+                    <span class="small">{{ topic.short }}</span>
+                    @if (topic.change) {
+                      <span class="rule-topic-change">menja se {{ topic.change }}</span>
+                    }
+                  </mat-card>
                 </a>
               }
-              <a class="rule-topic-card accent-lime" routerLink="/ishodi">
-                <span class="tint-icon"><app-icon name="checklist" [size]="18" /></span>
-                <strong>Ishodi po razredima</strong>
-                <span class="small">Ishodi, teme i fond za 1–8. razred i srednju školu</span>
+              <a appCardLink routerLink="/ishodi">
+                <mat-card class="rule-topic-card" size="sm" tint accent="lime">
+                  <span class="tint-icon"><app-icon name="checklist" [size]="18" /></span>
+                  <strong>Ishodi po razredima</strong>
+                  <span class="small">Ishodi, teme i fond za 1–8. razred i srednju školu</span>
+                </mat-card>
               </a>
               <a
-                class="rule-topic-card accent-orange"
+                appCardLink
                 [routerLink]="[]"
                 [queryParams]="{ tab: 'kontakti' }"
               >
-                <span class="tint-icon"><app-icon name="mail" [size]="18" /></span>
-                <strong>Kome se obratiti</strong>
-                <span class="small">Ministarstvo, inspekcija, školske uprave, ZUOV</span>
+                <mat-card class="rule-topic-card" size="sm" tint accent="orange">
+                  <span class="tint-icon"><app-icon name="mail" [size]="18" /></span>
+                  <strong>Kome se obratiti</strong>
+                  <span class="small">Ministarstvo, inspekcija, školske uprave, ZUOV</span>
+                </mat-card>
               </a>
             </div>
           </section>
@@ -160,16 +165,17 @@
           <div class="contact-grid">
             @for (institution of contacts; track institution.id) {
               <button
+                appCardLink
                 type="button"
-                class="contact-card"
-                [class]="'contact-card accent-' + institution.accent"
                 (click)="openInstitution(institution)"
               >
-                <span class="contact-card-head">
-                  <span class="tint-icon"><app-icon [name]="institution.icon" [size]="18" /></span>
-                  <strong>{{ institution.name }}</strong>
-                </span>
-                <span class="small">{{ institution.when }}</span>
+                <mat-card class="contact-card" size="sm" tint edge="left" [accent]="institution.accent">
+                  <span class="contact-card-head">
+                    <span class="tint-icon"><app-icon [name]="institution.icon" [size]="18" /></span>
+                    <strong>{{ institution.name }}</strong>
+                  </span>
+                  <span class="small">{{ institution.when }}</span>
+                </mat-card>
               </button>
             }
           </div>

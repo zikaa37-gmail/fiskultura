@@ -25,6 +25,7 @@ import { Pagination } from '../../shared/pagination/pagination';
 import { DirectoryTabs } from './directory-tabs';
 import { MemberPlacesStore } from './member-places.store';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 interface Member {
   id: number;
@@ -38,7 +39,7 @@ interface Member {
 
 @Component({
   selector: 'app-directory',
-  imports: [CHIP_IMPORTS, 
+  imports: [CARD_IMPORTS, CHIP_IMPORTS, 
     Pagination,
     RouterLink,
     BUTTON_IMPORTS,
@@ -91,27 +92,27 @@ interface Member {
           />
           <div class="directory-grid">
             @for (member of items(); track member.id) {
-              <article class="directory-card">
-                <strong>{{ member.name }}</strong>
-                @if (member.member_status) {
-                  <mat-chip tone="muted">{{ statusLabels[member.member_status] }}</mat-chip>
-                }
-                @for (school of member.schools; track $index) {
-                  <span class="small member-school">
-                    {{ school.name }}
-                    @if (school.share < 100) {
-                      <span class="share-label" [title]="'Angažovanje u ovoj školi: ' + school.share + '%'">{{ school.share }}%</span>
-                    }
-                  </span>
-                } @empty {
-                  @if (member.school) {
-                    <span class="small">{{ member.school }}</span>
+              <mat-card class="directory-card" size="sm">
+                  <strong>{{ member.name }}</strong>
+                  @if (member.member_status) {
+                    <mat-chip tone="muted">{{ statusLabels[member.member_status] }}</mat-chip>
                   }
-                }
-                @if (member.municipality || member.district) {
-                  <span class="small muted">{{ place(member) }}</span>
-                }
-              </article>
+                  @for (school of member.schools; track $index) {
+                    <span class="small member-school">
+                      {{ school.name }}
+                      @if (school.share < 100) {
+                        <span class="share-label" [title]="'Angažovanje u ovoj školi: ' + school.share + '%'">{{ school.share }}%</span>
+                      }
+                    </span>
+                  } @empty {
+                    @if (member.school) {
+                      <span class="small">{{ member.school }}</span>
+                    }
+                  }
+                  @if (member.municipality || member.district) {
+                    <span class="small muted">{{ place(member) }}</span>
+                  }
+              </mat-card>
             } @empty {
               @if (!resource.isLoading() && meta()) {
                 <p class="muted">Nema kolega za izabrane filtere.</p>

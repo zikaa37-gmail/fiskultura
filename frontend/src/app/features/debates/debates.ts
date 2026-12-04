@@ -13,11 +13,12 @@ import { QaTabs } from '../questions/qa-tabs';
 import { Debate, DEBATE_STATUS_LABELS } from './debate.model';
 import { debateShare } from '../../shared/social-share/share-data';
 import { ShareMenu } from '../../shared/social-share/share-menu';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-debates',
-  imports: [CHIP_IMPORTS, RouterLink, MatProgressBarModule, ListFilters, ListHeader, Icon, QaTabs, ScrollArea, ShareMenu],
+  imports: [CARD_IMPORTS, CHIP_IMPORTS, RouterLink, MatProgressBarModule, ListFilters, ListHeader, Icon, QaTabs, ScrollArea, ShareMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section qa-section">
@@ -51,7 +52,7 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
             <app-scroll-area label="Teme" [fill]="true" [resetOn]="filters.values()">
             <div class="qa-list">
               @for (item of items(); track item.id) {
-                <article class="qa-card">
+                <mat-card class="qa-card">
                   <div class="post-head">
                     <span class="post-meta">
                       <mat-chip [tone]="item.status === 'open' ? 'ok' : 'muted'">{{ statusLabels[item.status] }}</mat-chip>
@@ -70,7 +71,7 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
                     <p class="muted debate-excerpt">{{ item.description }}</p>
                   }
                   <span class="small muted">Moderator: {{ item.moderator?.name ?? 'još nije dodeljen' }}</span>
-                </article>
+                </mat-card>
               } @empty {
                 @if (!resource.isLoading()) {
                   <div class="empty-state">

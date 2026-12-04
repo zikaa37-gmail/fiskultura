@@ -32,10 +32,11 @@ import { Institution, matchDistrict } from '../community/institution.model';
 import { NotificationsDialogService } from '../notifications/notifications-dialog';
 import { Subscription } from '../notifications/subscription.model';
 import { AskQuestionDialogService } from '../questions/ask-question-dialog';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-profile',
-  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
+  imports: [CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -55,40 +56,50 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
           <section class="mb-5" aria-labelledby="profile-community">
             <h2 id="profile-community" class="mb-3">Struka</h2>
             <div class="rule-topic-grid">
-              <a class="rule-topic-card accent-lime" routerLink="/imenik">
-                <span class="tint-icon"><app-icon name="people" [size]="18" /></span>
-                <strong>Imenik</strong>
-                <span class="small">{{
-                  user.directory_consent
-                    ? 'Ti si u imeniku. Pronađi kolege iz okruga i škole.'
-                    : 'Pronađi kolege iz okruga, sa fakulteta i iz škole.'
-                }}</span>
+              <a appCardLink routerLink="/imenik">
+                <mat-card class="rule-topic-card" size="sm" tint accent="lime">
+                  <span class="tint-icon"><app-icon name="people" [size]="18" /></span>
+                  <strong>Imenik</strong>
+                  <span class="small">{{
+                    user.directory_consent
+                      ? 'Ti si u imeniku. Pronađi kolege iz okruga i škole.'
+                      : 'Pronađi kolege iz okruga, sa fakulteta i iz škole.'
+                  }}</span>
+                </mat-card>
               </a>
               <button
+                appCardLink
                 type="button"
-                class="rule-topic-card accent-orange"
                 (click)="openNotifications()"
               >
-                <span class="tint-icon"><app-icon name="mail" [size]="18" /></span>
-                <strong>Moja obaveštenja</strong>
-                <span class="small">{{ subscriptionText() }}</span>
+                <mat-card class="rule-topic-card" size="sm" tint accent="orange">
+                  <span class="tint-icon"><app-icon name="mail" [size]="18" /></span>
+                  <strong>Moja obaveštenja</strong>
+                  <span class="small">{{ subscriptionText() }}</span>
+                </mat-card>
               </button>
-              <button type="button" class="rule-topic-card accent-violet" (click)="askQuestion()">
-                <span class="tint-icon"><app-icon name="help" [size]="18" /></span>
-                <strong>Postavi pitanje</strong>
-                <span class="small">Urednik odgovara uz poziv na propis.</span>
+              <button appCardLink type="button" (click)="askQuestion()">
+                <mat-card class="rule-topic-card" size="sm" tint accent="violet">
+                  <span class="tint-icon"><app-icon name="help" [size]="18" /></span>
+                  <strong>Postavi pitanje</strong>
+                  <span class="small">Urednik odgovara uz poziv na propis.</span>
+                </mat-card>
               </button>
               @if (auth.isStaff()) {
-                <a class="rule-topic-card accent-sky" routerLink="/admin">
-                  <span class="tint-icon"><app-icon name="clipboard" [size]="18" /></span>
-                  <strong>Admin</strong>
-                  <span class="small">Vesti, pitanja, udruženja i članovi.</span>
+                <a appCardLink routerLink="/admin">
+                  <mat-card class="rule-topic-card" size="sm" tint accent="sky">
+                    <span class="tint-icon"><app-icon name="clipboard" [size]="18" /></span>
+                    <strong>Admin</strong>
+                    <span class="small">Vesti, pitanja, udruženja i članovi.</span>
+                  </mat-card>
                 </a>
               } @else {
-                <a class="rule-topic-card accent-sky" routerLink="/pitanja/postavi">
-                  <span class="tint-icon"><app-icon name="checklist" [size]="18" /></span>
-                  <strong>Moja pitanja</strong>
-                  <span class="small">Šta si pitao i da li je odgovor objavljen.</span>
+                <a appCardLink routerLink="/pitanja/postavi">
+                  <mat-card class="rule-topic-card" size="sm" tint accent="sky">
+                    <span class="tint-icon"><app-icon name="checklist" [size]="18" /></span>
+                    <strong>Moja pitanja</strong>
+                    <span class="small">Šta si pitao i da li je odgovor objavljen.</span>
+                  </mat-card>
                 </a>
               }
             </div>

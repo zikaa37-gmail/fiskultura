@@ -4,10 +4,11 @@ import { formatDate } from '../../core/content/content.model';
 import { NEW_TEACHERS_CHECKED_AT, START_RULES, START_STEPS, startRuleUrl } from '../../content/new-teachers';
 import { Icon } from '../../shared/icon/icon';
 import { JoinCta } from '../../shared/join-cta/join-cta';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-new-teachers',
-  imports: [RouterLink, Icon, JoinCta],
+  imports: [CARD_IMPORTS, RouterLink, Icon, JoinCta],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -42,10 +43,12 @@ import { JoinCta } from '../../shared/join-cta/join-cta';
           <h2 id="start-steps" class="mb-3">Gde šta nalaziš</h2>
           <div class="rule-topic-grid">
             @for (step of steps; track step.title) {
-              <a [class]="'rule-topic-card accent-' + step.accent" [routerLink]="step.link" [queryParams]="step.queryParams">
-                <span class="tint-icon"><app-icon [name]="step.icon" [size]="18" /></span>
-                <strong>{{ step.title }}</strong>
-                <span class="small">{{ step.text }}</span>
+              <a appCardLink [routerLink]="step.link" [queryParams]="step.queryParams">
+                <mat-card class="rule-topic-card" size="sm" tint [accent]="step.accent">
+                  <span class="tint-icon"><app-icon [name]="step.icon" [size]="18" /></span>
+                  <strong>{{ step.title }}</strong>
+                  <span class="small">{{ step.text }}</span>
+                </mat-card>
               </a>
             }
           </div>

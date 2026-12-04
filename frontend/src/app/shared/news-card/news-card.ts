@@ -12,6 +12,7 @@ import { MenuOption, OptionsMenu } from '../options-menu/options-menu';
 import { newsShare } from '../social-share/share-data';
 import { SocialShareService } from '../social-share/social-share.service';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 export interface NewsCardState {
   label: string;
@@ -20,53 +21,54 @@ export interface NewsCardState {
 
 @Component({
   selector: 'app-news-card',
-  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, Icon, OptionsMenu],
+  imports: [CARD_IMPORTS, CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, Icon, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'post', '[class.post-featured]': 'news().featured' },
   template: `
     @let item = news();
-    <div class="post-head">
-      <span class="post-meta">
-        @if (state(); as current) {
-          <mat-chip [tone]="current.tone">{{ current.label }}</mat-chip>
+    <mat-card class="post" [class.post-featured]="item.featured">
+      <div class="post-head">
+        <span class="post-meta">
+          @if (state(); as current) {
+            <mat-chip [tone]="current.tone">{{ current.label }}</mat-chip>
+          }
+          @if (social(); as current) {
+            <mat-chip [tone]="current.tone">{{ current.label }}</mat-chip>
+          }
+          @if (item.featured) {
+            <span class="featured-label"><app-icon name="star" [size]="14" /> Istaknuto</span>
+          }
+          @if (date()) {
+            <span>{{ date() }}</span>
+          }
+          <span class="post-category">{{ categoryLabels[item.category] }}</span>
+        </span>
+        @if (options().length) {
+          <app-options-menu [options]="options()" [label]="'Opcije za: ' + item.title" (selected)="select($event)" />
         }
-        @if (social(); as current) {
-          <mat-chip [tone]="current.tone">{{ current.label }}</mat-chip>
+      </div>
+      @if (editLink(); as link) {
+        <h3><a class="post-title" [routerLink]="link">{{ item.title }}</a></h3>
+      } @else {
+        <h3><a class="post-title" [attr.href]="'/vesti/' + item.slug" (click)="open($event)">{{ item.title }}</a></h3>
+      }
+      <p class="muted">{{ item.summary }}</p>
+      <div class="source-row">
+        @if (item.organization; as organization) {
+          <a class="source-chip" [routerLink]="['/udruzenja', organization.slug]" [title]="organization.name">{{ label(organization) }}</a>
         }
-        @if (item.featured) {
-          <span class="featured-label"><app-icon name="star" [size]="14" /> Istaknuto</span>
+        @if (item.source.url; as url) {
+          <a class="inline-link small" [href]="url" target="_blank" rel="noopener">
+            Preuzeto sa: {{ item.source.type ? sourceLabels[item.source.type] : 'izvor' }} →
+          </a>
         }
-        @if (date()) {
-          <span>{{ date() }}</span>
+        @if (shareButton()) {
+          <button type="button" mat-stroked-button theme="tertiary" size="sm" (click)="share()">Objavi na mreže</button>
         }
-        <span class="post-category">{{ categoryLabels[item.category] }}</span>
-      </span>
-      @if (options().length) {
-        <app-options-menu [options]="options()" [label]="'Opcije za: ' + item.title" (selected)="select($event)" />
-      }
-    </div>
-    @if (editLink(); as link) {
-      <h3><a class="post-title" [routerLink]="link">{{ item.title }}</a></h3>
-    } @else {
-      <h3><a class="post-title" [attr.href]="'/vesti/' + item.slug" (click)="open($event)">{{ item.title }}</a></h3>
-    }
-    <p class="muted">{{ item.summary }}</p>
-    <div class="source-row">
-      @if (item.organization; as organization) {
-        <a class="source-chip" [routerLink]="['/udruzenja', organization.slug]" [title]="organization.name">{{ label(organization) }}</a>
-      }
-      @if (item.source.url; as url) {
-        <a class="inline-link small" [href]="url" target="_blank" rel="noopener">
-          Preuzeto sa: {{ item.source.type ? sourceLabels[item.source.type] : 'izvor' }} →
-        </a>
-      }
-      @if (shareButton()) {
-        <button type="button" mat-stroked-button theme="tertiary" size="sm" (click)="share()">Objavi na mreže</button>
-      }
-      @if (item.featured && auth.isEditor() && !menu()) {
-        <button type="button" mat-button theme="tertiary" [disabled]="busy()" (click)="unfeature()">Ukloni isticanje</button>
-      }
-    </div>
+        @if (item.featured && auth.isEditor() && !menu()) {
+          <button type="button" mat-button theme="tertiary" [disabled]="busy()" (click)="unfeature()">Ukloni isticanje</button>
+        }
+      </div>
+    </mat-card>
   `,
 })
 export class NewsCard {

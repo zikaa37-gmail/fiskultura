@@ -1,3 +1,4 @@
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
@@ -17,7 +18,7 @@ const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-questions',
-  imports: [RouterLink, MatProgressBarModule, ListFilters, ListHeader, ScrollArea, Pagination, QaTabs, ShareMenu],
+  imports: [CARD_IMPORTS, RouterLink, MatProgressBarModule, ListFilters, ListHeader, ScrollArea, Pagination, QaTabs, ShareMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section qa-section">
@@ -36,7 +37,7 @@ const PAGE_SIZE = 10;
             <app-scroll-area label="Odgovori" [fill]="true" [minHeight]="560" [resetOn]="[category(), pretraga(), page()]">
               <div class="qa-list">
                 @for (item of pageItems(); track item.id) {
-                  <article class="qa-card">
+                  <mat-card class="qa-card">
                     <div class="post-head">
                       <span class="post-meta">
                         <span class="post-category">{{ categoryLabels[item.category] }}</span>
@@ -49,7 +50,7 @@ const PAGE_SIZE = 10;
                     <h2><a [routerLink]="['/pitanja', item.slug]">{{ item.title }}</a></h2>
                     <p class="muted">{{ item.excerpt }}</p>
                     <a class="inline-link" [routerLink]="['/pitanja', item.slug]">Ceo odgovor →</a>
-                  </article>
+                  </mat-card>
                 } @empty {
                   @if (!resource.isLoading()) {
                     <div class="empty-state">
