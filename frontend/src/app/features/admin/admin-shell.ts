@@ -15,6 +15,7 @@ interface AdminLink {
   icon: IconName;
   exact?: boolean;
   editorOnly?: boolean;
+  adminOnly?: boolean;
   mail?: boolean;
   suggestions?: boolean;
   drafts?: boolean;
@@ -121,6 +122,7 @@ export class AdminShell {
       links: [
         { route: 'vesti', label: 'Vesti', icon: 'news', editorOnly: true, drafts: true },
         { route: 'predlozi', label: 'Predlozi vesti', icon: 'checklist', editorOnly: true, suggestions: true },
+        { route: 'obavestenja', label: 'Obaveštenja', icon: 'mail', adminOnly: true },
       ],
     },
     {
@@ -159,7 +161,6 @@ export class AdminShell {
       adminOnly: true,
       links: [
         { route: 'posta', label: 'Pošta (admin@)', icon: 'mail', mail: true },
-        { route: 'obavestenja', label: 'Obaveštenja', icon: 'mail' },
         { route: 'poslovi', label: 'Ručni i AI poslovi', icon: 'settings' },
       ],
     },
@@ -193,7 +194,10 @@ export class AdminShell {
   protected readonly visibleGroups = computed(() =>
     this.#groups
       .filter((group) => !group.adminOnly || this.#auth.isAdmin())
-      .map((group) => ({ ...group, links: group.links.filter((link) => !link.editorOnly || this.#auth.isEditor()) }))
+      .map((group) => ({
+        ...group,
+        links: group.links.filter((link) => (!link.editorOnly || this.#auth.isEditor()) && (!link.adminOnly || this.#auth.isAdmin())),
+      }))
       .filter((group) => group.links.length),
   );
 
