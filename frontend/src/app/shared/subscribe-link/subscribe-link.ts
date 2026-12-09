@@ -6,6 +6,7 @@ import { Icon } from '../icon/icon';
   selector: 'app-subscribe-link',
   imports: [RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './subscribe-link.scss',
   template: `
     <a class="subscribe-link" [class.subscribe-link-footer]="footer()" routerLink="/obavestenja">
       <span class="subscribe-link-icon" aria-hidden="true"><app-icon name="mail" [size]="18" /></span>

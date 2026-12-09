@@ -26,6 +26,7 @@ interface AuthorRequest {
   selector: 'app-author-request-dialog',
   imports: [CHIP_IMPORTS, ReactiveFormsModule, RouterLink, MatDialogModule, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, DialogShell],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './author-request-dialog.scss',
   template: `
     <app-dialog-shell [title]="auth.isAuthenticated() ? 'Prijava za autora' : 'Želiš da pišeš?'">
       @if (current.isLoading()) {

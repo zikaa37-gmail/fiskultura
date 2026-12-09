@@ -10,6 +10,7 @@ import { SubscribeLink } from '../shared/subscribe-link/subscribe-link';
   selector: 'app-site-footer',
   imports: [RouterLink, PortalSocialLinks, SubscribeLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './site-footer.scss',
   template: `
     <footer class="footer">
       <div class="container footer-inner">

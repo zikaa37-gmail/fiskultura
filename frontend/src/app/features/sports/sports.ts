@@ -11,6 +11,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
   selector: 'app-sports',
   imports: [CARD_IMPORTS, CHIP_IMPORTS, Icon, RouterLink, BUTTON_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './sports.scss',
   template: `
     <section class="section">
       <div class="container">

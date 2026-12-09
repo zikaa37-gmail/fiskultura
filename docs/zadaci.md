@@ -93,8 +93,15 @@ Pravila za svaku iteraciju:
   theme="tertiary"` (okvir kao ostala dugmad u zaglavlju); ikonice u dugmetu sa tekstom idu kao `matButtonIcon`
   (i `iconPositionEnd`), pa ih pravilo „na telefonu samo ikonica” ne skuplja. Zvonce i meni (`bell-button`,
   `menu-toggle`) i kartice koje su cele dugme ostaju kakve jesu
-- [ ] B8 Raspored (2 dana): stilovi stranica iz `styles.scss` (~3300 linija) u `styleUrl` komponenti,
-  u `styles.scss` ostaju samo osnovni stil, raspored (`container`, `section`, `mb-*`) i Material override-i
+- [x] B8 Raspored: `styles.scss` sa 3011 na ~350 linija (osnovni stil, raspored, pomoćne klase, Material override-i).
+  ~1240 linija je prešlo u stilove komponenti (`styleUrl` ili `styles`), samo pravila čije klase postoje u šablonu
+  jedne komponente (bez `[innerHTML]`, `ng-content` i Material unutrašnjosti); pravila koja deli više komponenti su u
+  `src/styles/_*.scss` (`dialogs`, `forms`, `modules`, `content`, `admin`, `regulations`, `questions`), učitana sa
+  `meta.load-css` na kraju `styles.scss` tim redom, jer redosled određuje ko pobeđuje pri istoj specifičnosti.
+  Proveravano poređenjem snimaka (90 ruta, 360 i 1280 px, piksel po piksel) i modala; bez promene izgleda. Dva
+  slučajna pravila su sačuvana eksplicitno: `.admin-section` na telefonu ima 40 px (ranije ga je gazio `.section`),
+  a naslov priča kolega u tabovima vesti 16 px (ranije ga je gazio `.mat-mdc-tab-nav-panel h3`). Početni bundle
+  668 → 653 kB
 
 ## Faza 1 — kostur, javni portal, vesti, udruženja
 

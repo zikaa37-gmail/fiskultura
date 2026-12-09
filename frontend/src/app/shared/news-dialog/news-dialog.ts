@@ -13,6 +13,7 @@ import { NewsSource } from '../news-source/news-source';
   selector: 'app-news-dialog',
   imports: [RouterLink, MatDialogModule, BUTTON_IMPORTS, MatProgressBarModule, DialogShell, NewsSource],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './news-dialog.scss',
   template: `
     <app-dialog-shell [title]="news()?.title ?? (resource.error() ? 'Vest nije pronađena' : 'Učitavanje…')">
       @if (news(); as item) {

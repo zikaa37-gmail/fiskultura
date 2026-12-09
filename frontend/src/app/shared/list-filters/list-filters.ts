@@ -32,6 +32,7 @@ export interface FilterChange {
   selector: 'app-list-filters',
   imports: [FormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, FilterPanel, SelectSearch],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './list-filters.scss',
   template: `
     <app-filter-panel [title]="title()" [summary]="summary()">
       @for (field of fields(); track field.key) {

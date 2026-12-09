@@ -38,6 +38,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
   selector: 'app-profile',
   imports: [CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './profile.scss',
   template: `
     <section class="section">
       <div class="container">

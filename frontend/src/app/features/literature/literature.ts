@@ -10,6 +10,7 @@ import { LITERATURE_GROUPS, LiteratureGroup } from './literature-sources';
   selector: 'app-literature',
   imports: [RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './literature.scss',
   template: `
     <section class="section">
       <div class="container">

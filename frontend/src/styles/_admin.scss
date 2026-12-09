@@ -1,0 +1,78 @@
+.admin-layout > .mat-drawer-content {
+  overflow: visible;
+}
+
+.admin-layout > .mat-drawer-backdrop {
+  position: fixed;
+  inset: 61px 0 0;
+}
+
+@media (min-width: 960px) {
+  .admin-layout > .mat-drawer-content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+.admin-row-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.admin-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-form-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.admin-form-head h2 {
+  font-size: 24px;
+}
+
+.admin-fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 12px 16px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.admin-fieldset legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.admin-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.regulation-summary summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--color-primary);
+  cursor: pointer;
+}

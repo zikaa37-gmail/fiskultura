@@ -6,6 +6,7 @@ import { ICON_BUTTON_IMPORTS } from '../../../theme/ui/icon-button';
   selector: 'app-dialog-shell',
   imports: [MatDialogModule, ICON_BUTTON_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './dialog-shell.scss',
   host: { class: 'dialog-shell' },
   template: `
     <header class="dialog-shell-header">

@@ -16,6 +16,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
   selector: 'app-contact-page',
   imports: [CARD_IMPORTS, ReactiveFormsModule, RouterLink, SubscribeLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './contact-page.scss',
   template: `
     <section class="section">
       <div class="container contact-page">

@@ -4,6 +4,7 @@ import { ArticleAuthor } from '../../features/articles/article.model';
 @Component({
   selector: 'app-author-byline',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './author-byline.scss',
   host: { class: 'author-byline', '[class.author-byline-large]': 'large()' },
   template: `
     <span class="author-avatar" aria-hidden="true">{{ initials() }}</span>

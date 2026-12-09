@@ -1,0 +1,38 @@
+.app-dialog-panel .mat-mdc-dialog-surface {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.dialog-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 900px);
+  color: var(--color-text);
+}
+
+.dialog-shell-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 24px 20px;
+}
+
+@media (max-width: 639px) {
+  .news-dialog-panel {
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+
+  .news-dialog-panel .mat-mdc-dialog-surface {
+    border-radius: 0;
+  }
+
+  .news-dialog-panel .dialog-shell {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .dialog-shell-body {
+    padding: 14px 16px 18px;
+  }
+}

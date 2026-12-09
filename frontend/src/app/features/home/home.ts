@@ -20,6 +20,7 @@ const DAY_MS = 86_400_000;
   selector: 'app-home',
   imports: [CARD_IMPORTS, RouterLink, BUTTON_IMPORTS, ModuleCard, NewsCard, Icon, JoinCta, PortalSocialLinks, ArticlesShowcase],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './home.scss',
   templateUrl: './home.html',
 })
 export class Home {

@@ -22,6 +22,17 @@ import { EXPANSION_IMPORTS } from '../../../theme/ui/expansion';
     :host {
       display: block;
     }
+    .filter-panel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .filter-panel-grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      }
+    }
   `,
 })
 export class FilterPanel {

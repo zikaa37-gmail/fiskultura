@@ -1,0 +1,45 @@
+.profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.profile-grid,
+.profile-side {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.profile-delete {
+  margin-top: 12px;
+}
+
+.profile-head h1 {
+  font-size: clamp(28px, 5vw, 38px);
+}
+
+.profile-head .app-icon {
+  margin-right: 6px;
+}
+
+.profile-delete summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--mat-sys-error);
+}
+
+.profile-delete form {
+  display: grid;
+  gap: 8px;
+}

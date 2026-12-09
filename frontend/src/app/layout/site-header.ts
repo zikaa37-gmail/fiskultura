@@ -17,6 +17,7 @@ import { TOOLBAR_IMPORTS } from '../../theme/ui/toolbar';
   selector: 'app-site-header',
   imports: [TOOLBAR_IMPORTS, BUTTON_IMPORTS, RouterLink, RouterLinkActive, Icon, AccountMenu, MailBadge, SuggestionsBadge, ScriptToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './site-header.scss',
   templateUrl: './site-header.html',
 })
 export class SiteHeader {

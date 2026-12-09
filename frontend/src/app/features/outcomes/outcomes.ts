@@ -7,6 +7,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
   selector: 'app-outcomes',
   imports: [CARD_IMPORTS, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './outcomes.scss',
   template: `
     <section class="section">
       <div class="container">

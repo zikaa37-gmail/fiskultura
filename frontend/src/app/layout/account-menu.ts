@@ -13,6 +13,7 @@ import { BUTTON_IMPORTS } from '../../theme/ui/button';
   selector: 'app-account-menu',
   imports: [BUTTON_IMPORTS, RouterLink, MatDivider, MatMenu, MatMenuItem, MatMenuTrigger, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './account-menu.scss',
   template: `
     <button type="button" mat-stroked-button theme="tertiary" class="account-button" [matMenuTriggerFor]="accountMenu" aria-label="Moj nalog" (click)="opened.emit()">
       <app-icon matButtonIcon name="user" [size]="20" />

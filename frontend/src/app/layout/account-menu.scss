@@ -1,0 +1,15 @@
+.account-menu-head {
+  display: grid;
+  gap: 2px;
+  padding: 8px 16px 12px;
+}
+
+.account-script-mark {
+  display: inline-block;
+  width: 20px;
+  margin-right: 12px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}

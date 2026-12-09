@@ -1,0 +1,28 @@
+.qa-list {
+  display: grid;
+  gap: 12px;
+}
+
+.mat-mdc-card.qa-card {
+  gap: 6px;
+  justify-items: stretch;
+  padding: 16px 18px;
+}
+
+.qa-card h2 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.qa-card h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.qa-card h2 a:hover {
+  color: var(--color-primary);
+}
+
+.qa-section {
+  padding-top: 16px;
+}

@@ -1,0 +1,10 @@
+.article-card-featured {
+  box-shadow: var(--shadow);
+}
+
+.article-card-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

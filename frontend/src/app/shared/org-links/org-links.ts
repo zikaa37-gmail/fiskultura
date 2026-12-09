@@ -26,6 +26,7 @@ const SOCIAL: { field: LinkField; label: string; icon: IconName }[] = [
   selector: 'app-org-links',
   imports: [RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './org-links.scss',
   host: { class: 'org-links' },
   template: `
     @for (tile of tiles(); track tile.key) {

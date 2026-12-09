@@ -20,6 +20,7 @@ export interface ContactDialogData {
   selector: 'app-contact-dialog',
   imports: [MatDialogModule, BUTTON_IMPORTS, DialogShell, Icon, ContactItem],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './contact-dialog.scss',
   template: `
     <app-dialog-shell [title]="data.title" [class]="'accent-' + data.accent">
       @if (data.when) {

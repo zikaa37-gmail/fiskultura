@@ -11,6 +11,7 @@ import { WriteButton } from './write-button';
   selector: 'app-articles-showcase',
   imports: [RouterLink, BUTTON_IMPORTS, ArticleCard, WriteButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './articles-showcase.scss',
   host: { class: 'articles-showcase', '[class.articles-showcase-compact]': 'compact()' },
   template: `
     <div class="articles-showcase-head">
