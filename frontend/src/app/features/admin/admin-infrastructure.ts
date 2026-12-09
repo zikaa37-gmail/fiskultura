@@ -15,6 +15,7 @@ import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { Page } from './admin.model';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 type SubmissionStatus = 'pending' | 'approved' | 'rejected';
 
@@ -79,7 +80,7 @@ export class RejectSubmissionDialogService {
 
 @Component({
   selector: 'app-admin-infrastructure',
-  imports: [CHIP_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-list-filters [fields]="fields" [values]="filters.values()" emptySummary="Čeka proveru" (filterChange)="filters.set($event)" (clearAll)="filters.clear()" />
@@ -87,9 +88,9 @@ export class RejectSubmissionDialogService {
     @if (resource.isLoading() || busy()) {
       <mat-progress-bar mode="indeterminate" />
     }
-    <div class="admin-rows">
+    <mat-list>
       @for (item of items(); track item.id) {
-        <div class="admin-row">
+        <mat-list-item>
           <div class="admin-row-main">
             <span class="admin-row-meta">
               <mat-chip [tone]="item.status === 'pending' ? 'warn' : item.status === 'approved' ? 'ok' : 'muted'">{{ statusLabels[item.status] }}</mat-chip>
@@ -123,13 +124,13 @@ export class RejectSubmissionDialogService {
           @if (item.status === 'pending') {
             <app-options-menu [options]="menu" [label]="'Opcije za predlog: ' + item.institution?.name" (selected)="act(item, $event)" />
           }
-        </div>
+        </mat-list-item>
       } @empty {
         @if (!resource.isLoading()) {
           <p class="muted">Nema predloga za ovaj izbor.</p>
         }
       }
-    </div>
+    </mat-list>
   `,
   styles: `
     .submission-compare {

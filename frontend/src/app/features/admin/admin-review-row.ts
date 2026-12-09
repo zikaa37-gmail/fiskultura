@@ -4,14 +4,15 @@ import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { formatDate } from '../../core/content/content.model';
 import { RegulationReview } from '../../core/content/regulation.model';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 @Component({
   selector: 'app-admin-review-row',
-  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let item = regulation();
-    <div class="admin-row" [class.admin-row-due]="item.change_detected_at">
+    <mat-list-item [edge]="item.change_detected_at ? 'warn' : 'none'">
       <div class="admin-row-main">
         <span class="admin-row-meta">
           @if (item.change_detected_at) {
@@ -34,7 +35,7 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
         }
         <button type="button" mat-flat-button theme="tertiary" (click)="checked.emit(item)">Provereno</button>
       </div>
-    </div>
+    </mat-list-item>
   `,
 })
 export class AdminReviewRow {

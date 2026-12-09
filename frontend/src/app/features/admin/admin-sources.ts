@@ -17,12 +17,13 @@ import { AdminOrganization } from './admin.model';
 import { SourceFormData, SourceFormDialog } from './source-form-dialog';
 import { FEED_SOURCE_TYPE_LABELS, OrganizationSource, SOURCE_MODE_LABELS, SOURCE_STATUS_LABELS } from './sources.model';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 type SourceAction = 'open' | 'check' | 'edit' | 'remove';
 
 @Component({
   selector: 'app-admin-sources',
-  imports: [CHIP_IMPORTS, RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, ScrollArea],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, ScrollArea],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .source-url {
@@ -43,9 +44,9 @@ type SourceAction = 'open' | 'check' | 'edit' | 'remove';
       <mat-progress-bar mode="indeterminate" />
     }
     <app-scroll-area label="Izvori organizacija" [fill]="true">
-      <div class="admin-rows">
+      <mat-list>
         @for (item of filtered(); track item.id) {
-          <div class="admin-row admin-row-compact">
+          <mat-list-item layout="split">
             <div class="admin-row-main">
               <span class="admin-row-meta">
                 <mat-chip tone="muted">{{ typeLabels[item.type] }}</mat-chip>
@@ -64,13 +65,13 @@ type SourceAction = 'open' | 'check' | 'edit' | 'remove';
               }
             </div>
             <app-options-menu [options]="menuFor(item)" [label]="'Opcije za: ' + item.url" (selected)="onAction(item, $event)" />
-          </div>
+          </mat-list-item>
         } @empty {
           @if (!resource.isLoading()) {
             <p class="muted">Nema izvora za ovaj izbor. Izvori iz podataka o udruženjima dodaju se pri prvoj jutarnjoj proveri.</p>
           }
         }
-      </div>
+      </mat-list>
     </app-scroll-area>
   `,
 })

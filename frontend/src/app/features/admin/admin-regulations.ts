@@ -17,12 +17,13 @@ import { FilterField, ListFilters } from '../../shared/list-filters/list-filters
 import { matchesSearch, queryFilters } from '../../shared/list-filters/query-filters';
 import { ListHeader } from '../../shared/list-header/list-header';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 type RowAction = 'edit' | 'remove';
 
 @Component({
   selector: 'app-admin-regulations',
-  imports: [CHIP_IMPORTS, AdminReviewRow, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, AdminReviewRow, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="admin-review">
@@ -30,32 +31,36 @@ type RowAction = 'edit' | 'remove';
       <p class="muted small">
         Nedeljna provera PIS-a (ponedeljkom) javlja nove izmene propisa. Teme i kontakti se proveravaju najmanje na 6 meseci i obavezno pre 1. septembra.
       </p>
-      @for (topic of dueTopics(); track topic.slug) {
-        <div class="admin-row admin-row-due">
-          <div class="admin-row-main">
-            <span class="admin-row-meta"><mat-chip tone="warn">tema</mat-chip> provereno {{ date(topic.checkedAt) }}</span>
-            <a class="post-title" [routerLink]="['/propisi', topic.slug]">{{ topic.title }}</a>
-            <span class="small muted">Rok provere je prošao: pročitati važeće propise i ažurirati temu u <code>content/rules/rule-topics.ts</code>.</span>
-          </div>
-        </div>
-      }
-      @if (contactsDue) {
-        <div class="admin-row admin-row-due">
-          <div class="admin-row-main">
-            <span class="admin-row-meta"><mat-chip tone="warn">kontakti</mat-chip> provereno {{ date(contactsCheckedAt) }}</span>
-            <a class="post-title" routerLink="/propisi" [queryParams]="{ tab: 'kontakti' }">Kontakti institucija</a>
-          </div>
-        </div>
-      }
-      @for (item of changed(); track item.id) {
-        <app-admin-review-row [regulation]="item" (checked)="markChecked($event)" />
-      }
+      <mat-list>
+        @for (topic of dueTopics(); track topic.slug) {
+          <mat-list-item edge="warn">
+            <div class="admin-row-main">
+              <span class="admin-row-meta"><mat-chip tone="warn">tema</mat-chip> provereno {{ date(topic.checkedAt) }}</span>
+              <a class="post-title" [routerLink]="['/propisi', topic.slug]">{{ topic.title }}</a>
+              <span class="small muted">Rok provere je prošao: pročitati važeće propise i ažurirati temu u <code>content/rules/rule-topics.ts</code>.</span>
+            </div>
+          </mat-list-item>
+        }
+        @if (contactsDue) {
+          <mat-list-item edge="warn">
+            <div class="admin-row-main">
+              <span class="admin-row-meta"><mat-chip tone="warn">kontakti</mat-chip> provereno {{ date(contactsCheckedAt) }}</span>
+              <a class="post-title" routerLink="/propisi" [queryParams]="{ tab: 'kontakti' }">Kontakti institucija</a>
+            </div>
+          </mat-list-item>
+        }
+        @for (item of changed(); track item.id) {
+          <app-admin-review-row [regulation]="item" (checked)="markChecked($event)" />
+        }
+      </mat-list>
       @if (stale().length) {
         <details class="admin-review-stale">
           <summary>Propisi bez provere u poslednjih 6 meseci ({{ stale().length }})</summary>
-          @for (item of stale(); track item.id) {
-            <app-admin-review-row [regulation]="item" (checked)="markChecked($event)" />
-          }
+          <mat-list>
+            @for (item of stale(); track item.id) {
+              <app-admin-review-row [regulation]="item" (checked)="markChecked($event)" />
+            }
+          </mat-list>
         </details>
       }
       @if (reviewResource.hasValue() && !changed().length && !dueTopics().length && !contactsDue) {
@@ -71,9 +76,9 @@ type RowAction = 'edit' | 'remove';
     @if (resource.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
     }
-    <div class="admin-rows">
+    <mat-list>
       @for (item of filtered(); track item.id) {
-        <div class="admin-row admin-row-compact">
+        <mat-list-item layout="split">
           <div class="admin-row-main">
             <span class="admin-row-meta">
               <mat-chip tone="muted">{{ kindLabels[item.kind] }}</mat-chip>
@@ -84,13 +89,13 @@ type RowAction = 'edit' | 'remove';
             <a class="post-title" [routerLink]="[item.key]">{{ item.title }}</a>
           </div>
           <app-options-menu [options]="menuFor(item)" [label]="'Opcije za: ' + item.title" (selected)="onAction(item, $event)" />
-        </div>
+        </mat-list-item>
       } @empty {
         @if (!resource.isLoading()) {
           <p class="muted">Nema propisa za ovaj izbor.</p>
         }
       }
-    </div>
+    </mat-list>
   `,
 })
 export class AdminRegulations {

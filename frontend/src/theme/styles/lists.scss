@@ -1,0 +1,115 @@
+.mdc-list.app-list {
+  --mat-list-list-item-one-line-container-height: auto;
+  --mat-list-list-item-two-line-container-height: auto;
+  --mat-list-list-item-three-line-container-height: auto;
+  display: grid;
+  margin: 0;
+  padding: 0;
+}
+
+.mdc-list.app-list-cards {
+  gap: 8px;
+}
+
+.app-list .mat-mdc-list-item.app-list-item,
+.mat-mdc-list-item.mdc-list-item.app-list-item {
+  --mat-list-list-item-container-shape: 0;
+  --mat-list-list-item-hover-state-layer-opacity: 0;
+  --mat-list-list-item-focus-state-layer-opacity: 0;
+  --mat-list-active-indicator-shape: 0;
+  display: grid;
+  gap: 10px;
+  align-items: start;
+  height: auto;
+  min-height: 44px;
+  padding: 12px 0;
+  border-radius: 0;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  .mdc-list-item__content,
+  .mat-mdc-list-item-unscoped-content {
+    display: contents;
+  }
+
+  .mdc-list-item__primary-text {
+    margin: 0;
+    overflow: visible;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: normal;
+    text-overflow: clip;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.app-list-cards .mat-mdc-list-item.app-list-item {
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.app-list-divided .mat-mdc-list-item.app-list-item {
+  border-bottom: 1px solid var(--color-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+a.mat-mdc-list-item.app-list-item,
+button.mat-mdc-list-item.app-list-item {
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover strong {
+    color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.mat-mdc-list-item.app-list-item-split {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.app-list-cards .mat-mdc-list-item.app-list-item-flush {
+  gap: 4px;
+  padding: 0 4px 0 0;
+}
+
+.app-list-cards .mat-mdc-list-item.app-list-item-hoverable:hover {
+  border-color: var(--color-primary);
+}
+
+.app-list .mat-mdc-list-item.app-list-item-edge-primary {
+  border-left: 4px solid var(--color-primary);
+}
+
+.app-list .mat-mdc-list-item.app-list-item-edge-warn {
+  border-left: 4px solid var(--color-orange);
+}
+
+@media (min-width: 900px) {
+  .mat-mdc-list-item.app-list-item-auto {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}

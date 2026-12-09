@@ -12,6 +12,7 @@ import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { UserPickerData, UserPickerDialog } from './user-picker-dialog';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 interface ModeratorRow {
   id: number;
@@ -47,7 +48,7 @@ const REASON_LABELS: Record<LogEntry['reason'], string> = {
 
 @Component({
   selector: 'app-admin-moderators',
-  imports: [CHIP_IMPORTS, RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListHeader, OptionsMenu],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, RouterLink, MatProgressBarModule, BUTTON_IMPORTS, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="small muted mb-3">
@@ -66,9 +67,9 @@ const REASON_LABELS: Record<LogEntry['reason'], string> = {
     @if (moderators.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
     }
-    <div class="admin-rows mb-5">
+    <mat-list class="mb-5">
       @for (row of rows(); track row.id) {
-        <div class="admin-row admin-row-compact">
+        <mat-list-item layout="split">
           <div class="admin-row-main">
             <span class="admin-row-meta">
               <mat-chip [tone]="row.in_pool ? 'ok' : 'muted'">{{ row.in_pool ? 'u rotaciji' : 'van rotacije' }}</mat-chip>
@@ -95,13 +96,13 @@ const REASON_LABELS: Record<LogEntry['reason'], string> = {
             </div>
           </div>
           <app-options-menu [options]="menuFor(row)" [label]="'Opcije za: ' + row.name" (selected)="setPool(row, $event === 'add')" />
-        </div>
+        </mat-list-item>
       } @empty {
         @if (!moderators.isLoading()) {
           <p class="muted">Još nema moderatora. Dodaj urednike ili iskusne kolege u rotaciju.</p>
         }
       }
-    </div>
+    </mat-list>
 
     <h2 class="mb-2">Evidencija dodela</h2>
     <div class="moderator-log">

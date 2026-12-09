@@ -73,8 +73,10 @@ Pravila za svaku iteraciju:
 - [x] B3 Zaglavlje i admin meni (2 dana): `mat-toolbar` za `site-header`, `mat-sidenav` (na telefonu
   `mode="over"`, na desktopu `side`) za `admin-shell`; provera SSR-a i lepljivog zaglavlja. Glavni meni na telefonu
   ostaje padajući ispod zaglavlja (`mat-sidenav` bi tražio omotač oko cele aplikacije, a padajući meni radi dobro)
-- [ ] B4 Liste (1,5 dan): `mat-nav-list` / `mat-list` za notifikacije, poštu, redove u adminu i spisak
-  dokumenata u igraonici (`rules-doc`)
+- [x] B4 Liste: `mat-list` / `mat-nav-list` kroz `theme/ui/list` (`LIST_IMPORTS`; `variant="cards|divided"`, red
+  `layout="stack|split|auto"`, `edge`, `flush`, `hoverable`), stilovi u `lists.scss`; notifikacije, pošta, svi redovi
+  u adminu (`.admin-row` obrisan) i dokumenti u igraonici. Material visina reda (48/64/88 px) i oblik „pilule” u
+  `mat-nav-list` su isključeni, red raste sa sadržajem
 - [ ] B5 Info-tip (0,5–1 dan): popover na `cdk/overlay` (`CdkConnectedOverlay`) umesto ručnog
   računanja pozicije; `matTooltip` samo kao dodatak na desktopu, jer tooltip ne radi na dodir
 - [ ] B6 Paginacija (1–2 dana, prvo proba): `mat-paginator` sa `MatPaginatorIntl` na srpskom unutar

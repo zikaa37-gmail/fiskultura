@@ -23,9 +23,10 @@ import { NewsEditDialogService } from './news-edit-dialog';
 import { InfoTip } from '../../shared/info-tip/info-tip';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 @Component({
   selector: 'app-admin-suggestions',
-  imports: [CHIP_IMPORTS, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs, InfoTip],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, OptionsMenu, Pagination, StatusTabs, InfoTip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .suggestion-excerpt {
@@ -76,9 +77,9 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
     @if (resource.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
     }
-    <div class="admin-rows">
+    <mat-list>
       @for (item of items(); track item.id) {
-        <div class="admin-row">
+        <mat-list-item>
           <div class="admin-row-main">
             <span class="admin-row-meta">
               <mat-chip tone="muted">{{ originLabels[item.origin] }}</mat-chip>
@@ -136,13 +137,13 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
             }
             <app-options-menu [options]="menuFor(item)" [label]="'Opcije za: ' + item.title" (selected)="onAction(item, $event)" />
           </div>
-        </div>
+        </mat-list-item>
       } @empty {
         @if (!resource.isLoading()) {
           <p class="muted">{{ status() === 'open' ? 'Nema novih predloga. Proverite ponovo sutra.' : 'Nema predloga za ovaj izbor.' }}</p>
         }
       }
-    </div>
+    </mat-list>
     @if (meta(); as info) {
       <app-pagination [(page)]="page" [lastPage]="info.last_page" />
     }
