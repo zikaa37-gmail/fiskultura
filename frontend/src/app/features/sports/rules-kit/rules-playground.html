@@ -87,18 +87,20 @@
         <section class="rules-doc-group">
           <h2>{{ group.title }}</h2>
           <p class="muted small">{{ group.description }}</p>
-          @for (doc of group.documents; track doc.url) {
-            <a class="rules-doc" [href]="doc.url" target="_blank" rel="noopener">
-              <app-icon [name]="docIcon(doc)" />
-              <span class="rules-doc-text">
-                <strong>{{ doc.title }}</strong>
-                @if (doc.note) {
-                  <span class="muted small">{{ doc.note }}</span>
-                }
-              </span>
-              <span class="post-category">{{ doc.format }} · {{ doc.language === 'sr' ? 'srpski' : 'engleski' }}</span>
-            </a>
-          }
+          <mat-nav-list variant="divided">
+            @for (doc of group.documents; track doc.url) {
+              <a mat-list-item layout="stack" class="rules-doc" [href]="doc.url" target="_blank" rel="noopener">
+                <app-icon [name]="docIcon(doc)" />
+                <span class="rules-doc-text">
+                  <strong>{{ doc.title }}</strong>
+                  @if (doc.note) {
+                    <span class="muted small">{{ doc.note }}</span>
+                  }
+                </span>
+                <span class="post-category">{{ doc.format }} · {{ doc.language === 'sr' ? 'srpski' : 'engleski' }}</span>
+              </a>
+            }
+          </mat-nav-list>
         </section>
       }
       <p class="muted small">

@@ -12,6 +12,7 @@ import { ListHeader } from '../../shared/list-header/list-header';
 import { Pagination } from '../../shared/pagination/pagination';
 import { ScrollArea } from '../../shared/scroll-area/scroll-area';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 interface InboxPage {
   data: InboxItem[];
@@ -21,7 +22,7 @@ interface InboxPage {
 
 @Component({
   selector: 'app-notifications-page',
-  imports: [CHIP_IMPORTS, MatProgressBarModule, BUTTON_IMPORTS, ICON_BUTTON_IMPORTS, ListHeader, Pagination, ScrollArea, MailBadge],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, MatProgressBarModule, BUTTON_IMPORTS, ICON_BUTTON_IMPORTS, ListHeader, Pagination, ScrollArea, MailBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section qa-section">
@@ -52,9 +53,9 @@ interface InboxPage {
           <mat-progress-bar mode="indeterminate" />
         }
         <app-scroll-area label="Notifikacije" [fill]="true" [resetOn]="[page(), onlyUnread()]">
-          <ul class="inbox-list">
+          <mat-list>
             @for (item of items(); track item.id) {
-              <li class="inbox-item" [class.inbox-item-unread]="!item.read">
+              <mat-list-item layout="stack" hoverable class="inbox-item" [class.inbox-item-unread]="!item.read" [edge]="item.read ? 'none' : 'primary'">
                 <button type="button" class="inbox-open" (click)="open(item)">
                   <span class="inbox-item-head">
                     @if (!item.read) {
@@ -75,15 +76,15 @@ interface InboxPage {
                 @if (!item.read) {
                   <button type="button" app-icon-button icon="check" theme="accent" size="sm" class="inbox-read" label="Označi kao pročitano" (click)="markRead(item)"></button>
                 }
-              </li>
+              </mat-list-item>
             } @empty {
               @if (!resource.isLoading()) {
-                <li class="empty-state">
+                <div class="empty-state">
                   <h3>{{ onlyUnread() ? 'Nema nepročitanih notifikacija' : 'Još nema notifikacija' }}</h3>
-                </li>
+                </div>
               }
             }
-          </ul>
+          </mat-list>
         </app-scroll-area>
         @if (meta(); as info) {
           <app-pagination [page]="page()" [lastPage]="info.last_page" (pageChange)="go($event)" />
@@ -94,13 +95,6 @@ interface InboxPage {
   styles: `
     .inbox-page {
       max-width: 860px;
-    }
-    .inbox-list {
-      display: grid;
-      gap: 8px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
     }
     .inbox-title {
       display: flex;
@@ -116,18 +110,8 @@ interface InboxPage {
       background: var(--color-surface-alt);
     }
     .inbox-item {
-      position: relative;
-      display: grid;
       grid-template-columns: 1fr auto;
       gap: 6px 8px;
-      padding: 12px 12px 12px 16px;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius);
-      background: var(--color-surface);
-      overflow-wrap: anywhere;
-    }
-    .inbox-item:hover {
-      border-color: var(--color-primary);
     }
     .inbox-open {
       grid-column: 1;
@@ -158,9 +142,6 @@ interface InboxPage {
       grid-column: 2;
       grid-row: 1;
       align-self: start;
-    }
-    .inbox-item-unread {
-      border-left: 4px solid var(--color-primary);
     }
     .inbox-item-head {
       display: flex;

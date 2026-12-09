@@ -9,6 +9,7 @@ import { NotificationService } from '../../core/notification.service';
 import { SITE_URL } from '../../core/seo/seo.service';
 import { FACULTY_SOURCES } from '../../content/new-teachers';
 import { MemberCount, MemberStats } from './admin.model';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 interface CountRow {
   label: string;
@@ -17,7 +18,7 @@ interface CountRow {
 
 @Component({
   selector: 'app-admin-members',
-  imports: [BUTTON_IMPORTS, MatProgressBarModule],
+  imports: [LIST_IMPORTS, BUTTON_IMPORTS, MatProgressBarModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (resource.isLoading()) {
@@ -68,9 +69,9 @@ interface CountRow {
         Svaki link vodi na stranicu za nove nastavnike i pamti odakle je posetilac došao. Kad se registruje, vidi se ovde pod
         „Odakle su došli”. Za plakat napravi QR kod od linka.
       </p>
-      <div class="admin-rows">
+      <mat-list>
         @for (faculty of faculties; track faculty.id) {
-          <div class="admin-row">
+          <mat-list-item>
             <div class="admin-row-main">
               <strong>{{ faculty.name }}</strong>
               <span class="small muted">{{ campaignUrl(faculty.id) }}</span>
@@ -78,9 +79,9 @@ interface CountRow {
             <div class="admin-row-actions">
               <button type="button" mat-flat-button theme="tertiary" (click)="copy(faculty.id)">Kopiraj link</button>
             </div>
-          </div>
+          </mat-list-item>
         }
-      </div>
+      </mat-list>
     </section>
   `,
 })

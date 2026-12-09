@@ -12,6 +12,7 @@ import { ListHeader } from '../../../shared/list-header/list-header';
 import { Pagination } from '../../../shared/pagination/pagination';
 import { ScrollArea } from '../../../shared/scroll-area/scroll-area';
 import { MenuOption, OptionsMenu } from '../../../shared/options-menu/options-menu';
+import { LIST_IMPORTS } from '../../../../theme/ui/list';
 import { MailActionsService, mailOptions } from './mail-actions';
 import { MailMessageData, MailMessageDialog } from './mail-message-dialog';
 import { ComposeDialogService } from './compose-dialog';
@@ -24,7 +25,7 @@ interface MessagesPage {
 
 @Component({
   selector: 'app-admin-mailbox',
-  imports: [MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, Pagination, ScrollArea, OptionsMenu],
+  imports: [LIST_IMPORTS, MatProgressBarModule, BUTTON_IMPORTS, ListFilters, ListHeader, Pagination, ScrollArea, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (folders.error(); as error) {
@@ -45,24 +46,24 @@ interface MessagesPage {
         <p class="form-error" role="alert">{{ errorText(error) }}</p>
       }
       <app-scroll-area label="Mejlovi" [fill]="true" [resetOn]="[current(), pretraga(), page()]">
-        <div class="mail-list">
+        <mat-list>
           @for (item of items(); track item.uid) {
-            <div class="mail-row" [class.mail-row-unread]="!item.seen">
+            <mat-list-item layout="split" flush hoverable [edge]="item.seen ? 'none' : 'primary'" [class.mail-row-unread]="!item.seen">
               <button type="button" class="mail-row-main" (click)="open(item)">
                 <span class="mail-row-head">
                   <span class="mail-from">{{ isSent() ? 'Za: ' + (item.to[0] ? label(item.to[0]) : '—') : label(item.from) }}</span>
-                  <span class="small muted">{{ date(item.date) }}</span>
+                  <span class="mail-date small muted">{{ date(item.date) }}</span>
                 </span>
                 <span class="mail-subject">{{ item.subject }}</span>
               </button>
               <app-options-menu [options]="options(item)" [label]="'Opcije za: ' + item.subject" (selected)="act(item, $event)" />
-            </div>
+            </mat-list-item>
           } @empty {
             @if (!messages.isLoading() && !messages.error()) {
               <p class="muted">{{ pretraga() ? 'Nema mejlova za ovu pretragu.' : 'Folder je prazan.' }}</p>
             }
           }
-        </div>
+        </mat-list>
       </app-scroll-area>
       @if (meta(); as info) {
         <app-pagination [page]="page()" [lastPage]="info.last_page" (pageChange)="setFilter({ key: 'strana', value: $event > 1 ? '' + $event : '' })" />
@@ -70,22 +71,8 @@ interface MessagesPage {
     }
   `,
   styles: `
-    .mail-list {
-      display: grid;
-      gap: 6px;
-    }
-    .mail-row {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding-right: 4px;
-      border: 1px solid var(--color-border);
-      border-radius: 10px;
-      background: var(--color-surface);
-    }
     .mail-row-main {
       display: grid;
-      flex: 1;
       gap: 2px;
       min-width: 0;
       min-height: 44px;
@@ -97,12 +84,6 @@ interface MessagesPage {
       text-align: left;
       cursor: pointer;
       overflow-wrap: anywhere;
-    }
-    .mail-row:hover {
-      border-color: var(--color-primary);
-    }
-    .mail-row-unread {
-      border-left: 4px solid var(--color-primary);
     }
     .mail-row-unread .mail-from,
     .mail-row-unread .mail-subject {
@@ -116,6 +97,10 @@ interface MessagesPage {
     .mail-from {
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mail-date {
+      flex: none;
       white-space: nowrap;
     }
     .mail-subject {

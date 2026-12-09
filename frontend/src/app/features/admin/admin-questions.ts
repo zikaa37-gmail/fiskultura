@@ -15,12 +15,13 @@ import { questionShare } from '../../shared/social-share/share-data';
 import { ShareAction, SocialShareService } from '../../shared/social-share/social-share.service';
 import { AdminQuestion, QUESTION_CATEGORY_LABELS, QUESTION_STATUS_LABELS, QuestionStatus } from '../questions/question.model';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 type RowAction = ShareAction | 'view' | 'edit' | 'remove';
 
 @Component({
   selector: 'app-admin-questions',
-  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-list-filters [fields]="fields()" [values]="filters.values()" emptySummary="Sva pitanja" (filterChange)="filters.set($event)" (clearAll)="filters.clear()" />
@@ -32,9 +33,9 @@ type RowAction = ShareAction | 'view' | 'edit' | 'remove';
     @if (resource.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
     }
-    <div class="admin-rows">
+    <mat-list>
       @for (item of items(); track item.id) {
-        <div class="admin-row admin-row-compact">
+        <mat-list-item layout="split">
           <div class="admin-row-main">
             <span class="admin-row-meta">
               <mat-chip [tone]="item.status === 'pending' ? 'warn' : item.status === 'published' ? 'ok' : 'muted'">{{ statusLabels[item.status] }}</mat-chip>
@@ -50,13 +51,13 @@ type RowAction = ShareAction | 'view' | 'edit' | 'remove';
             <a class="post-title" [routerLink]="[item.id]">{{ item.title }}</a>
           </div>
           <app-options-menu [options]="menuFor(item)" [label]="'Opcije za: ' + item.title" (selected)="onAction(item, $event)" />
-        </div>
+        </mat-list-item>
       } @empty {
         @if (!resource.isLoading()) {
           <p class="muted">Nema pitanja za ovaj izbor.</p>
         }
       }
-    </div>
+    </mat-list>
   `,
 })
 export class AdminQuestions {

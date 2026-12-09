@@ -17,6 +17,7 @@ import { AdminArticle, AdminArticlePage, ARTICLE_KIND_LABELS, ARTICLE_STATUS_LAB
 import { Icon } from '../../shared/icon/icon';
 import { ArticleTopicStore } from '../articles/article-topic-store';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 type RowAction = 'view' | 'edit' | 'feature' | 'remove';
 
@@ -24,7 +25,7 @@ const QUERY_KEYS = ['status', 'vrsta', 'tema', 'pretraga'] as const;
 
 @Component({
   selector: 'app-admin-articles',
-  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu, Pagination, Icon],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu, Pagination, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-list-filters [fields]="fields()" [values]="filters()" emptySummary="Svi tekstovi" (filterChange)="setFilter($event)" (clearAll)="clearFilters()" />
@@ -38,10 +39,10 @@ const QUERY_KEYS = ['status', 'vrsta', 'tema', 'pretraga'] as const;
       <p class="form-error" role="alert">Spisak priča trenutno nije dostupan. Pokušaj ponovo za nekoliko minuta.</p>
     }
     @if (page(); as data) {
-      <div class="admin-rows">
+      <mat-list>
         @for (item of data.data; track item.id) {
           @let state = stateOf(item);
-          <div class="admin-row admin-row-compact">
+          <mat-list-item layout="split">
             <div class="admin-row-main">
               <span class="admin-row-meta">
                 <mat-chip [tone]="state.tone">{{ state.label }}</mat-chip>
@@ -61,7 +62,7 @@ const QUERY_KEYS = ['status', 'vrsta', 'tema', 'pretraga'] as const;
               <a class="post-title" [routerLink]="[item.id]">{{ item.title }}</a>
             </div>
             <app-options-menu [options]="menuFor(item)" [label]="'Opcije za: ' + item.title" (selected)="onAction(item, $event)" />
-          </div>
+          </mat-list-item>
         } @empty {
           <div class="empty-state">
             <h3>{{ auth.isEditor() ? 'Nema tekstova za ovaj izbor' : 'Još nemaš tekstova' }}</h3>
@@ -69,7 +70,7 @@ const QUERY_KEYS = ['status', 'vrsta', 'tema', 'pretraga'] as const;
             <a mat-flat-button routerLink="nova-prica"><app-icon name="plus" [size]="18" /> Nova priča</a>
           </div>
         }
-      </div>
+      </mat-list>
       @if (data.meta.last_page > 1) {
         <app-pagination [page]="data.meta.page" [lastPage]="data.meta.last_page" (pageChange)="goToPage($event)" />
       }

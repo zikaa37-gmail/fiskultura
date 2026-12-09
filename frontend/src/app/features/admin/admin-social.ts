@@ -20,12 +20,13 @@ import { SOCIAL_STATUS_LABELS, SocialPost, SocialState, SocialStatus } from '../
 import { SocialShareService } from '../../shared/social-share/social-share.service';
 import { CHIP_IMPORTS, ChipTone } from '../../../theme/ui/chip';
 import { CARD_IMPORTS } from '../../../theme/ui/card';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 type PostAction = 'instagram' | 'facebook' | 'retry' | 'remove';
 
 @Component({
   selector: 'app-admin-social',
-  imports: [CARD_IMPORTS, CHIP_IMPORTS, FormsModule, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, Icon, ListHeader, OptionsMenu],
+  imports: [LIST_IMPORTS, CARD_IMPORTS, CHIP_IMPORTS, FormsModule, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, Icon, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="social-accounts mb-4">
@@ -119,9 +120,9 @@ type PostAction = 'instagram' | 'facebook' | 'retry' | 'remove';
     @if (posts.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
     }
-    <div class="admin-rows">
+    <mat-list>
       @for (post of posts.value() ?? []; track post.id) {
-        <div class="admin-row admin-row-compact">
+        <mat-list-item layout="split">
           <div class="admin-row-main">
             <span class="admin-row-meta">
               <mat-chip [tone]="chip(post.status)">{{ statusLabels[post.status] }}</mat-chip>
@@ -146,13 +147,13 @@ type PostAction = 'instagram' | 'facebook' | 'retry' | 'remove';
             }
           </div>
           <app-options-menu [options]="menuFor(post)" [label]="'Opcije objave ' + post.id" (selected)="onAction(post, $event)" />
-        </div>
+        </mat-list-item>
       } @empty {
         @if (!posts.isLoading()) {
           <p class="muted">Još nema objava. Objavu možete napraviti i iz vesti ili debate (tri tačke → Objavi na mreže).</p>
         }
       }
-    </div>
+    </mat-list>
   `,
   styles: `
     .social-accounts {

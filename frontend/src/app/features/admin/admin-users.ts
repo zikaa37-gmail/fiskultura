@@ -26,12 +26,13 @@ import { Icon } from '../../shared/icon/icon';
 import { UserFormDialog } from './user-form-dialog';
 import { Pagination } from '../../shared/pagination/pagination';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 type UserAction = 'invite' | 'edit' | 'block' | 'unblock' | 'remove';
 
 @Component({
   selector: 'app-admin-users',
-  imports: [CHIP_IMPORTS, Pagination, FormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, OptionsMenu, Icon, FilterPanel, ListHeader],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, Pagination, FormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, OptionsMenu, Icon, FilterPanel, ListHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-filter-panel [summary]="filterSummary()">
@@ -68,10 +69,10 @@ type UserAction = 'invite' | 'edit' | 'block' | 'unblock' | 'remove';
     @if (resource.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
     }
-    <div class="admin-rows">
+    <mat-list>
       @for (user of items(); track user.id) {
         @let isSelf = user.id === auth.currentUser()?.id;
-        <div class="admin-row admin-row-compact">
+        <mat-list-item layout="split">
           <div class="admin-row-main">
             <span class="admin-row-meta">
               @if (user.blocked) {
@@ -107,9 +108,9 @@ type UserAction = 'invite' | 'edit' | 'block' | 'unblock' | 'remove';
           @if (!isSelf) {
             <app-options-menu [options]="menuFor(user)" [label]="'Opcije za: ' + user.name" (selected)="onAction(user, $event)" />
           }
-        </div>
+        </mat-list-item>
       }
-    </div>
+    </mat-list>
     @if (meta(); as info) {
       <app-pagination [(page)]="page" [lastPage]="info.last_page" />
     }

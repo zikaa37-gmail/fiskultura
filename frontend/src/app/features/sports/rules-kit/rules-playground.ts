@@ -11,12 +11,13 @@ import { RulesProgressStore } from './rules-progress';
 import { RULES_SPORT } from './rules-sport';
 import { RuleCard, RuleDocument } from './rules-types';
 import { CHIP_IMPORTS } from '../../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../../theme/ui/list';
 
 type RulesTab = 'play' | 'quiz' | 'official';
 
 @Component({
   selector: 'app-rules-playground',
-  imports: [CHIP_IMPORTS, NgComponentOutlet, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, Icon, RuleMedia],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, NgComponentOutlet, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, Icon, RuleMedia],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   styleUrl: './rules-playground.scss',

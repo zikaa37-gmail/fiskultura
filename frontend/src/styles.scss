@@ -9,6 +9,7 @@
 @use 'theme/styles/chips';
 @use 'theme/styles/cards';
 @use 'theme/styles/toolbar';
+@use 'theme/styles/lists';
 
 html {
   color-scheme: light dark;
@@ -1561,31 +1562,6 @@ a.post-title:hover {
   margin-bottom: 4px;
 }
 
-.admin-rows {
-  display: grid;
-  gap: 8px;
-}
-
-.admin-row {
-  display: grid;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-}
-
-.admin-row.admin-row-compact {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-}
-
-.admin-row-compact .mat-mdc-icon-button {
-  width: 44px;
-  height: 44px;
-  padding: 10px;
-}
-
 .admin-row-main {
   display: grid;
   gap: 4px;
@@ -1689,13 +1665,6 @@ a.post-title:hover {
   display: flex;
   gap: 8px;
   margin-top: 8px;
-}
-
-@media (min-width: 900px) {
-  .admin-row {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
 }
 
 .org-links {
@@ -2503,10 +2472,6 @@ a.org-link:hover {
 
 .admin-review {
   margin-bottom: 28px;
-}
-
-.admin-row-due {
-  border-left: 4px solid var(--color-orange);
 }
 
 .admin-review-stale summary {

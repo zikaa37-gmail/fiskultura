@@ -13,6 +13,7 @@ import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { AdminOrganization } from './admin.model';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { LIST_IMPORTS } from '../../../theme/ui/list';
 
 type RowAction = 'view' | 'edit' | 'remove';
 
@@ -24,7 +25,7 @@ const STATUS_OPTIONS = [
 
 @Component({
   selector: 'app-admin-organizations',
-  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-list-filters [fields]="fields" [values]="filters.values()" emptySummary="Sve organizacije" (filterChange)="filters.set($event)" (clearAll)="filters.clear()" />
@@ -34,9 +35,9 @@ const STATUS_OPTIONS = [
     @if (resource.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
     }
-    <div class="admin-rows">
+    <mat-list>
       @for (item of filtered(); track item.id) {
-        <div class="admin-row admin-row-compact">
+        <mat-list-item layout="split">
           <div class="admin-row-main">
             <span class="admin-row-meta">
               <mat-chip [tone]="item.status === 'aktivno' ? 'ok' : 'muted'">{{ item.status }}</mat-chip>
@@ -55,13 +56,13 @@ const STATUS_OPTIONS = [
             }
           </div>
           <app-options-menu [options]="menuFor(item)" [label]="'Opcije za: ' + item.name" (selected)="onAction(item, $event)" />
-        </div>
+        </mat-list-item>
       } @empty {
         @if (!resource.isLoading()) {
           <p class="muted">Nema organizacija za ovaj izbor.</p>
         }
       }
-    </div>
+    </mat-list>
   `,
 })
 export class AdminOrganizations {

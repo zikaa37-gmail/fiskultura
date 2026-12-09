@@ -68,7 +68,9 @@ Zaglavlje je `mat-toolbar` (`TOOLBAR_IMPORTS` iz `theme/ui/toolbar`), admin meni
 - Kartice su male i stoje jedna do druge (na telefonu dve u redu gde stane); dugačak sadržaj ide u modal, a
   kartica ima naziv i kratak tekst. Kartica je `<mat-card>` (`CARD_IMPORTS` iz `theme/ui/card`, stilovi u `cards.scss`,
   `appearance="outlined"` je podrazumevan): `accent="lime|sky|..."` daje boju (ikonica u `.tint-icon`), `tint` blagu pozadinu,
-  `edge="left|top"` traku u boji, `size="sm|md|lg"` razmak. Kartica koja se klikće je `<a appCardLink>` / `<button appCardLink>`
+  `edge="left|top"` traku u boji, `size="sm|md|lg"` razmak. Redovi u listama (admin, notifikacije, pošta, dokumenti) su
+  `<mat-list>` / `<mat-nav-list>` sa `<mat-list-item>` (`LIST_IMPORTS` iz `theme/ui/list`, stilovi u `lists.scss`):
+  `variant="cards|divided"`, red `layout="stack|split|auto"`, `edge="primary|warn"`, `flush`, `hoverable`. Kartica koja se klikće je `<a appCardLink>` / `<button appCardLink>`
   oko `mat-card`, ne `(click)` na kartici. Forma u kartici: `<mat-card class="auth-card"><form class="auth-form">`.
   Oznake (oblast, status) su male labele, ne linkovi: `<mat-chip tone="ok|warn|muted|danger">` (`CHIP_IMPORTS` iz
   `theme/ui/chip`, stilovi u `chips.scss`), bez sopstvenih klasa za boju oznake. Telefon i mejl su `tel:` i `mailto:` linkovi
