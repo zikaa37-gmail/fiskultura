@@ -25,6 +25,7 @@ type RowAction = 'edit' | 'remove';
   selector: 'app-admin-regulations',
   imports: [LIST_IMPORTS, CHIP_IMPORTS, AdminReviewRow, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './admin-regulations.scss',
   template: `
     <section class="admin-review">
       <h2>Za proveru</h2>

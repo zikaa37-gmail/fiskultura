@@ -38,6 +38,7 @@ interface NewsRow {
   selector: 'app-news-list',
   imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, NewsCard, Pagination, ScrollArea, Icon, StatusTabs],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './news-list.scss',
   template: `
     @if (admin()) {
       <app-status-tabs [tabs]="statusTabs()" [active]="adminStatus()" label="Vesti po stanju" />

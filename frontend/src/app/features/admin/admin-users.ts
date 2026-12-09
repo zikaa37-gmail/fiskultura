@@ -34,6 +34,7 @@ type UserAction = 'invite' | 'edit' | 'block' | 'unblock' | 'remove';
   selector: 'app-admin-users',
   imports: [LIST_IMPORTS, CHIP_IMPORTS, Pagination, FormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, OptionsMenu, Icon, FilterPanel, ListHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './admin-users.scss',
   template: `
     <app-filter-panel [summary]="filterSummary()">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">

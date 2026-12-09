@@ -158,6 +158,10 @@ interface InboxPage {
     .inbox-body {
       white-space: pre-line;
     }
+    .mail-badge-row {
+      display: block;
+      margin-bottom: 12px;
+    }
   `,
 })
 export class NotificationsPage {

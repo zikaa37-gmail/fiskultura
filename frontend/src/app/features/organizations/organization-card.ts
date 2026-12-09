@@ -9,6 +9,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
   selector: 'app-organization-card',
   imports: [CARD_IMPORTS, CHIP_IMPORTS, RouterLink, OrgLinks],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './organization-card.scss',
   template: `
     @let item = organization();
     <mat-card class="module" size="lg" accent="violet">

@@ -34,6 +34,7 @@ interface AdminGroup {
   selector: 'app-admin-shell',
   imports: [SIDENAV_IMPORTS, RouterLink, RouterLinkActive, RouterOutlet, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './admin-shell.scss',
   host: { '(document:keydown.escape)': 'adminNav.close()' },
   template: `
     <section class="section admin admin-section">

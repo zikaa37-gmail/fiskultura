@@ -78,6 +78,10 @@ export function mapUrl(query: string): string {
         display: none;
       }
     }
+    .contact-email {
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
   `,
 })
 export class ContactItem {

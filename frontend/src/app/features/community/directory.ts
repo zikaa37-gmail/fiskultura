@@ -49,6 +49,7 @@ interface Member {
     DirectoryTabs,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './directory.scss',
   template: `
     <section class="section section-compact">
       <div class="container">

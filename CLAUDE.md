@@ -56,7 +56,9 @@ Zaglavlje je `mat-toolbar` (`TOOLBAR_IMPORTS` iz `theme/ui/toolbar`), admin meni
 - Filteri u listama koriste `type: 'select-search'` (`shared/select-search`, kucanje sužava spisak) za duge spiskove
   (okrug, opština, mesto). Geografski obuhvat portala: cela Srbija (sa Kosovom i Metohijom) i Republika Srpska.
 - Tema je u `src/theme/`: `styles/` (`colors.scss` tokeni i tamna tema, `buttons.scss`) i `ui/` (direktive i
-  komponente koje prilagođavaju Material). Dugmad: u `imports` ide `BUTTON_IMPORTS` iz `theme/ui/button`, ne
+  komponente koje prilagođavaju Material). Stil koji pripada jednoj komponenti ide u njen `styleUrl` (ili `styles`); `src/styles.scss` drži samo osnovni
+  stil, raspored, pomoćne klase i Material override-e, a stilovi koje deli više komponenti su u `src/styles/_*.scss`
+  (učitani na kraju `styles.scss` sa `meta.load-css`, redosled je bitan). Dugmad: u `imports` ide `BUTTON_IMPORTS` iz `theme/ui/button`, ne
   `MatButtonModule`; direktiva `AppButton` prima `theme="primary|secondary|tertiary|danger"` i
   `size="xs|sm|md|lg|xl"` (podrazumevano `primary`, `md` = 44 px), zaobljenje 8 px; `wrap` za dugme sa dužim tekstom
   (više redova, levo, cela širina, npr. odgovor u kvizu), a ikonica uz tekst ide kao `<app-icon matButtonIcon>` (na kraju

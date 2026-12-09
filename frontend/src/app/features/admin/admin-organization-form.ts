@@ -20,6 +20,7 @@ type OrganizationStatus = AdminOrganization['status'];
   selector: 'app-admin-organization-form',
   imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './admin-organization-form.scss',
   template: `
     <a class="inline-link small" routerLink="/admin/udruzenja">← Sva udruženja</a>
     @if (isEdit() && resource.isLoading()) {

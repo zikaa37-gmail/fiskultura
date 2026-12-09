@@ -14,6 +14,7 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
   selector: 'app-organization-detail',
   imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, NewsCard, OrgLinks],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './organization-detail.scss',
   template: `
     <section class="section">
       <div class="container article">

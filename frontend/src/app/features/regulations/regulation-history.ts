@@ -13,6 +13,7 @@ import { SimpleMarkdownPipe } from '../../shared/simple-markdown.pipe';
   selector: 'app-regulation-history',
   imports: [MatDialogModule, BUTTON_IMPORTS, MatProgressBarModule, DialogShell, SimpleMarkdownPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './regulation-history.scss',
   template: `
     <app-dialog-shell [title]="'Istorija izmena'">
       <span class="post-meta" dialogMeta>{{ data.title }}</span>

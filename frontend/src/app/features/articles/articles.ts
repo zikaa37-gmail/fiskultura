@@ -18,6 +18,7 @@ import { WriteButton } from './write-button';
   selector: 'app-articles',
   imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ArticleCard, ListFilters, ListHeader, Pagination, WriteButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './articles.scss',
   template: `
     <section class="section">
       <div class="container">

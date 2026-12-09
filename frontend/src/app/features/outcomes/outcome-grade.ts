@@ -9,6 +9,7 @@ import { changesNextYear, CURRENT_YEAR, findGrade, loadPrograms, OUTCOME_GRADES,
   selector: 'app-outcome-grade',
   imports: [RouterLink, MatButtonToggleModule, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './outcome-grade.scss',
   template: `
     <section class="section">
       <div class="container">

@@ -9,6 +9,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
   selector: 'app-article-card',
   imports: [CARD_IMPORTS, RouterLink, AuthorByline],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './article-card.scss',
   template: `
     @let item = article();
     <mat-card class="article-card" edge="top" [accent]="item.kind === 'clanak' ? 'sky' : 'violet'" [class.article-card-featured]="item.featured">

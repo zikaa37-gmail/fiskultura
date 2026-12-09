@@ -23,6 +23,7 @@ const TOPIC_TABS: { id: TopicTab; label: string }[] = [
   selector: 'app-rule-topic-page',
   imports: [CHIP_IMPORTS, RouterLink, MatTabsModule, Icon, SimpleMarkdownPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './rule-topic-page.scss',
   template: `
     <section class="section">
       <div class="container">

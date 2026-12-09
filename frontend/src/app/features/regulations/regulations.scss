@@ -1,0 +1,54 @@
+.regulation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.rules-block {
+  margin-bottom: 0;
+}
+
+.rule-topic-change {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-orange) 16%, var(--color-surface));
+  color: var(--color-orange);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rules-coming {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.rules-coming-item {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.rules-coming-when {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-orange);
+}
+
+.regulation-summary-body {
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.regulation-replaced {
+  font-weight: 600;
+}

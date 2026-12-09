@@ -1,0 +1,19 @@
+.subscribe-link-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.subscribe-link-footer {
+  min-height: 40px;
+  font-weight: 600;
+}
+
+.subscribe-link-footer .subscribe-link-icon {
+  width: 28px;
+  height: 28px;
+}

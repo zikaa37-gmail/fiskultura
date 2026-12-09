@@ -23,6 +23,7 @@ export interface NewsCardState {
   selector: 'app-news-card',
   imports: [CARD_IMPORTS, CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, Icon, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './news-card.scss',
   template: `
     @let item = news();
     <mat-card class="post" [class.post-featured]="item.featured">

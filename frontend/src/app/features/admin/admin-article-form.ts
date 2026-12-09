@@ -26,6 +26,7 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
   selector: 'app-admin-article-form',
   imports: [CHIP_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, AuthorByline, FieldLabel, InfoTip, SelectSearch, SimpleMarkdownPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './admin-article-form.scss',
   template: `
     <a class="inline-link small" routerLink="/admin/tekstovi">← Priče kolega</a>
     @if ((isEdit() && resource.isLoading()) || options.isLoading()) {

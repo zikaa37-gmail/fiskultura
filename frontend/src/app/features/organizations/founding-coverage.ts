@@ -47,6 +47,9 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
         grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
+    .result-count {
+      margin-bottom: 8px;
+    }
   `,
   template: `
     @if (coverage.value(); as data) {

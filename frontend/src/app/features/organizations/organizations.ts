@@ -24,6 +24,7 @@ const SECTION_TITLES: Record<OrganizationType, string> = {
   selector: 'app-organizations',
   imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, OrganizationCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './organizations.scss',
   templateUrl: './organizations.html',
 })
 export class Organizations {

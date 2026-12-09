@@ -9,6 +9,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
   selector: 'app-join-cta',
   imports: [CARD_IMPORTS, RouterLink, BUTTON_IMPORTS, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './join-cta.scss',
   template: `
     @if (!auth.isAuthenticated()) {
       <mat-card class="join-cta" tint accent="lime">

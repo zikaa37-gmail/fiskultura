@@ -11,6 +11,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
   selector: 'app-members-only',
   imports: [CARD_IMPORTS, RouterLink, RouterOutlet, BUTTON_IMPORTS, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './members-only.scss',
   host: { ngSkipHydration: 'true' },
   template: `
     @if (auth.isAuthenticated()) {

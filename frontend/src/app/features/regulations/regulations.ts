@@ -67,6 +67,7 @@ export const REGULATIONS_TABS: { id: RegulationsTab; label: string }[] = [
     ScrollArea,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './regulations.scss',
   templateUrl: './regulations.html',
 })
 export class Regulations {

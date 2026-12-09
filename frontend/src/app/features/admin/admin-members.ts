@@ -20,6 +20,7 @@ interface CountRow {
   selector: 'app-admin-members',
   imports: [LIST_IMPORTS, BUTTON_IMPORTS, MatProgressBarModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './admin-members.scss',
   template: `
     @if (resource.isLoading()) {
       <mat-progress-bar mode="indeterminate" />

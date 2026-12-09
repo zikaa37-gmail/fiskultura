@@ -1,0 +1,180 @@
+.hero {
+  padding: 48px 0 56px;
+  background:
+    radial-gradient(700px 360px at 100% 0%, color-mix(in srgb, var(--color-primary) 20%, transparent), transparent),
+    radial-gradient(500px 300px at 0% 100%, color-mix(in srgb, var(--color-lime) 30%, transparent), transparent);
+}
+
+.hero-inner {
+  display: grid;
+  gap: 32px;
+}
+
+.hero-copy {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+.hero-card {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow);
+}
+
+.hero-card-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.hero-card-foot {
+  font-size: 13px;
+  color: var(--color-muted);
+  text-align: right;
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot-blue {
+  background: var(--color-primary);
+}
+
+.dot-lime {
+  background: var(--color-lime-strong);
+}
+
+.dot-orange {
+  background: var(--color-orange);
+}
+
+.dot-gray {
+  background: var(--color-muted);
+}
+
+.band {
+  background: var(--color-band);
+  color: var(--color-on-band);
+  padding: 32px 0;
+}
+
+.band-inner {
+  display: grid;
+  gap: 20px;
+}
+
+.band-item {
+  display: grid;
+  gap: 4px;
+}
+
+.section-alt {
+  background: var(--color-surface-alt);
+  border-block: 1px solid var(--color-border);
+}
+
+.audience {
+  padding: 22px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.exercise-head {
+  display: grid;
+  gap: 4px;
+}
+
+.exercise-meta {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.exercise-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .band-inner,
+  .audience-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .hero {
+    padding: 88px 0;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+  }
+}
+
+.more-link {
+  margin-top: 20px;
+}
+
+@media (max-width: 959px) {
+  .hero-card {
+    display: none;
+  }
+}
+
+.home-start-link {
+  margin-top: 16px;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 9vw, 64px);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+}
+
+.band-item strong {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--color-lime);
+}
+
+.band-item span {
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+.audience h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.audience ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--color-muted);
+  display: grid;
+  gap: 6px;
+}
+
+.exercise-head h3 {
+  font-size: 26px;
+  font-weight: 800;
+}

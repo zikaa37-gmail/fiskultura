@@ -8,6 +8,7 @@ import { NewsList } from './news-list';
   selector: 'app-news',
   imports: [RouterLink, MatTabsModule, ArticlesShowcase, NewsList],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './news.scss',
   templateUrl: './news.html',
 })
 export class News {

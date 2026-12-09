@@ -16,6 +16,7 @@ import { ARTICLE_KIND_LABELS, ArticleDetail as ArticleDetailModel } from './arti
   selector: 'app-article-detail',
   imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ArticleCard, AuthorByline, ReadAloud, SimpleMarkdownPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './article-detail.scss',
   template: `
     <section class="section">
       <div class="container article">
