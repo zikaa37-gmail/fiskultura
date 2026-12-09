@@ -64,6 +64,10 @@
             @for (option of question.options; track $index; let index = $index) {
               <button
                 type="button"
+                mat-stroked-button
+                theme="tertiary"
+                size="lg"
+                wrap
                 class="rules-quiz-option"
                 [class.rules-quiz-correct]="quizChoice() !== null && index === question.correct"
                 [class.rules-quiz-wrong]="quizChoice() === index && index !== question.correct"

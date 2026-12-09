@@ -7,16 +7,17 @@ import { InboxService } from '../core/inbox/inbox.service';
 import { ScriptService } from '../core/script/script.service';
 import { User } from '../core/auth/user.model';
 import { Icon } from '../shared/icon/icon';
+import { BUTTON_IMPORTS } from '../../theme/ui/button';
 
 @Component({
   selector: 'app-account-menu',
-  imports: [RouterLink, MatDivider, MatMenu, MatMenuItem, MatMenuTrigger, Icon],
+  imports: [BUTTON_IMPORTS, RouterLink, MatDivider, MatMenu, MatMenuItem, MatMenuTrigger, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="account-button" [matMenuTriggerFor]="accountMenu" aria-label="Moj nalog" (click)="opened.emit()">
-      <app-icon name="user" [size]="20" />
+    <button type="button" mat-stroked-button theme="tertiary" class="account-button" [matMenuTriggerFor]="accountMenu" aria-label="Moj nalog" (click)="opened.emit()">
+      <app-icon matButtonIcon name="user" [size]="20" />
       <span class="account-name">{{ firstName() }}</span>
-      <app-icon name="chevron-down" [size]="16" />
+      <app-icon matButtonIcon iconPositionEnd name="chevron-down" [size]="16" />
     </button>
     <mat-menu #accountMenu="matMenu" xPosition="before" class="account-menu">
       <div class="account-menu-head">

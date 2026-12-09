@@ -87,9 +87,12 @@ Pravila za svaku iteraciju:
   strana, a ne mogu se ubaciti između strelica (šablon je zatvoren); dugmad su 40 px (pravilo je 44 px), pozadina je
   Material površina umesto naših tokena, početni bundle +3,6 kB, a ukupno +34 kB JS-a (`MatSelect`, `MatFormField`
   i `MatTooltip` za izbor veličine strane). Postojeća komponenta već koristi naša dugmad (`BUTTON_IMPORTS`)
-- [ ] B7 Ostala dugmad bez Material-a (1 dan): odgovori u kvizu i reakcije → `mat-stroked-button`
-  ili `mat-button-toggle`, `account-button` i `script-toggle` → `mat-button` sa `theme="tertiary"`;
-  kartice koje su cele dugme ostaju obično `<button>`
+- [x] B7 Ostala dugmad: odgovori u kvizu → `mat-stroked-button` sa novim `wrap` (duži tekst u više redova, levo,
+  cela širina; tačan/netačan preko `--btn-*` tokena), reakcije → `mat-stroked-button size="sm"` (izabrana
+  `theme="primary"`), `account-button` (meni naloga i „Prijava”) i `script-toggle` → `mat-stroked-button
+  theme="tertiary"` (okvir kao ostala dugmad u zaglavlju); ikonice u dugmetu sa tekstom idu kao `matButtonIcon`
+  (i `iconPositionEnd`), pa ih pravilo „na telefonu samo ikonica” ne skuplja. Zvonce i meni (`bell-button`,
+  `menu-toggle`) i kartice koje su cele dugme ostaju kakve jesu
 - [ ] B8 Raspored (2 dana): stilovi stranica iz `styles.scss` (~3300 linija) u `styleUrl` komponenti,
   u `styles.scss` ostaju samo osnovni stil, raspored (`container`, `section`, `mb-*`) i Material override-i
 

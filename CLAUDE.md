@@ -58,7 +58,9 @@ Zaglavlje je `mat-toolbar` (`TOOLBAR_IMPORTS` iz `theme/ui/toolbar`), admin meni
 - Tema je u `src/theme/`: `styles/` (`colors.scss` tokeni i tamna tema, `buttons.scss`) i `ui/` (direktive i
   komponente koje prilagođavaju Material). Dugmad: u `imports` ide `BUTTON_IMPORTS` iz `theme/ui/button`, ne
   `MatButtonModule`; direktiva `AppButton` prima `theme="primary|secondary|tertiary|danger"` i
-  `size="xs|sm|md|lg|xl"` (podrazumevano `primary`, `md` = 44 px), zaobljenje 8 px. `mat-flat-button` glavna
+  `size="xs|sm|md|lg|xl"` (podrazumevano `primary`, `md` = 44 px), zaobljenje 8 px; `wrap` za dugme sa dužim tekstom
+  (više redova, levo, cela širina, npr. odgovor u kvizu), a ikonica uz tekst ide kao `<app-icon matButtonIcon>` (na kraju
+  i `iconPositionEnd`), jer se ikonica unutar teksta na telefonu prikazuje bez teksta. `mat-flat-button` glavna
   akcija, `mat-stroked-button` sporedna; `theme="tertiary"` (neutralno) za česte akcije u listama (otvori tekst,
   istorija, prikaži više), da stranica ne bude previše plava; `theme="danger"` za brisanje. Boje preko tokena,
   ne `color="primary"` ni klase za boju dugmeta. Polja (input, select, textarea): `FORM_FIELD_IMPORTS` iz
