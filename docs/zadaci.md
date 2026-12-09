@@ -82,9 +82,11 @@ Pravila za svaku iteraciju:
   `{ start: 16, top: 16, end: 0, bottom: 0 }` jer CDK pri guranju (`push`) desnu/donju ivicu računa kao
   širinu/visinu suženog ekrana, pa bi `16` dao 8 px levo i 32 px desno. `matTooltip` nije dodat: ikonica već ima
   `aria-label`, a tooltip ne radi na dodir
-- [ ] B6 Paginacija (1–2 dana, prvo proba): `mat-paginator` sa `MatPaginatorIntl` na srpskom unutar
-  `app-pagination` (isti API); `mat-paginator` nema brojeve strana, pa ih dodajemo sami ili iteracija
-  otpada
+- [x] B6 Paginacija: zatvoreno bez spajanja, ostaje `app-pagination`. Proba sa `mat-paginator` (`MatPaginatorIntl`
+  na srpskom, `length = lastPage`, `pageSize = 1`) dala je samo „Strana N / M” i četiri strelice: nema brojeva
+  strana, a ne mogu se ubaciti između strelica (šablon je zatvoren); dugmad su 40 px (pravilo je 44 px), pozadina je
+  Material površina umesto naših tokena, početni bundle +3,6 kB, a ukupno +34 kB JS-a (`MatSelect`, `MatFormField`
+  i `MatTooltip` za izbor veličine strane). Postojeća komponenta već koristi naša dugmad (`BUTTON_IMPORTS`)
 - [ ] B7 Ostala dugmad bez Material-a (1 dan): odgovori u kvizu i reakcije → `mat-stroked-button`
   ili `mat-button-toggle`, `account-button` i `script-toggle` → `mat-button` sa `theme="tertiary"`;
   kartice koje su cele dugme ostaju obično `<button>`
