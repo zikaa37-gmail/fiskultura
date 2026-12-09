@@ -10,10 +10,11 @@ import { SuggestionsBadge } from '../shared/suggestions-badge/suggestions-badge'
 import { AccountMenu } from './account-menu';
 import { AdminNavService } from './admin-nav.service';
 import { ScriptToggle } from './script-toggle';
+import { TOOLBAR_IMPORTS } from '../../theme/ui/toolbar';
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, Icon, AccountMenu, MailBadge, SuggestionsBadge, ScriptToggle],
+  imports: [TOOLBAR_IMPORTS, RouterLink, RouterLinkActive, Icon, AccountMenu, MailBadge, SuggestionsBadge, ScriptToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './site-header.html',
 })

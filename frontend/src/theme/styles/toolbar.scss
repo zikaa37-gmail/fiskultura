@@ -1,0 +1,18 @@
+.mat-toolbar.app-toolbar {
+  --mat-toolbar-container-background-color: transparent;
+  --mat-toolbar-container-text-color: var(--color-text);
+  --mat-toolbar-standard-height: 60px;
+  --mat-toolbar-mobile-height: 60px;
+  --mat-toolbar-title-text-font: inherit;
+  --mat-toolbar-title-text-size: 16px;
+  --mat-toolbar-title-text-weight: inherit;
+  --mat-toolbar-title-text-line-height: inherit;
+  --mat-toolbar-title-text-tracking: normal;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: normal;
+
+  &.container {
+    margin-inline: auto;
+  }
+}

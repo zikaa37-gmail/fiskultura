@@ -7,6 +7,7 @@ import { MailboxStatusService } from '../../core/inbox/mailbox-status.service';
 import { SuggestionsStatusService } from '../../core/inbox/suggestions-status.service';
 import { AdminNavService } from '../../layout/admin-nav.service';
 import { Icon, IconName } from '../../shared/icon/icon';
+import { SIDENAV_IMPORTS, wideScreen } from '../../../theme/ui/sidenav';
 
 interface AdminLink {
   route: string;
@@ -30,71 +31,79 @@ interface AdminGroup {
 
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Icon],
+  imports: [SIDENAV_IMPORTS, RouterLink, RouterLinkActive, RouterOutlet, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'adminNav.close()' },
   template: `
     <section class="section admin admin-section">
       <h1 class="visually-hidden">Admin</h1>
       <div class="container">
-        <div class="admin-layout">
-          @if (adminNav.open()) {
-            <button type="button" class="admin-nav-backdrop" aria-label="Zatvori admin meni" (click)="adminNav.close()"></button>
-          }
-          <nav class="admin-nav" [class.admin-nav-open]="adminNav.open()" aria-label="Admin meni">
-            @if (hasSections()) {
-              <div class="admin-nav-tabs" role="tablist" aria-label="Deo menija">
-                @for (tab of sections; track tab.value) {
-                  <button
-                    type="button"
-                    role="tab"
-                    class="admin-nav-tab"
-                    [class.admin-nav-tab-active]="section() === tab.value"
-                    [attr.aria-selected]="section() === tab.value"
-                    (click)="section.set(tab.value)"
-                  >
-                    {{ tab.label }}
-                    @if (section() !== tab.value && pending()[tab.value]) {
-                      <span class="admin-nav-tab-dot" aria-label="Ima novog"></span>
-                    }
-                  </button>
-                }
-              </div>
-            }
-            @for (group of shownGroups(); track group.title) {
-              <div class="admin-nav-group">
-                <p class="admin-nav-title">{{ group.title }}</p>
-                <div class="admin-nav-links">
-                  @for (link of group.links; track link.route) {
-                    <a
-                      class="admin-nav-link"
-                      [routerLink]="link.route"
-                      routerLinkActive="admin-nav-active"
-                      ariaCurrentWhenActive="page"
-                      [routerLinkActiveOptions]="link.exact ? exactPath : subsetPath"
-                      (click)="adminNav.close()"
+        <mat-sidenav-container class="admin-layout" [hasBackdrop]="!wide()">
+          <mat-sidenav
+            class="admin-nav"
+            [mode]="wide() ? 'side' : 'over'"
+            [opened]="wide() || adminNav.open()"
+            [disableClose]="wide()"
+            [fixedInViewport]="!wide()"
+            [fixedTopGap]="61"
+            [autoFocus]="false"
+            (closedStart)="adminNav.close()"
+          >
+            <nav aria-label="Admin meni" class="admin-nav-inner">
+              @if (hasSections()) {
+                <div class="admin-nav-tabs" role="tablist" aria-label="Deo menija">
+                  @for (tab of sections; track tab.value) {
+                    <button
+                      type="button"
+                      role="tab"
+                      class="admin-nav-tab"
+                      [class.admin-nav-tab-active]="section() === tab.value"
+                      [attr.aria-selected]="section() === tab.value"
+                      (click)="section.set(tab.value)"
                     >
-                      <app-icon [name]="link.icon" [size]="20" />
-                      <span>{{ link.label }}</span>
-                      @if (link.mail && mailbox.unread()) {
-                        <span class="admin-nav-count" [attr.aria-label]="'nepročitanih: ' + mailbox.unread()">{{ mailbox.unread() }}</span>
+                      {{ tab.label }}
+                      @if (section() !== tab.value && pending()[tab.value]) {
+                        <span class="admin-nav-tab-dot" aria-label="Ima novog"></span>
                       }
-                      @if (link.suggestions && suggestions.suggestions()) {
-                        <span class="admin-nav-count" [attr.aria-label]="'za obradu: ' + suggestions.suggestions()">{{ suggestions.suggestions() }}</span>
-                      }
-                      @if (link.drafts && suggestions.drafts()) {
-                        <span class="admin-nav-count" [attr.aria-label]="'nacrta: ' + suggestions.drafts()">{{ suggestions.drafts() }}</span>
-                      }
-                    </a>
+                    </button>
                   }
                 </div>
-              </div>
-            }
-          </nav>
-          <div class="admin-content">
+              }
+              @for (group of shownGroups(); track group.title) {
+                <div class="admin-nav-group">
+                  <p class="admin-nav-title">{{ group.title }}</p>
+                  <div class="admin-nav-links">
+                    @for (link of group.links; track link.route) {
+                      <a
+                        class="admin-nav-link"
+                        [routerLink]="link.route"
+                        routerLinkActive="admin-nav-active"
+                        ariaCurrentWhenActive="page"
+                        [routerLinkActiveOptions]="link.exact ? exactPath : subsetPath"
+                        (click)="adminNav.close()"
+                      >
+                        <app-icon [name]="link.icon" [size]="20" />
+                        <span>{{ link.label }}</span>
+                        @if (link.mail && mailbox.unread()) {
+                          <span class="admin-nav-count" [attr.aria-label]="'nepročitanih: ' + mailbox.unread()">{{ mailbox.unread() }}</span>
+                        }
+                        @if (link.suggestions && suggestions.suggestions()) {
+                          <span class="admin-nav-count" [attr.aria-label]="'za obradu: ' + suggestions.suggestions()">{{ suggestions.suggestions() }}</span>
+                        }
+                        @if (link.drafts && suggestions.drafts()) {
+                          <span class="admin-nav-count" [attr.aria-label]="'nacrta: ' + suggestions.drafts()">{{ suggestions.drafts() }}</span>
+                        }
+                      </a>
+                    }
+                  </div>
+                </div>
+              }
+            </nav>
+          </mat-sidenav>
+          <mat-sidenav-content class="admin-content">
             <router-outlet />
-          </div>
-        </div>
+          </mat-sidenav-content>
+        </mat-sidenav-container>
       </div>
     </section>
   `,
@@ -102,6 +111,7 @@ interface AdminGroup {
 export class AdminShell {
   readonly #auth = inject(AuthService);
   protected readonly adminNav = inject(AdminNavService);
+  protected readonly wide = wideScreen();
   protected readonly exactPath: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' };
   protected readonly subsetPath: IsActiveMatchOptions = { paths: 'subset', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' };
   readonly #groups: AdminGroup[] = [
