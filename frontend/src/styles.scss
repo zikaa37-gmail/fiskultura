@@ -6,6 +6,7 @@
 @use 'theme/styles/toggles';
 @use 'theme/styles/icon-buttons';
 @use 'theme/styles/panels';
+@use 'theme/styles/chips';
 
 html {
   color-scheme: light dark;
@@ -444,23 +445,6 @@ p {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.status {
-  justify-self: start;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  background: var(--color-surface-alt);
-  border: 1px solid var(--color-border);
-  color: var(--color-muted);
-}
-
-.status-next {
-  background: var(--color-lime);
-  border-color: transparent;
-  color: #1a2e05;
 }
 
 .audience {
@@ -1655,17 +1639,12 @@ a.post-title:hover {
   gap: 6px;
 }
 
-.state-chip {
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  border: 1px solid var(--color-border);
-}
-
 .role-chip {
   position: relative;
   display: inline-flex;
+  padding: 1px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
   align-items: center;
   gap: 2px;
   font: inherit;
@@ -1684,27 +1663,6 @@ a.post-title:hover {
 
 .role-chip:hover {
   background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
-}
-
-.state-ok {
-  background: var(--color-lime);
-  border-color: transparent;
-  color: #1a2e05;
-}
-
-.state-warn {
-  background: color-mix(in srgb, var(--color-orange) 18%, var(--color-surface));
-  color: var(--color-orange);
-}
-
-.state-muted {
-  background: var(--color-surface-alt);
-  color: var(--color-muted);
-}
-
-.state-danger {
-  background: color-mix(in srgb, var(--mat-sys-error) 14%, var(--color-surface));
-  color: var(--mat-sys-error);
 }
 
 .danger-text {
@@ -1981,20 +1939,6 @@ a.org-link:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-
-.verification {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-muted);
-}
-
-.verification-verified {
-  color: var(--color-lime-strong);
-}
-
-.verification-unverified {
-  color: var(--color-orange);
 }
 
 .regulation-summary summary {
@@ -2386,34 +2330,6 @@ a.org-link:hover {
   display: grid;
   justify-items: start;
   gap: 6px;
-}
-
-.reg-label {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--color-surface-alt);
-  color: var(--color-muted);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 18px;
-}
-
-.reg-status-vazi {
-  background: color-mix(in srgb, var(--color-lime-strong) 16%, var(--color-surface));
-  color: var(--color-lime-strong);
-}
-
-.reg-status-najava,
-.reg-status-nacrt {
-  background: color-mix(in srgb, var(--color-orange) 16%, var(--color-surface));
-  color: var(--color-orange);
-}
-
-.reg-label.verification {
-  background: transparent;
-  padding: 1px 2px;
 }
 
 .regulation-summary-body {

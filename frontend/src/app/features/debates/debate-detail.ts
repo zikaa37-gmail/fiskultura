@@ -24,6 +24,7 @@ import { DebateSummaryCard } from './debate-summary';
 import { DebateIntroCard } from './debate-intro';
 import { ReopenRequestDialog } from './reopen-request-dialog';
 import { BanDialog } from './ban-dialog';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 interface PostsPage {
   data: DebatePost[];
@@ -35,7 +36,7 @@ const SORTS = ['new', 'top', 'old'];
 
 @Component({
   selector: 'app-debate-detail',
-  imports: [FormsModule, RouterLink, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, Icon, ListFilters, ListHeader, Pagination, DebatePostCard, DebateSummaryCard, DebateModeration, DebateIntroCard, ShareMenu],
+  imports: [CHIP_IMPORTS, FormsModule, RouterLink, MatInputModule, MatProgressBarModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, Icon, ListFilters, ListHeader, Pagination, DebatePostCard, DebateSummaryCard, DebateModeration, DebateIntroCard, ShareMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section qa-section">
@@ -51,7 +52,7 @@ const SORTS = ['new', 'top', 'old'];
           <header class="debate-head">
             <div class="post-head">
               <span class="post-meta">
-                <span class="state-chip" [class]="item.status === 'open' ? 'state-ok' : item.status === 'proposed' ? 'state-warn' : 'state-muted'">{{ statusLabels[item.status] }}</span>
+                <mat-chip [tone]="item.status === 'open' ? 'ok' : item.status === 'proposed' ? 'warn' : 'muted'">{{ statusLabels[item.status] }}</mat-chip>
                 <span>{{ item.posts_count }} priloga</span>
                 <span>moderator: {{ item.moderator?.name ?? 'nije dodeljen' }}</span>
               </span>

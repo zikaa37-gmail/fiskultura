@@ -8,10 +8,11 @@ import { API_URL, isNotFound } from '../../core/http/api';
 import { formatDate, ORGANIZATION_LEVEL_LABELS, ORGANIZATION_TYPE_LABELS, OrganizationDetail as OrganizationDetailModel } from '../../core/content/content.model';
 import { breadcrumbs, SeoService, SITE_URL } from '../../core/seo/seo.service';
 import { NewsCard } from '../../shared/news-card/news-card';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-organization-detail',
-  imports: [RouterLink, BUTTON_IMPORTS, MatProgressBarModule, NewsCard, OrgLinks],
+  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, NewsCard, OrgLinks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -26,7 +27,7 @@ import { NewsCard } from '../../shared/news-card/news-card';
           </div>
         } @else if (organization(); as item) {
           <div class="article-body">
-            <span class="status" [class.status-next]="item.status === 'aktivno'">{{ typeLabels[item.type] }} · {{ levelLabels[item.level] }}</span>
+            <mat-chip [tone]="item.status === 'aktivno' ? 'ok' : 'muted'">{{ typeLabels[item.type] }} · {{ levelLabels[item.level] }}</mat-chip>
             <h1>
               {{ item.name }}
               @if (item.short_name) {

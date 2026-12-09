@@ -24,6 +24,7 @@ import { ListHeader } from '../../shared/list-header/list-header';
 import { Pagination } from '../../shared/pagination/pagination';
 import { DirectoryTabs } from './directory-tabs';
 import { MemberPlacesStore } from './member-places.store';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 interface Member {
   id: number;
@@ -37,7 +38,7 @@ interface Member {
 
 @Component({
   selector: 'app-directory',
-  imports: [
+  imports: [CHIP_IMPORTS, 
     Pagination,
     RouterLink,
     BUTTON_IMPORTS,
@@ -93,7 +94,7 @@ interface Member {
               <article class="directory-card">
                 <strong>{{ member.name }}</strong>
                 @if (member.member_status) {
-                  <span class="reg-label">{{ statusLabels[member.member_status] }}</span>
+                  <mat-chip tone="muted">{{ statusLabels[member.member_status] }}</mat-chip>
                 }
                 @for (school of member.schools; track $index) {
                   <span class="small member-school">

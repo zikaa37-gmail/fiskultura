@@ -9,6 +9,7 @@ import { breadcrumbs, SeoService } from '../../core/seo/seo.service';
 import { findRuleTopic } from '../../content/rules/rule-topics';
 import { Icon } from '../../shared/icon/icon';
 import { SimpleMarkdownPipe } from '../../shared/simple-markdown.pipe';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 type TopicTab = 'vazi' | 'ranije' | 'kako-se-menjalo';
 
@@ -20,7 +21,7 @@ const TOPIC_TABS: { id: TopicTab; label: string }[] = [
 
 @Component({
   selector: 'app-rule-topic-page',
-  imports: [RouterLink, MatTabsModule, Icon, SimpleMarkdownPipe],
+  imports: [CHIP_IMPORTS, RouterLink, MatTabsModule, Icon, SimpleMarkdownPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -62,7 +63,7 @@ const TOPIC_TABS: { id: TopicTab; label: string }[] = [
                   <ul class="rule-changes">
                     @for (change of item.upcoming; track $index) {
                       <li>
-                        <span class="state-chip state-warn">od {{ change.from }}</span>
+                        <mat-chip tone="warn">od {{ change.from }}</mat-chip>
                         <div class="markdown" [innerHTML]="change.text | simpleMarkdown"></div>
                         <a class="inline-link small" [href]="url(change.regulation)" target="_blank" rel="noopener">{{ title(change.regulation) }} <app-icon name="external" [size]="14" /></a>
                       </li>
@@ -96,7 +97,7 @@ const TOPIC_TABS: { id: TopicTab; label: string }[] = [
                 <div class="regulation-list">
                   @for (previous of item.previous; track $index) {
                     <article class="regulation regulation-expired">
-                      <div class="regulation-head"><span class="state-chip state-muted">ne važi</span></div>
+                      <div class="regulation-head"><mat-chip tone="muted">ne važi</mat-chip></div>
                       <h3>{{ previous.period }}</h3>
                       <div class="markdown" [innerHTML]="previous.text | simpleMarkdown"></div>
                       <a class="inline-link small" [href]="url(previous.regulation)" target="_blank" rel="noopener">{{ title(previous.regulation) }} <app-icon name="external" [size]="14" /></a>

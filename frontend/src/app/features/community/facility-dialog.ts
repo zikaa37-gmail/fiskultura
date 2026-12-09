@@ -14,16 +14,17 @@ import { FacilityFormData, FacilityFormDialog, FacilityFormResult } from './faci
 import { describeFacilities, ORIGIN_LABELS } from './facility.model';
 import { Institution } from './institution.model';
 import { InstitutionStore } from './institution.store';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-facility-dialog',
-  imports: [MatDialogModule, RouterLink, BUTTON_IMPORTS, ICON_BUTTON_IMPORTS, DialogShell],
+  imports: [CHIP_IMPORTS, MatDialogModule, RouterLink, BUTTON_IMPORTS, ICON_BUTTON_IMPORTS, DialogShell],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-dialog-shell [title]="'Infrastruktura: ' + item().name">
       <div class="facility-head mb-3">
         @if (item().pending_submissions > 0) {
-          <span class="state-chip state-warn">Na proveri</span>
+          <mat-chip tone="warn">Na proveri</mat-chip>
         }
         <button type="button" app-icon-button theme="ghost" icon="help" label="Šta znače oznake" class="info-button" [attr.aria-expanded]="info()" (click)="info.set(!info())"></button>
       </div>
@@ -41,7 +42,7 @@ import { InstitutionStore } from './institution.store';
               <dt>
                 {{ group.label }}
                 @if (origin(group.key); as label) {
-                  <span class="state-chip" [class.state-ok]="label === 'Zvanično'" [class.state-muted]="label !== 'Zvanično'">{{ label }}</span>
+                  <mat-chip [tone]="label === 'Zvanično' ? 'ok' : 'muted'">{{ label }}</mat-chip>
                 }
               </dt>
               <dd>{{ joined(group.items) }}</dd>

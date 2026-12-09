@@ -16,12 +16,13 @@ import { DeleteService } from '../../core/delete.service';
 import { FilterField, ListFilters } from '../../shared/list-filters/list-filters';
 import { matchesSearch, queryFilters } from '../../shared/list-filters/query-filters';
 import { ListHeader } from '../../shared/list-header/list-header';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 type RowAction = 'edit' | 'remove';
 
 @Component({
   selector: 'app-admin-regulations',
-  imports: [AdminReviewRow, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
+  imports: [CHIP_IMPORTS, AdminReviewRow, RouterLink, BUTTON_IMPORTS, MatProgressBarModule, ListFilters, ListHeader, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="admin-review">
@@ -32,7 +33,7 @@ type RowAction = 'edit' | 'remove';
       @for (topic of dueTopics(); track topic.slug) {
         <div class="admin-row admin-row-due">
           <div class="admin-row-main">
-            <span class="admin-row-meta"><span class="state-chip state-warn">tema</span> provereno {{ date(topic.checkedAt) }}</span>
+            <span class="admin-row-meta"><mat-chip tone="warn">tema</mat-chip> provereno {{ date(topic.checkedAt) }}</span>
             <a class="post-title" [routerLink]="['/propisi', topic.slug]">{{ topic.title }}</a>
             <span class="small muted">Rok provere je prošao: pročitati važeće propise i ažurirati temu u <code>content/rules/rule-topics.ts</code>.</span>
           </div>
@@ -41,7 +42,7 @@ type RowAction = 'edit' | 'remove';
       @if (contactsDue) {
         <div class="admin-row admin-row-due">
           <div class="admin-row-main">
-            <span class="admin-row-meta"><span class="state-chip state-warn">kontakti</span> provereno {{ date(contactsCheckedAt) }}</span>
+            <span class="admin-row-meta"><mat-chip tone="warn">kontakti</mat-chip> provereno {{ date(contactsCheckedAt) }}</span>
             <a class="post-title" routerLink="/propisi" [queryParams]="{ tab: 'kontakti' }">Kontakti institucija</a>
           </div>
         </div>
@@ -75,9 +76,9 @@ type RowAction = 'edit' | 'remove';
         <div class="admin-row admin-row-compact">
           <div class="admin-row-main">
             <span class="admin-row-meta">
-              <span class="state-chip state-muted">{{ kindLabels[item.kind] }}</span>
-              <span class="state-chip" [class]="item.status === 'prestao' ? 'state-muted' : 'state-ok'">{{ statusLabels[item.status] }}</span>
-              <span class="state-chip" [class]="item.verification === 'unverified' ? 'state-warn' : 'state-ok'">{{ verificationLabels[item.verification] }}</span>
+              <mat-chip tone="muted">{{ kindLabels[item.kind] }}</mat-chip>
+              <mat-chip [tone]="item.status === 'prestao' ? 'muted' : 'ok'">{{ statusLabels[item.status] }}</mat-chip>
+              <mat-chip [tone]="item.verification === 'unverified' ? 'warn' : 'ok'">{{ verificationLabels[item.verification] }}</mat-chip>
               <span>verzija {{ item.version }}</span>
             </span>
             <a class="post-title" [routerLink]="[item.key]">{{ item.title }}</a>

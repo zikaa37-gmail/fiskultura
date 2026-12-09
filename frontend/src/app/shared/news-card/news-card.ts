@@ -11,6 +11,7 @@ import { NewsDialogService } from '../news-dialog/news-dialog';
 import { MenuOption, OptionsMenu } from '../options-menu/options-menu';
 import { newsShare } from '../social-share/share-data';
 import { SocialShareService } from '../social-share/social-share.service';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 export interface NewsCardState {
   label: string;
@@ -19,7 +20,7 @@ export interface NewsCardState {
 
 @Component({
   selector: 'app-news-card',
-  imports: [RouterLink, BUTTON_IMPORTS, Icon, OptionsMenu],
+  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS, Icon, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'post', '[class.post-featured]': 'news().featured' },
   template: `
@@ -27,10 +28,10 @@ export interface NewsCardState {
     <div class="post-head">
       <span class="post-meta">
         @if (state(); as current) {
-          <span class="state-chip" [class]="'state-' + current.tone">{{ current.label }}</span>
+          <mat-chip [tone]="current.tone">{{ current.label }}</mat-chip>
         }
         @if (social(); as current) {
-          <span class="state-chip" [class]="'state-' + current.tone">{{ current.label }}</span>
+          <mat-chip [tone]="current.tone">{{ current.label }}</mat-chip>
         }
         @if (item.featured) {
           <span class="featured-label"><app-icon name="star" [size]="14" /> Istaknuto</span>

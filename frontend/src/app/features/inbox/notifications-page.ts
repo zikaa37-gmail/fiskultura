@@ -11,6 +11,7 @@ import { MailBadge } from '../../shared/mail-badge/mail-badge';
 import { ListHeader } from '../../shared/list-header/list-header';
 import { Pagination } from '../../shared/pagination/pagination';
 import { ScrollArea } from '../../shared/scroll-area/scroll-area';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 interface InboxPage {
   data: InboxItem[];
@@ -20,7 +21,7 @@ interface InboxPage {
 
 @Component({
   selector: 'app-notifications-page',
-  imports: [MatProgressBarModule, BUTTON_IMPORTS, ICON_BUTTON_IMPORTS, ListHeader, Pagination, ScrollArea, MailBadge],
+  imports: [CHIP_IMPORTS, MatProgressBarModule, BUTTON_IMPORTS, ICON_BUTTON_IMPORTS, ListHeader, Pagination, ScrollArea, MailBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section qa-section">
@@ -68,7 +69,7 @@ interface InboxPage {
                 <div class="inbox-meta">
                   <span class="small muted">{{ item.created_at ? date(item.created_at) : '' }}</span>
                   @for (channel of item.channels; track channel) {
-                    <span class="reg-label" [title]="'Poslato: ' + (channelLabels[channel] ?? channel)">{{ channel === 'site' ? 'na sajtu' : 'poslato ' + (channelLabels[channel] ?? channel) + 'om' }}</span>
+                    <mat-chip tone="muted" [title]="'Poslato: ' + (channelLabels[channel] ?? channel)">{{ channel === 'site' ? 'na sajtu' : 'poslato ' + (channelLabels[channel] ?? channel) + 'om' }}</mat-chip>
                   }
                 </div>
                 @if (!item.read) {

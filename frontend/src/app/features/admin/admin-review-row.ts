@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { formatDate } from '../../core/content/content.model';
 import { RegulationReview } from '../../core/content/regulation.model';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-admin-review-row',
-  imports: [RouterLink, BUTTON_IMPORTS],
+  imports: [CHIP_IMPORTS, RouterLink, BUTTON_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let item = regulation();
@@ -14,9 +15,9 @@ import { RegulationReview } from '../../core/content/regulation.model';
       <div class="admin-row-main">
         <span class="admin-row-meta">
           @if (item.change_detected_at) {
-            <span class="state-chip state-warn">izmena u PIS-u</span>
+            <mat-chip tone="warn">izmena u PIS-u</mat-chip>
           } @else {
-            <span class="state-chip state-muted">{{ item.checked_at ? 'provera istekla' : 'nije proveren' }}</span>
+            <mat-chip tone="muted">{{ item.checked_at ? 'provera istekla' : 'nije proveren' }}</mat-chip>
           }
           @if (item.checked_at) {
             <span>provereno {{ date(item.checked_at) }}{{ item.checked_by ? ', ' + item.checked_by : '' }}</span>

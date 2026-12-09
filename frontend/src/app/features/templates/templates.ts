@@ -5,10 +5,11 @@ import { DOCUMENT_TEMPLATES, TEMPLATES_VERSION } from '../../content/document-te
 import { APP_LINKS } from '../../content/portal-content';
 import { regulationTextUrl } from '../../core/content/regulation-links';
 import { Icon } from '../../shared/icon/icon';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 
 @Component({
   selector: 'app-templates',
-  imports: [BUTTON_IMPORTS, RouterLink, Icon],
+  imports: [CHIP_IMPORTS, BUTTON_IMPORTS, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -32,7 +33,7 @@ import { Icon } from '../../shared/icon/icon';
               <span class="module-icon"><app-icon [name]="item.icon" [size]="26" /></span>
               <h3>{{ item.title }}</h3>
               <p>{{ item.summary }}</p>
-              <span class="status">Word · {{ item.pages }} · {{ version }}</span>
+              <mat-chip tone="muted">Word · {{ item.pages }} · {{ version }}</mat-chip>
               @if (item.references.length) {
                 <p class="small">
                   Propis:
