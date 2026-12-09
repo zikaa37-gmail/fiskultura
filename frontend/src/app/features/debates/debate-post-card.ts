@@ -4,12 +4,13 @@ import { Icon } from '../../shared/icon/icon';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { DebatePost, POST_KIND_ICONS, POST_KIND_LABELS, REACTIONS, ReactionType } from './debate.model';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 
 export type PostAction = 'highlight' | 'hide' | 'ban';
 
 @Component({
   selector: 'app-debate-post-card',
-  imports: [CHIP_IMPORTS, Icon, OptionsMenu],
+  imports: [CHIP_IMPORTS, BUTTON_IMPORTS, Icon, OptionsMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'debate-post', '[class.debate-post-highlighted]': 'post().highlighted', '[class.debate-post-hidden]': 'post().hidden' },
   template: `
@@ -37,8 +38,10 @@ export type PostAction = 'highlight' | 'hide' | 'ban';
       @for (option of reactionOptions; track option.type) {
         <button
           type="button"
+          mat-stroked-button
+          size="sm"
           class="reaction"
-          [class.reaction-on]="item.reaction === option.type"
+          [theme]="item.reaction === option.type ? 'primary' : 'tertiary'"
           [attr.aria-pressed]="item.reaction === option.type"
           [attr.aria-label]="option.label + ', ' + (item.reactions[option.type] ?? 0)"
           [title]="option.label"
@@ -96,24 +99,12 @@ export type PostAction = 'highlight' | 'hide' | 'ban';
       gap: 6px;
     }
     .reaction {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       min-width: 44px;
       min-height: 44px;
-      padding: 0 12px;
-      border: 1px solid var(--color-border);
-      border-radius: 999px;
-      background: transparent;
-      color: var(--color-muted);
-      font: inherit;
-      cursor: pointer;
+      font-variant-numeric: tabular-nums;
     }
-    .reaction-on {
-      border-color: var(--color-primary);
-      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-      color: var(--color-text);
-      font-weight: 700;
+    .reaction[aria-pressed='true'] {
+      background: var(--btn-soft);
     }
     .reaction:disabled {
       cursor: default;

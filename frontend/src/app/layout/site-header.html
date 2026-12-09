@@ -67,16 +67,16 @@
         @defer (on immediate) {
           <app-account-menu [user]="user" (opened)="closeMenu()" />
         } @placeholder {
-          <button type="button" class="account-button" aria-label="Moj nalog">
-            <app-icon name="user" [size]="20" />
+          <button type="button" mat-stroked-button theme="tertiary" class="account-button" aria-label="Moj nalog">
+            <app-icon matButtonIcon name="user" [size]="20" />
             <span class="account-name">{{ firstName() }}</span>
-            <app-icon name="chevron-down" [size]="16" />
+            <app-icon matButtonIcon iconPositionEnd name="chevron-down" [size]="16" />
           </button>
         }
       } @else {
         <app-script-toggle class="script-toggle-top" />
-        <a class="account-button" routerLink="/prijava" (click)="closeMenu()">
-          <app-icon name="user" [size]="20" />
+        <a mat-stroked-button theme="tertiary" class="account-button" routerLink="/prijava" (click)="closeMenu()">
+          <app-icon matButtonIcon name="user" [size]="20" />
           <span>Prijava</span>
         </a>
       }

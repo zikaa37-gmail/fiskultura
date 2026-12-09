@@ -1,4 +1,4 @@
-import { Directive, input } from '@angular/core';
+import { booleanAttribute, Directive, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 
 export type ButtonTheme = 'primary' | 'secondary' | 'tertiary' | 'danger';
@@ -18,11 +18,13 @@ export type ButtonSize = ControlSize;
     '[class.btn-size-md]': "size() === 'md'",
     '[class.btn-size-lg]': "size() === 'lg'",
     '[class.btn-size-xl]': "size() === 'xl'",
+    '[class.btn-wrap]': 'wrap()',
   },
 })
 export class AppButton {
   readonly theme = input<ButtonTheme>('primary');
   readonly size = input<ButtonSize>('md');
+  readonly wrap = input(false, { transform: booleanAttribute });
 }
 
 export const BUTTON_IMPORTS = [MatButtonModule, AppButton] as const;

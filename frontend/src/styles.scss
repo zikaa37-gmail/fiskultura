@@ -662,26 +662,6 @@ html.script-pending app-root {
   background: var(--color-rose);
 }
 
-.account-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.account-button:hover {
-  border-color: var(--color-primary);
-}
-
 .account-name {
   display: none;
   max-width: 140px;

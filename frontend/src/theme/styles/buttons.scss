@@ -242,3 +242,31 @@ $sizes: sizes.$controls;
     background-color: var(--btn-disabled-color);
   }
 }
+
+#{$all} {
+  &.btn-wrap {
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    min-height: var(--btn-height);
+    padding-block: 10px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    .mdc-button__label {
+      display: block;
+    }
+  }
+}
+
+#{$all} {
+  > .app-icon[matButtonIcon] {
+    flex: none;
+    margin-inline-end: var(--btn-gap);
+  }
+
+  > .app-icon[matButtonIcon][iconPositionEnd] {
+    margin-inline: 4px 0;
+  }
+}
