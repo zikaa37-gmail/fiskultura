@@ -1,15 +1,13 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { Icon } from '../icon/icon';
+import { ICON_BUTTON_IMPORTS } from '../../../theme/ui/icon-button';
 
 @Component({
   selector: 'app-back-to-top',
-  imports: [Icon],
+  imports: [ICON_BUTTON_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (visible()) {
-      <button type="button" class="back-to-top" aria-label="Na vrh stranice" title="Na vrh stranice" (click)="toTop()">
-        <app-icon name="arrow-up" />
-      </button>
+      <button type="button" app-icon-button theme="primary" size="lg" icon="arrow-up" label="Na vrh stranice" class="back-to-top" (click)="toTop()"></button>
     }
   `,
 })

@@ -5,8 +5,8 @@ import { httpResource } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
+import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -35,7 +35,7 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
 
 @Component({
   selector: 'app-profile',
-  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, MatCheckboxModule, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
+  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -149,31 +149,31 @@ import { AskQuestionDialogService } from '../questions/ask-question-dialog';
                 Svaku možeš da isključiš kad hoćeš. Bez saglasnosti tvoji podaci ostaju samo
                 uredništvu.
               </p>
-              <mat-checkbox formControlName="directory_consent">
+              <mat-slide-toggle formControlName="directory_consent">
                 Prikaži me u imeniku struke
                 <span class="small muted consent-note"
                   >Ime, status, škola, opština i okrug, vidljivo samo članovima koji su i sami u
                   imeniku. Mejl se ne prikazuje.</span
                 >
-              </mat-checkbox>
-              <mat-checkbox formControlName="surveys_consent">
+              </mat-slide-toggle>
+              <mat-slide-toggle formControlName="surveys_consent">
                 Pozivaj me na ankete i inicijative struke
                 <span class="small muted consent-note"
                   >Povremeni mejl kad struka treba da kaže svoje mišljenje.</span
                 >
-              </mat-checkbox>
-              <mat-checkbox formControlName="newsletter">
+              </mat-slide-toggle>
+              <mat-slide-toggle formControlName="newsletter">
                 Šalji mi pregled novosti
                 <span class="small muted consent-note"
                   >Dva puta mesečno: seminari, takmičenja, vesti iz prosvete i tekstovi kolega, sa linkovima na portal.</span
                 >
-              </mat-checkbox>
-              <mat-checkbox formControlName="service_info">
+              </mat-slide-toggle>
+              <mat-slide-toggle formControlName="service_info">
                 Šalji mi servisne informacije
                 <span class="small muted consent-note"
                   >Mejl čim objavimo takmičenje, seminar ili konkurs za vaš nivo škole i okrug, da ništa ne propustite.</span
                 >
-              </mat-checkbox>
+              </mat-slide-toggle>
               @if (schoolIds().length) {
                 <div class="mb-3">
                   <h3 class="mb-1">Mejl škole za servisne informacije</h3>

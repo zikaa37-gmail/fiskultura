@@ -42,6 +42,49 @@ kopiranja), pravila za fotografije (sopstvene ili uz dozvolu, deca samo uz sagla
 `.htaccess` za SPA + `/api`, jednokratni PHP za migracije. Statička naslovna se zamenjuje tek kad
 faza 1 prođe proveru.
 
+### #62 Angular Material svuda gde ima smisla (opste)
+
+Aplikacija je na Material M3 (dijalozi, polja, dugmad, select, tabovi, meni, expansion), sa našim
+direktivama u `theme/ui/`. Varijanta A (usklađivanje sa pravilima teme) je urađena; varijanta B
+(i kartice, oznake, raspored i liste na Material komponente) ide u iteracijama ispod, svaka kao
+poseban PR (`feat-material-b<N>-...`).
+
+Pravila za svaku iteraciju:
+- Nova Material komponenta ide kroz omotač u `theme/ui/` (`*_IMPORTS`, ulazi `theme`/`size`/`accent`)
+  i stilove u `theme/styles/`, kao dugmad i polja; boje samo preko tokena iz `colors.scss`.
+- Snimci ekrana pre i posle (360 px i 1280 px, svetla i tamna tema) za sve stranice koje dira;
+  izgled i dodirne površine (44 px) ne smeju da budu lošiji na telefonu.
+- Stari CSS se briše u istom PR-u; `ng build` i `ng test` prolaze, budžet bundle-a ne raste.
+- Ako se pokaže da Material komponenta gubi nešto što sada imamo (prikaz na telefonu, SSR,
+  pristupačnost), iteracija se zatvara bez spajanja, uz napomenu ovde zašto.
+
+- [x] A: `mat-checkbox` → `mat-slide-toggle` (`TOGGLE_IMPORTS`) u 7 formi; prekidač poravnat sa prvim
+  redom kad opis ima više redova
+- [x] A: dugmad samo sa ikonicom na `app-icon-button` (lozinka, info-tip, „na vrh”, oznake u infrastrukturi)
+- [x] A: obrisano ~175 linija nekorišćenog CSS-a iz `styles.scss` (ostaci statičke naslovne i starih ekrana)
+- [x] A: igraonice sportova spojene u `features/sports/rules-kit` (jedan dijalog, napredak, prikaz
+  sličica i stranica; sport daje samo `RulesSport`: tekstove, sadržaj, sličice i SVG definicije)
+- [ ] B1 Oznake (1–1,5 dan): `.status`, `.state-chip`, `.post-category`, `.reg-label` → `mat-chip-set`
+  / `mat-chip` (nisu interaktivne) kroz `theme/ui/chip` (`CHIP_IMPORTS`, `tone`: neutral, info,
+  success, warn, danger, accent), stilovi u `chips.scss`
+- [ ] B2 Kartice (2–3 dana, po grupama: vesti i tekstovi, moduli i sportovi, imenik i ustanove,
+  admin i auth): `mat-card` (`appearance="outlined"`) kroz `theme/ui/card` (`accent` umesto `.accent-*`);
+  kartica koja se klikće ostaje `<a>`/`<button>` oko `mat-card`, ne `(click)` na kartici
+- [ ] B3 Zaglavlje i admin meni (2 dana): `mat-toolbar` za `site-header`, `mat-sidenav` (na telefonu
+  `mode="over"`, na desktopu `side`) za mobilni meni i `admin-shell`; provera SSR-a i lepljivog zaglavlja
+- [ ] B4 Liste (1,5 dan): `mat-nav-list` / `mat-list` za notifikacije, poštu, redove u adminu i spisak
+  dokumenata u igraonici (`rules-doc`)
+- [ ] B5 Info-tip (0,5–1 dan): popover na `cdk/overlay` (`CdkConnectedOverlay`) umesto ručnog
+  računanja pozicije; `matTooltip` samo kao dodatak na desktopu, jer tooltip ne radi na dodir
+- [ ] B6 Paginacija (1–2 dana, prvo proba): `mat-paginator` sa `MatPaginatorIntl` na srpskom unutar
+  `app-pagination` (isti API); `mat-paginator` nema brojeve strana, pa ih dodajemo sami ili iteracija
+  otpada
+- [ ] B7 Ostala dugmad bez Material-a (1 dan): odgovori u kvizu i reakcije → `mat-stroked-button`
+  ili `mat-button-toggle`, `account-button` i `script-toggle` → `mat-button` sa `theme="tertiary"`;
+  kartice koje su cele dugme ostaju obično `<button>`
+- [ ] B8 Raspored (2 dana): stilovi stranica iz `styles.scss` (~3300 linija) u `styleUrl` komponenti,
+  u `styles.scss` ostaju samo osnovni stil, raspored (`container`, `section`, `mb-*`) i Material override-i
+
 ## Faza 1 — kostur, javni portal, vesti, udruženja
 
 ### #6 Kostur frontenda (faza-1)

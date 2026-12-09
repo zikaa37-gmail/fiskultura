@@ -3,7 +3,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -18,7 +18,7 @@ type OrganizationStatus = AdminOrganization['status'];
 
 @Component({
   selector: 'app-admin-organization-form',
-  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatCheckboxModule, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule],
+  imports: [ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="inline-link small" routerLink="/admin/udruzenja">← Sva udruženja</a>
@@ -127,12 +127,12 @@ type OrganizationStatus = AdminOrganization['status'];
         <div class="broken-links">
           <strong>Link ne radi (na sajtu će biti posivljen)</strong>
           @for (field of linkFields; track field.key) {
-            <mat-checkbox [formControlName]="'broken_' + field.key">
+            <mat-slide-toggle [formControlName]="'broken_' + field.key">
               {{ field.label }}
               @if (statusLabel(field.key); as status) {
                 <span class="muted small">· provera: {{ status }}</span>
               }
-            </mat-checkbox>
+            </mat-slide-toggle>
           }
           <span class="muted small">Facebook i Instagram server ne može sam da proveri — označite ručno ako stranica ne postoji.</span>
         </div>

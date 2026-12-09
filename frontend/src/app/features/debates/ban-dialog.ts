@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
+import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { DialogShell } from '../../shared/dialog-shell/dialog-shell';
@@ -13,7 +13,7 @@ import { DebatePost } from './debate.model';
 
 @Component({
   selector: 'app-ban-dialog',
-  imports: [FormsModule, MatDialogModule, MatCheckboxModule, MatInputModule, MatSelectModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, DialogShell],
+  imports: [FormsModule, MatDialogModule, TOGGLE_IMPORTS, MatInputModule, MatSelectModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, DialogShell],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-dialog-shell title="Zabrana pisanja">
@@ -42,7 +42,7 @@ import { DebatePost } from './debate.model';
             <mat-option value="all">U svim stručnim debatama</mat-option>
           </mat-select>
         </mat-form-field>
-        <mat-checkbox [ngModel]="hidePost()" (ngModelChange)="hidePost.set($event)">Sakrij i ovaj prilog</mat-checkbox>
+        <mat-slide-toggle [ngModel]="hidePost()" (ngModelChange)="hidePost.set($event)">Sakrij i ovaj prilog</mat-slide-toggle>
         @if (error(); as text) {
           <p class="form-error" role="alert">{{ text }}</p>
         }

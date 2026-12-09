@@ -45,6 +45,14 @@
   padding-left: 12px;
 }
 
+.app-toggle .mdc-form-field {
+  align-items: flex-start;
+}
+
+.app-toggle .mdc-switch {
+  margin-top: 2px;
+}
+
 @each $name, $size in sizes.$controls {
   .app-toggle.toggle-size-#{$name} {
     min-height: map.get($size, height);

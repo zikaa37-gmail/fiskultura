@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RuleFigure } from '../sports/basketball/rule-figure';
+import { RuleFigure } from '../sports/rules-kit/rule-figure';
 import { TestPicture } from './testing-content';
 
 @Component({

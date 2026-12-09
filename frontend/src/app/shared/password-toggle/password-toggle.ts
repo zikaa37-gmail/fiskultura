@@ -1,14 +1,21 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
-import { Icon } from '../icon/icon';
+import { ICON_BUTTON_IMPORTS } from '../../../theme/ui/icon-button';
 
 @Component({
   selector: 'app-password-toggle',
-  imports: [Icon],
+  imports: [ICON_BUTTON_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="password-toggle" [attr.aria-label]="visible() ? 'Sakrij lozinku' : 'Prikaži lozinku'" [attr.aria-pressed]="visible()" (click)="toggle()">
-      <app-icon [name]="visible() ? 'eye-slash' : 'eye'" [size]="20" />
-    </button>
+    <button
+      type="button"
+      app-icon-button
+      theme="ghost"
+      class="password-toggle"
+      [icon]="visible() ? 'eye-slash' : 'eye'"
+      [label]="visible() ? 'Sakrij lozinku' : 'Prikaži lozinku'"
+      [attr.aria-pressed]="visible()"
+      (click)="toggle()"
+    ></button>
   `,
 })
 export class PasswordToggle {

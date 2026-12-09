@@ -1,3 +1,5 @@
+import { QuizQuestion, RuleCard, RuleDocumentGroup } from '../rules-kit/rules-types';
+
 export type FutsalPicture =
   | 'court-full'
   | 'penalty-area'
@@ -42,53 +44,7 @@ export type FutsalPicture =
   | 'respect-ref'
   | 'cheer';
 
-export type RuleVerdict = 'ok' | 'bad' | null;
-
-export type RuleFocus = [number, number, number];
-
-export interface RuleFrame {
-  picture?: FutsalPicture;
-  image?: string;
-  focus?: RuleFocus;
-  caption: string;
-  verdict: RuleVerdict;
-  info: string;
-  interactive?: boolean;
-}
-
-export interface RuleCard {
-  id: string;
-  title: string;
-  picture?: FutsalPicture;
-  image?: string;
-  frames: RuleFrame[];
-  question: { text: string; answer: string };
-}
-
-export interface QuizQuestion {
-  text: string;
-  picture?: FutsalPicture;
-  image?: string;
-  options: string[];
-  correct: number;
-  explanation: string;
-}
-
-export interface RuleDocument {
-  title: string;
-  note: string;
-  url: string;
-  language: 'sr' | 'en';
-  format: 'PDF' | 'sajt';
-}
-
-export interface RuleDocumentGroup {
-  title: string;
-  description: string;
-  documents: RuleDocument[];
-}
-
-export const RULE_CARDS: RuleCard[] = [
+export const RULE_CARDS: RuleCard<FutsalPicture>[] = [
   {
     id: 'court',
     title: 'Teren, gol i lopta',
@@ -245,7 +201,7 @@ export const RULE_CARDS: RuleCard[] = [
   },
 ];
 
-export const QUIZ: QuizQuestion[] = [
+export const QUIZ: QuizQuestion<FutsalPicture>[] = [
   { text: 'Koliko igrača jedne ekipe je na terenu?', options: ['5 (4 + golman)', '6', '7'], correct: 0, explanation: 'Najviše 5 igrača, od toga jedan golman.' },
   { text: 'Kako se izvodi aut?', picture: 'kick-in', options: ['Rukama', 'Nogom', 'Golman izbacuje'], correct: 1, explanation: 'U futsalu se aut izvodi nogom, sa bočne linije.' },
   { text: 'Koliko sekundi ima ekipa da izvede aut ili korner?', options: ['3', '4', '6'], correct: 1, explanation: '4 sekunde — inače lopta ide protivniku.' },

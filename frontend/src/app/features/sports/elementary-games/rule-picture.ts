@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RuleFigure } from '../basketball/rule-figure';
+import { RuleFigure } from '../rules-kit/rule-figure';
 import { ElementaryGamesPicture } from './rules-content';
 
 const CENTER_X = 120;

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
-import { RuleFigure } from './rule-figure';
+import { RuleFigure } from '../rules-kit/rule-figure';
 import { RulePicture } from './rules-content';
 
 interface ShotSpot {
@@ -13,13 +13,13 @@ const HALF_SCALE = 14.667;
 const HALF_BASKET_Y = 10 + 1.575 * HALF_SCALE;
 
 @Component({
-  selector: 'app-rule-picture',
+  selector: 'app-basketball-rule-picture',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RuleFigure],
   host: { class: 'rule-picture' },
   templateUrl: './rule-picture.html',
 })
-export class RulePictureView {
+export class BasketballRulePicture {
   readonly name = input.required<RulePicture>();
   readonly label = input('');
   readonly interactive = input(false);

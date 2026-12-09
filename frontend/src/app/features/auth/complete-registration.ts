@@ -4,7 +4,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { TOGGLE_IMPORTS } from '../../../theme/ui/toggle';
 import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -30,7 +30,7 @@ interface Invitation {
 
 @Component({
   selector: 'app-complete-registration',
-  imports: [PasswordToggle, FormsModule, RouterLink, BUTTON_IMPORTS, MatCheckboxModule, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, PhoneField, SchoolsField],
+  imports: [PasswordToggle, FormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, PhoneField, SchoolsField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -74,8 +74,8 @@ interface Invitation {
               <app-password-toggle matSuffix [input]="pwc" />
               <mat-hint>Najmanje 8 znakova</mat-hint>
             </mat-form-field>
-            <mat-checkbox name="directory_consent" [ngModel]="directoryConsent()" (ngModelChange)="directoryConsent.set($event)">Prikaži me u imeniku članova</mat-checkbox>
-            <mat-checkbox name="surveys_consent" [ngModel]="surveysConsent()" (ngModelChange)="surveysConsent.set($event)">Povremeno me pozovite na stručne ankete</mat-checkbox>
+            <mat-slide-toggle name="directory_consent" [ngModel]="directoryConsent()" (ngModelChange)="directoryConsent.set($event)">Prikaži me u imeniku članova</mat-slide-toggle>
+            <mat-slide-toggle name="surveys_consent" [ngModel]="surveysConsent()" (ngModelChange)="surveysConsent.set($event)">Povremeno me pozovite na stručne ankete</mat-slide-toggle>
             @if (error(); as message) {
               <p class="form-error" role="alert">{{ message }}</p>
             }
