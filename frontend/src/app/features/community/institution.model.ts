@@ -1,4 +1,5 @@
 import { Facilities } from './facility.model';
+import { CardAccent } from '../../../theme/ui/card';
 
 export type InstitutionType = 'osnovna' | 'srednja' | 'fakultet';
 
@@ -37,7 +38,7 @@ export const INSTITUTION_TYPE_LABELS: Record<InstitutionType, string> = {
   fakultet: 'Fakultet',
 };
 
-export const INSTITUTION_TYPE_ACCENTS: Record<InstitutionType, string> = {
+export const INSTITUTION_TYPE_ACCENTS: Record<InstitutionType, CardAccent> = {
   osnovna: 'sky',
   srednja: 'violet',
   fakultet: 'lime',

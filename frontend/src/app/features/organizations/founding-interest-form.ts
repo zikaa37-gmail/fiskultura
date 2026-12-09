@@ -9,10 +9,11 @@ import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { DISTRICTS } from '../../content/districts';
 import { AuthService } from '../../core/auth/auth.service';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-founding-interest-form',
-  imports: [ReactiveFormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, TOGGLE_IMPORTS],
+  imports: [CARD_IMPORTS, ReactiveFormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, TOGGLE_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     form {
@@ -25,7 +26,7 @@ import { API_URL, apiErrorMessage } from '../../core/http/api';
     }
   `,
   template: `
-    <div class="auth-card">
+    <mat-card class="auth-card" size="lg">
       <h2 class="mb-2">Zainteresovan sam za društvo u svom mestu</h2>
       <p class="small muted mb-4">
         Kada se iz istog mesta prijave bar tri kolege, javljamo svima i savezu SSPFVS, uz imena i mejlove, da možete da se dogovorite
@@ -70,7 +71,7 @@ import { API_URL, apiErrorMessage } from '../../core/http/api';
           <button type="submit" mat-flat-button [disabled]="busy()">Prijavi interesovanje</button>
         </form>
       }
-    </div>
+    </mat-card>
   `,
 })
 export class FoundingInterestForm {

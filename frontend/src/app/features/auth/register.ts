@@ -10,16 +10,17 @@ import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth/auth.service';
 import { MEMBER_STATUS_LABELS, MEMBER_STATUSES, MemberStatus } from '../../core/auth/user.model';
 import { apiErrorMessage } from '../../core/http/api';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-register',
-  imports: [PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
+  imports: [CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
       <div class="container auth-wrap">
         @if (sentMessage(); as message) {
-          <div class="auth-card">
+          <mat-card class="auth-card" size="lg">
             <h1>Proveri mejl</h1>
             <p>{{ message }}</p>
             <p class="muted">
@@ -27,52 +28,54 @@ import { apiErrorMessage } from '../../core/http/api';
               Kad klikneš na link, odmah si prijavljen i ostaješ prijavljen na tom uređaju.
             </p>
             <a mat-stroked-button routerLink="/prijava">Na prijavu</a>
-          </div>
+          </mat-card>
         } @else {
-          <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()">
-            <h1>Pridruži se struci</h1>
-            <p class="muted">
-              Vesti i udruženja su javni. Nalog je besplatan i otvara propise, pitanja i odgovore, pravila sportova sa PDF uputstvima, obaveštenja po izboru,
-              pitanja uredništvu, imenik kolega i glas struke u anketama.
-            </p>
-            <mat-form-field appearance="outline">
-              <mat-label>Ime i prezime</mat-label>
-              <input matInput formControlName="name" autocomplete="name" />
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Mejl</mat-label>
-              <input matInput type="email" formControlName="email" autocomplete="email" />
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Lozinka</mat-label>
-              <input #pw1 matInput type="password" formControlName="password" autocomplete="new-password" />
-              <app-password-toggle matSuffix [input]="pw1" /><mat-hint>Najmanje 8 znakova</mat-hint>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Ja sam</mat-label>
-              <mat-select formControlName="member_status">
-                @for (status of statuses; track status) {
-                  <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-            <p class="small muted">Školu, opštinu i okrug možeš da dodaš kasnije u profilu.</p>
-            <mat-slide-toggle formControlName="directory_consent">
-              Prikaži me u imeniku struke
-              <span class="small muted consent-note">Ime, status, škola, opština i okrug, samo članovima koji su i sami u imeniku. Mejl se ne prikazuje.</span>
-            </mat-slide-toggle>
-            <mat-slide-toggle formControlName="surveys_consent">
-              Pozivaj me na ankete i inicijative struke
-              <span class="small muted consent-note">Povremeni mejl kad struka treba da kaže svoje mišljenje. Obe saglasnosti menjaš u profilu kad hoćeš.</span>
-            </mat-slide-toggle>
-            @if (error(); as message) {
-              <p class="form-error" role="alert">{{ message }}</p>
-            }
-            <button type="submit" mat-flat-button [disabled]="busy()">Napravi nalog</button>
-            <div class="auth-links">
-              <a class="inline-link" routerLink="/prijava">Već imam nalog</a>
-            </div>
-          </form>
+          <mat-card class="auth-card" size="lg">
+            <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+              <h1>Pridruži se struci</h1>
+              <p class="muted">
+                Vesti i udruženja su javni. Nalog je besplatan i otvara propise, pitanja i odgovore, pravila sportova sa PDF uputstvima, obaveštenja po izboru,
+                pitanja uredništvu, imenik kolega i glas struke u anketama.
+              </p>
+              <mat-form-field appearance="outline">
+                <mat-label>Ime i prezime</mat-label>
+                <input matInput formControlName="name" autocomplete="name" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Mejl</mat-label>
+                <input matInput type="email" formControlName="email" autocomplete="email" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Lozinka</mat-label>
+                <input #pw1 matInput type="password" formControlName="password" autocomplete="new-password" />
+                <app-password-toggle matSuffix [input]="pw1" /><mat-hint>Najmanje 8 znakova</mat-hint>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Ja sam</mat-label>
+                <mat-select formControlName="member_status">
+                  @for (status of statuses; track status) {
+                    <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <p class="small muted">Školu, opštinu i okrug možeš da dodaš kasnije u profilu.</p>
+              <mat-slide-toggle formControlName="directory_consent">
+                Prikaži me u imeniku struke
+                <span class="small muted consent-note">Ime, status, škola, opština i okrug, samo članovima koji su i sami u imeniku. Mejl se ne prikazuje.</span>
+              </mat-slide-toggle>
+              <mat-slide-toggle formControlName="surveys_consent">
+                Pozivaj me na ankete i inicijative struke
+                <span class="small muted consent-note">Povremeni mejl kad struka treba da kaže svoje mišljenje. Obe saglasnosti menjaš u profilu kad hoćeš.</span>
+              </mat-slide-toggle>
+              @if (error(); as message) {
+                <p class="form-error" role="alert">{{ message }}</p>
+              }
+              <button type="submit" mat-flat-button [disabled]="busy()">Napravi nalog</button>
+              <div class="auth-links">
+                <a class="inline-link" routerLink="/prijava">Već imam nalog</a>
+              </div>
+            </form>
+          </mat-card>
         }
       </div>
     </section>

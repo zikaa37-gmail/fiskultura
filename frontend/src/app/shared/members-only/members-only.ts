@@ -5,10 +5,11 @@ import { AuthService } from '../../core/auth/auth.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { GateSection, MEMBERS_GATE } from '../../content/members-gate';
 import { Icon } from '../icon/icon';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-members-only',
-  imports: [RouterLink, RouterOutlet, BUTTON_IMPORTS, Icon],
+  imports: [CARD_IMPORTS, RouterLink, RouterOutlet, BUTTON_IMPORTS, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { ngSkipHydration: 'true' },
   template: `
@@ -26,7 +27,7 @@ import { Icon } from '../icon/icon';
                 <li><app-icon name="check" [size]="16" /> {{ topic }}</li>
               }
             </ul>
-            <div class="gate-card">
+            <mat-card class="gate-card" tint accent="primary">
               <span class="tint-icon"><app-icon name="people" [size]="20" /></span>
               <div>
                 <strong>Ovaj deo je za nastavnike koji imaju nalog</strong>
@@ -36,7 +37,7 @@ import { Icon } from '../icon/icon';
                 <a mat-flat-button routerLink="/registracija">Napravi nalog</a>
                 <a mat-stroked-button routerLink="/prijava" [queryParams]="{ povratak: url }">Prijavi se</a>
               </div>
-            </div>
+            </mat-card>
           </div>
         </div>
       </section>

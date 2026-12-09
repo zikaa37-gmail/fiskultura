@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { Icon, IconName } from '../icon/icon';
 import { ModuleAccent, ModuleStatus } from '../../content/portal-content';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-module-card',
-  imports: [CHIP_IMPORTS, NgTemplateOutlet, RouterLink, Icon],
+  imports: [CARD_IMPORTS, CHIP_IMPORTS, NgTemplateOutlet, RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-template #body>
@@ -18,17 +19,15 @@ import { CHIP_IMPORTS } from '../../../theme/ui/chip';
     </ng-template>
 
     @if (route(); as path) {
-      <a class="module module-link" [class]="'accent-' + accent()" [routerLink]="path">
-        <ng-container [ngTemplateOutlet]="body" />
+      <a appCardLink [routerLink]="path">
+        <mat-card class="module" size="lg" [accent]="accent()"><ng-container [ngTemplateOutlet]="body" /></mat-card>
       </a>
     } @else if (href(); as url) {
-      <a class="module module-link" [class]="'accent-' + accent()" [href]="url" target="_blank" rel="noopener">
-        <ng-container [ngTemplateOutlet]="body" />
+      <a appCardLink [href]="url" target="_blank" rel="noopener">
+        <mat-card class="module" size="lg" [accent]="accent()"><ng-container [ngTemplateOutlet]="body" /></mat-card>
       </a>
     } @else {
-      <article class="module" [class]="'accent-' + accent()">
-        <ng-container [ngTemplateOutlet]="body" />
-      </article>
+      <mat-card class="module" size="lg" [accent]="accent()"><ng-container [ngTemplateOutlet]="body" /></mat-card>
     }
   `,
 })

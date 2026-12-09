@@ -7,10 +7,11 @@ import { AFTER_FOUNDING, FOUNDING_ACTS, FOUNDING_CHECKED_AT, FOUNDING_DOCUMENTS,
 import { Icon } from '../../shared/icon/icon';
 import { FoundingCoverage } from './founding-coverage';
 import { FoundingInterestForm } from './founding-interest-form';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-founding-guide',
-  imports: [RouterLink, BUTTON_IMPORTS, EXPANSION_IMPORTS, Icon, FoundingCoverage, FoundingInterestForm],
+  imports: [CARD_IMPORTS, RouterLink, BUTTON_IMPORTS, EXPANSION_IMPORTS, Icon, FoundingCoverage, FoundingInterestForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .founding-summary {
@@ -127,13 +128,15 @@ import { FoundingInterestForm } from './founding-interest-form';
           </p>
           <div class="rule-topic-grid">
             @for (doc of documents; track doc.url) {
-              <a [class]="'rule-topic-card accent-' + doc.accent" [href]="doc.url" target="_blank" rel="noopener">
-                <span class="doc-head">
-                  <span class="tint-icon"><app-icon [name]="doc.icon" [size]="18" /></span>
-                  <span class="doc-format">{{ doc.format }}</span>
-                </span>
-                <strong>{{ doc.title }}</strong>
-                <span class="small">{{ doc.text }}</span>
+              <a appCardLink [href]="doc.url" target="_blank" rel="noopener">
+                <mat-card class="rule-topic-card" size="sm" tint [accent]="doc.accent">
+                  <span class="doc-head">
+                    <span class="tint-icon"><app-icon [name]="doc.icon" [size]="18" /></span>
+                    <span class="doc-format">{{ doc.format }}</span>
+                  </span>
+                  <strong>{{ doc.title }}</strong>
+                  <span class="small">{{ doc.text }}</span>
+                </mat-card>
               </a>
             }
           </div>

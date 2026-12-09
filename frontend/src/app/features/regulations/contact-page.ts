@@ -10,10 +10,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth/auth.service';
 import { API_URL, apiErrorMessage } from '../../core/http/api';
 import { CONTACT_TOPICS, ContactTopic } from '../../content/rules/contacts';
+import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-contact-page',
-  imports: [ReactiveFormsModule, RouterLink, SubscribeLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
+  imports: [CARD_IMPORTS, ReactiveFormsModule, RouterLink, SubscribeLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -28,7 +29,7 @@ import { CONTACT_TOPICS, ContactTopic } from '../../content/rules/contacts';
           <app-subscribe-link />
         </div>
 
-        <div class="auth-card contact-form-card">
+        <mat-card class="auth-card contact-form-card" size="lg">
           <h2>Piši uredništvu</h2>
           @if (sent()) {
             <p role="status">{{ sent() }}</p>
@@ -68,7 +69,7 @@ import { CONTACT_TOPICS, ContactTopic } from '../../content/rules/contacts';
             <a class="inline-link" routerLink="/pitanja">Pitanja i odgovori</a>; kontakti institucija su na stranici
             <a class="inline-link" routerLink="/propisi" [queryParams]="{ tab: 'kontakti' }">Propisi → Kontakti</a>.
           </p>
-        </div>
+        </mat-card>
       </div>
     </section>
   `,
