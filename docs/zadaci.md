@@ -77,8 +77,11 @@ Pravila za svaku iteraciju:
   `layout="stack|split|auto"`, `edge`, `flush`, `hoverable`), stilovi u `lists.scss`; notifikacije, pošta, svi redovi
   u adminu (`.admin-row` obrisan) i dokumenti u igraonici. Material visina reda (48/64/88 px) i oblik „pilule” u
   `mat-nav-list` su isključeni, red raste sa sadržajem
-- [ ] B5 Info-tip (0,5–1 dan): popover na `cdk/overlay` (`CdkConnectedOverlay`) umesto ručnog
-  računanja pozicije; `matTooltip` samo kao dodatak na desktopu, jer tooltip ne radi na dodir
+- [x] B5 Info-tip: popover na `cdk/overlay` (`CdkConnectedOverlay`) umesto ručnog računanja pozicije; ispod
+  ikonice, a kad nema mesta iznad, prati skrol (reposition), zatvara se na Escape i dodir van. Margina ekrana je
+  `{ start: 16, top: 16, end: 0, bottom: 0 }` jer CDK pri guranju (`push`) desnu/donju ivicu računa kao
+  širinu/visinu suženog ekrana, pa bi `16` dao 8 px levo i 32 px desno. `matTooltip` nije dodat: ikonica već ima
+  `aria-label`, a tooltip ne radi na dodir
 - [ ] B6 Paginacija (1–2 dana, prvo proba): `mat-paginator` sa `MatPaginatorIntl` na srpskom unutar
   `app-pagination` (isti API); `mat-paginator` nema brojeve strana, pa ih dodajemo sami ili iteracija
   otpada
