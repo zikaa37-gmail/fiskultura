@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Services\UserPhoto;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'phone', 'role', 'member_status', 'school', 'schools', 'municipality', 'district', 'byline', 'bio', 'script', 'source', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -42,6 +44,12 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
+        static::deleted(function (User $user) {
+            if ($user->photo) {
+                Storage::disk('local')->delete(UserPhoto::path($user->photo));
+            }
+        });
+
         static::saving(function (User $user) {
             if ($user->isDirty('schools')) {
                 $user->schools = self::cleanSchools($user->schools);

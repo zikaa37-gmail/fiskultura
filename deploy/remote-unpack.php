@@ -93,7 +93,7 @@ try {
         $result['migrate'] = trim($console->output()) ?: 'ok';
 
         $result['php'] = PHP_VERSION;
-        $result['php_missing'] = array_values(array_filter(['openssl', 'json', 'mbstring', 'iconv', 'libxml', 'zip', 'fileinfo', 'pdo_mysql'], fn (string $extension) => ! extension_loaded($extension)));
+        $result['php_missing'] = array_values(array_filter(['openssl', 'json', 'mbstring', 'iconv', 'libxml', 'zip', 'fileinfo', 'gd', 'pdo_mysql'], fn (string $extension) => ! extension_loaded($extension)));
         try {
             $console->call('ai:check');
             $result['ai'] = trim($console->output()) ?: 'ok';

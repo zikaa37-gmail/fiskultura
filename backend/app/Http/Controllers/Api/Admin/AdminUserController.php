@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Throwable;
+use App\Services\UserPhoto;
 
 class AdminUserController extends Controller
 {
@@ -219,6 +220,18 @@ class AdminUserController extends Controller
             && array_search($new, User::ROLES, true) > array_search($current, User::ROLES, true);
     }
 
+    public function uploadPhoto(Request $request, User $user, UserPhoto $photos)
+    {
+        $request->validate(['photo' => UserPhoto::RULES]);
+
+        return response()->json($this->present($photos->store($user, $request->file('photo'))));
+    }
+
+    public function deletePhoto(User $user, UserPhoto $photos)
+    {
+        return response()->json($this->present($photos->remove($user)));
+    }
+
     private function present(User $user): array
     {
         return [
@@ -226,6 +239,7 @@ class AdminUserController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'phone' => $user->phone,
+            'photo_url' => UserPhoto::url($user->photo),
             'role' => $user->role,
             'member_status' => $user->member_status,
             'school' => $user->school,

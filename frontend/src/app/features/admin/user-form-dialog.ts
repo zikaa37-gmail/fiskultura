@@ -20,10 +20,11 @@ import { AuthService } from '../../core/auth/auth.service';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 import { ROLE_DESCRIPTIONS, roleNeedsPassword } from './role-dialog';
 import { FieldLabel } from '../../shared/field-label/field-label';
+import { PhotoUpload } from '../../shared/photo-upload/photo-upload';
 
 @Component({
   selector: 'app-user-form-dialog',
-  imports: [FieldLabel, FormsModule, MatDialogModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, DialogShell, PhoneField, SchoolsField, CHIP_IMPORTS],
+  imports: [PhotoUpload, FieldLabel, FormsModule, MatDialogModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, DialogShell, PhoneField, SchoolsField, CHIP_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .user-form {
@@ -46,6 +47,9 @@ import { FieldLabel } from '../../shared/field-label/field-label';
   template: `
     <app-dialog-shell [title]="user ? 'Izmena korisnika' : 'Novi korisnik'">
       <div class="user-form">
+        @if (user) {
+          <app-photo-upload [name]="user.name" [photoUrl]="photo()" [url]="photoEndpoint" (changed)="photo.set($any($event).photo_url ?? null)" />
+        }
         <div class="labeled-field">
           <app-field-label for="user-ime-i-prezime" text="Ime i prezime" />
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -166,6 +170,8 @@ export class UserFormDialog {
   protected readonly schools = signal<UserSchool[]>(this.user?.schools ?? []);
   protected readonly municipality = signal(this.user?.municipality ?? '');
   protected readonly district = signal(this.user?.district ?? '');
+  protected readonly photo = signal<string | null>(this.user?.photo_url ?? null);
+  protected readonly photoEndpoint = this.user ? `${API_URL}/admin/users/${this.user.id}/photo` : '';
   protected readonly adminPassword = signal('');
   protected readonly phoneTouched = signal(false);
   protected readonly error = signal('');

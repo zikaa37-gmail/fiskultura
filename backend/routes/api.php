@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\InvitationController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\AuthorRequestController;
+use App\Http\Controllers\Api\PhotoController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\NewsletterController;
 use App\Http\Controllers\Api\NewsSuggestionController;
@@ -80,6 +81,7 @@ Route::get('/founding/coverage', [FoundingController::class, 'coverage']);
 Route::get('/organizations/{slug}', [OrganizationController::class, 'show']);
 Route::get('/seo/routes', [SeoController::class, 'routes']);
 
+Route::get('/photos/{photo}', [PhotoController::class, 'show'])->where('photo', '[0-9]+-[a-z0-9]{16}\.jpg');
 Route::post('/auth/refresh', [AuthController::class, 'refresh']);
 Route::post('/auth/logout', [AuthController::class, 'logout']);
 
@@ -116,6 +118,8 @@ Route::middleware('jwt')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::patch('/auth/me', [AuthController::class, 'updateProfile']);
     Route::patch('/auth/me/script', [AuthController::class, 'updateScript']);
+    Route::post('/auth/me/photo', [AuthController::class, 'uploadPhoto'])->middleware('throttle:10,1');
+    Route::delete('/auth/me/photo', [AuthController::class, 'deletePhoto']);
     Route::patch('/auth/me/mail', [AuthController::class, 'updateMail']);
     Route::patch('/institutions/{institution}/email', [ServiceInfoController::class, 'schoolEmail'])->middleware('throttle:20,1');
     Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
@@ -150,6 +154,9 @@ Route::middleware('jwt')->group(function () {
     });
 
     Route::prefix('admin')->middleware('role:editor,admin')->group(function () {
+        Route::post('/users/list', [AdminUserController::class, 'list']);
+        Route::post('/users/{user}/photo', [AdminUserController::class, 'uploadPhoto'])->middleware('throttle:20,1');
+        Route::delete('/users/{user}/photo', [AdminUserController::class, 'deletePhoto']);
         Route::post('/news/list', [AdminNewsController::class, 'list']);
         Route::get('/news/{news}', [AdminNewsController::class, 'show']);
         Route::post('/news', [AdminNewsController::class, 'store']);
@@ -206,7 +213,6 @@ Route::middleware('jwt')->group(function () {
     Route::prefix('admin')->middleware('role:admin')->group(function () {
         Route::delete('/organizations/{organization}', [AdminOrganizationController::class, 'destroy']);
         Route::delete('/regulations/{regulation}', [AdminRegulationController::class, 'destroy']);
-        Route::post('/users/list', [AdminUserController::class, 'list']);
         Route::post('/users', [AdminUserController::class, 'store'])->middleware('throttle:10,1');
         Route::post('/users/invitations', [AdminUserController::class, 'invite'])->middleware('throttle:10,1');
         Route::patch('/users/{user}', [AdminUserController::class, 'update'])->middleware('throttle:10,1');

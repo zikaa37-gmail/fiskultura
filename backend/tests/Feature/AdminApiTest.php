@@ -182,7 +182,8 @@ class AdminApiTest extends TestCase
 
     public function test_admin_manages_users_but_not_self(): void
     {
-        $this->withJwt($this->editor)->postJson('/api/admin/users/list')->assertForbidden();
+        $this->withJwt($this->editor)->postJson('/api/admin/users/list')->assertOk();
+        $this->withJwt($this->user)->postJson('/api/admin/users/list')->assertForbidden();
 
         $this->withJwt($this->admin)->postJson('/api/admin/users/list', ['role' => 'user'])
             ->assertOk()
