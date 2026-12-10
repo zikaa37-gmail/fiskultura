@@ -2,7 +2,7 @@ import { Script } from '../script/serbian-script';
 
 export type UserRole = 'user' | 'author' | 'editor' | 'admin';
 
-export type MemberStatus = 'nastavnik-os' | 'nastavnik-ss' | 'pripravnik' | 'student' | 'penzija' | 'drugo';
+export type MemberStatus = 'nastavnik-os' | 'nastavnik-ss' | 'pripravnik' | 'student' | 'vojska-policija' | 'prosvetna-uprava' | 'penzija' | 'drugo';
 
 export interface UserSchool {
   institution_id: number | null;
@@ -79,6 +79,8 @@ export const MEMBER_STATUS_LABELS: Record<MemberStatus, string> = {
   'nastavnik-ss': 'Nastavnik u srednjoj školi',
   pripravnik: 'Pripravnik',
   student: 'Student',
+  'vojska-policija': 'Vojska ili policija',
+  'prosvetna-uprava': 'Prosvetna uprava (ZUOV, ministarstvo, školska uprava)',
   penzija: 'U penziji',
   drugo: 'Drugo (trener, učitelj, roditelj…)',
 };

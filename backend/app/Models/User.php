@@ -30,7 +30,7 @@ class User extends Authenticatable
 
     public const ROLES = [self::USER, self::AUTHOR, self::EDITOR, self::ADMIN];
 
-    public const MEMBER_STATUSES = ['nastavnik-os', 'nastavnik-ss', 'pripravnik', 'student', 'penzija', 'drugo'];
+    public const MEMBER_STATUSES = ['nastavnik-os', 'nastavnik-ss', 'pripravnik', 'student', 'vojska-policija', 'prosvetna-uprava', 'penzija', 'drugo'];
 
     public const LATIN = 'lat';
 
