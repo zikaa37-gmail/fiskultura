@@ -14,7 +14,7 @@ import { UserSchool } from '../../core/auth/user.model';
 import { Institution, matchDistrict } from '../community/institution.model';
 import { DialogShell } from '../../shared/dialog-shell/dialog-shell';
 import { PhoneField } from '../../shared/phone-field/phone-field';
-import { formatPhone, isValidPhone } from '../../core/phone';
+import { formatPhone, isPhoneFilled } from '../../core/phone';
 import { AdminUser } from './admin.model';
 import { AuthService } from '../../core/auth/auth.service';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
@@ -58,7 +58,7 @@ import { FieldLabel } from '../../shared/field-label/field-label';
             <input id="user-mejl" matInput type="email" maxlength="190" [ngModel]="email()" (ngModelChange)="email.set($event)" />
           </mat-form-field>
         </div>
-        <app-phone-field [(value)]="phone" />
+        <app-phone-field [(value)]="phone" [(touched)]="phoneTouched" />
         @if (user?.author_request; as request) {
           @if (user?.role === 'user') {
             <div class="author-request">
@@ -167,6 +167,7 @@ export class UserFormDialog {
   protected readonly municipality = signal(this.user?.municipality ?? '');
   protected readonly district = signal(this.user?.district ?? '');
   protected readonly adminPassword = signal('');
+  protected readonly phoneTouched = signal(false);
   protected readonly error = signal('');
   protected readonly passwordError = signal('');
   private readonly passwordInput = viewChild<ElementRef<HTMLInputElement>>('passwordInput');
@@ -175,10 +176,11 @@ export class UserFormDialog {
   protected readonly saving = signal(false);
 
   protected readonly needsPassword = computed(() => roleNeedsPassword(this.user?.role ?? 'user', this.role()));
-  protected readonly canSave = computed(() => !this.saving() && !!this.name().trim() && !!this.email().trim() && isValidPhone(this.phone()) && (!this.needsPassword() || !!this.adminPassword()));
+  protected readonly canSave = computed(() => !this.saving() && !!this.name().trim() && !!this.email().trim() && (!this.needsPassword() || !!this.adminPassword()));
 
   protected save(): void {
-    if (!this.canSave()) {
+    this.phoneTouched.set(true);
+    if (!this.canSave() || !isPhoneFilled(this.phone())) {
       return;
     }
     const profile = {

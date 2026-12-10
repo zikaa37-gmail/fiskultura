@@ -163,7 +163,7 @@ class ArticleTest extends TestCase
 
     public function test_author_profile_from_account_and_bio_only_on_detail(): void
     {
-        $this->withJwt($this->author)->patchJson('/api/auth/me', ['name' => $this->author->name, 'byline' => 'profesor FV, OŠ „Vuk Karadžić”, Niš', 'bio' => 'Dvadeset godina u školi.'])
+        $this->withJwt($this->author)->patchJson('/api/auth/me', ['phone' => '060 1234567', 'name' => $this->author->name, 'byline' => 'profesor FV, OŠ „Vuk Karadžić”, Niš', 'bio' => 'Dvadeset godina u školi.'])
             ->assertOk()
             ->assertJsonPath('byline', 'profesor FV, OŠ „Vuk Karadžić”, Niš');
         $this->publishedArticle();

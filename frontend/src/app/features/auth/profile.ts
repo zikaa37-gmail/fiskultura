@@ -12,6 +12,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth/auth.service';
 import { FieldLabel } from '../../shared/field-label/field-label';
+import { PhoneField } from '../../shared/phone-field/phone-field';
+import { formatPhone, isPhoneFilled } from '../../core/phone';
 import {
   MEMBER_STATUS_LABELS,
   MEMBER_STATUSES,
@@ -37,7 +39,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-profile',
-  imports: [FieldLabel, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
+  imports: [FieldLabel, PhoneField, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './profile.scss',
   template: `
@@ -117,6 +119,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
                     <input id="profile-ime-i-prezime" matInput formControlName="name" autocomplete="name" />
                   </mat-form-field>
                 </div>
+                <app-phone-field [value]="phone()" (valueChange)="phone.set($event); profileForm.markAsDirty()" [(touched)]="phoneTouched" />
                 <div class="form-row">
                   <div class="labeled-field">
                     <app-field-label for="profile-ja-sam" text="Ja sam" />
@@ -376,6 +379,8 @@ export class Profile {
       : `Nedeljni pregled: ${scope}.`;
   });
 
+  protected readonly phone = signal('');
+  protected readonly phoneTouched = signal(false);
   protected readonly profileForm = this.#formBuilder.group({
     name: ['', Validators.required],
     member_status: ['' as MemberStatus | ''],
@@ -422,8 +427,12 @@ export class Profile {
   }
 
   protected saveProfile(): void {
-    if (this.profileForm.invalid) {
+    this.phoneTouched.set(true);
+    if (this.profileForm.invalid || !isPhoneFilled(this.phone())) {
       this.profileForm.markAllAsTouched();
+      if (!isPhoneFilled(this.phone())) {
+        this.#notifications.show('Upišite broj telefona da biste sačuvali podatke.');
+      }
       return;
     }
     const value = this.profileForm.getRawValue();
@@ -431,6 +440,7 @@ export class Profile {
     this.auth
       .updateProfile({
         name: value.name,
+        phone: formatPhone(this.phone()) ?? '',
         member_status: value.member_status || null,
         schools: cleanSchools(this.schools()),
         municipality: value.municipality || null,
@@ -532,6 +542,7 @@ export class Profile {
 
   #fill(user: User): void {
     this.schools.set(user.schools ?? []);
+    this.phone.set(user.phone ?? '');
     this.profileForm.setValue({
       name: user.name,
       member_status: user.member_status ?? '',

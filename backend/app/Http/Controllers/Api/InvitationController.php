@@ -35,7 +35,7 @@ class InvitationController extends Controller
         $data = $request->validate([
             'token' => ['required', 'string'],
             'name' => ['required', 'string', 'max:120'],
-            'phone' => ['nullable', 'string', 'max:40', new PhoneNumber],
+            'phone' => ['required', 'string', 'max:40', new PhoneNumber],
             'password' => ['required', 'string', Password::min(8), 'confirmed'],
             'member_status' => ['nullable', Rule::in(User::MEMBER_STATUSES)],
             'school' => ['nullable', 'string', 'max:190'],

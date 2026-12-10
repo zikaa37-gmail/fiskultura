@@ -43,6 +43,7 @@ class AuthTest extends TestCase
     {
         Mail::fake();
         $this->postJson('/api/auth/register', [
+            'phone' => '060 1234567',
             'name' => 'Bez Saglasnosti', 'email' => 'bez@skola.rs', 'password' => 'tajna-lozinka', 'password_confirmation' => 'tajna-lozinka',
             'directory_consent' => false, 'surveys_consent' => false,
         ])->assertCreated();
@@ -55,6 +56,7 @@ class AuthTest extends TestCase
         Mail::fake();
 
         $this->postJson('/api/auth/register', [
+            'phone' => '060 1234567',
             'name' => 'Nova Koleginica',
             'email' => 'Nova@Skola.rs',
             'password' => 'tajna-lozinka',
@@ -91,11 +93,26 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/login', ['email' => 'nova@skola.rs', 'password' => 'tajna-lozinka'])->assertOk();
     }
 
+    public function test_registration_and_profile_require_phone(): void
+    {
+        $this->postJson('/api/auth/register', [
+            'name' => 'Bez Telefona',
+            'email' => 'bez-telefona@example.com',
+            'password' => 'lozinka123',
+            'password_confirmation' => 'lozinka123',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['phone']);
+
+        $user = User::factory()->create();
+        $this->withJwt($user)->patchJson('/api/auth/me', ['name' => 'Ana'])->assertUnprocessable()->assertJsonValidationErrors(['phone']);
+        $this->withJwt($user)->patchJson('/api/auth/me', ['name' => 'Ana', 'phone' => '060 3355531'])->assertOk()->assertJsonPath('phone', '+381 60 3355531');
+    }
+
     public function test_registration_ignores_requested_role(): void
     {
         Mail::fake();
 
         $this->postJson('/api/auth/register', [
+            'phone' => '060 1234567',
             'name' => 'Neko',
             'email' => 'neko@skola.rs',
             'password' => 'tajna-lozinka',
@@ -109,6 +126,7 @@ class AuthTest extends TestCase
     public function test_registration_rejects_existing_email(): void
     {
         $this->postJson('/api/auth/register', [
+            'phone' => '060 1234567',
             'name' => 'Duplikat',
             'email' => 'korisnik@fiskultura.test',
             'password' => 'tajna-lozinka',
@@ -155,7 +173,7 @@ class AuthTest extends TestCase
 
         $this->getJson('/api/auth/me')->assertUnauthorized();
 
-        $this->withJwt($user)->patchJson('/api/auth/me', ['name' => 'Korisnik Portala', 'school' => 'OŠ „Sveti Sava"', 'municipality' => 'Niš', 'district' => 'Nišavski'])
+        $this->withJwt($user)->patchJson('/api/auth/me', ['phone' => '060 1234567', 'name' => 'Korisnik Portala', 'school' => 'OŠ „Sveti Sava"', 'municipality' => 'Niš', 'district' => 'Nišavski'])
             ->assertOk()
             ->assertJsonPath('municipality', 'Niš')
             ->assertJsonPath('role', 'user');

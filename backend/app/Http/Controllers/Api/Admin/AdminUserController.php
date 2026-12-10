@@ -67,6 +67,7 @@ class AdminUserController extends Controller
         $data = $request->validate([
             ...$this->profileRules(),
             'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:40', new PhoneNumber],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'role' => ['required', Rule::in(User::ROLES)],
             'password' => ['sometimes', 'nullable', 'string'],
@@ -189,7 +190,7 @@ class AdminUserController extends Controller
     private function profileRules(): array
     {
         return [
-            'phone' => ['sometimes', 'nullable', 'string', 'max:40', new PhoneNumber],
+            'phone' => ['sometimes', 'required', 'string', 'max:40', new PhoneNumber],
             'member_status' => ['sometimes', 'nullable', Rule::in(User::MEMBER_STATUSES)],
             'school' => ['sometimes', 'nullable', 'string', 'max:190'],
             ...User::schoolRules(),

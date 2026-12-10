@@ -102,6 +102,7 @@ Zaglavlje je `mat-toolbar` (`TOOLBAR_IMPORTS` iz `theme/ui/toolbar`), admin meni
   vidljivi). Paginacija je uvek `app-pagination` (`shared/pagination`, strelice i brojevi strana; na telefonu
   strelice i „Strana N / M”).
 - Čekanje na API: svaki POST/PUT/PATCH/DELETE automatski podiže globalni loader koji blokira klikove (`busyInterceptor` i `app-busy-overlay`, `core/http/busy.ts`); AI pozivi šalju `{ context: aiBusy() }`, a posebna poruka ide kroz `busyContext('...')`, dok pozadinski poziv bez loadera šalje `busyContext(false)`. Komponente ne prave svoje overlay-e za čekanje.
+- Telefon korisnika je obavezan svuda (registracija, završetak poziva, profil, admin forma; `app-phone-field` uvek sa zvezdicom, backend `required` + `PhoneNumber`).
 - Korisnik ima niz škola (`schools`: `institution_id`, `name`, `share` = procenat angažovanja); `school` je izveden tekst. Infrastrukturu škole menja samo kolega kome je ta škola u profilu (izabrana sa spiska) ili urednik/admin.
 - Svako odbacivanje i brisanje traži potvrdu (`ConfirmService` / `DeleteService.confirmDelete`). Vest iz predloga se
   pravi i menja u modalu (`NewsEditDialogService`, ista forma kao `/admin/vesti/:id`), bez napuštanja liste predloga.

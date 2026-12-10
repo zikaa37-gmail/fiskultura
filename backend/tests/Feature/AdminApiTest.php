@@ -241,11 +241,20 @@ class AdminApiTest extends TestCase
         $this->assertSame(0, Subscription::where('email', 'korisnik@fiskultura.test')->count());
     }
 
+    public function test_phone_is_required_when_admin_adds_or_edits_user(): void
+    {
+        $this->withJwt($this->admin)->postJson('/api/admin/users', ['name' => 'Bez Telefona', 'email' => 'bez-telefona@example.com', 'role' => 'user', 'invite' => false])
+            ->assertUnprocessable()->assertJsonValidationErrors(['phone']);
+        $this->withJwt($this->admin)->patchJson("/api/admin/users/{$this->user->id}", ['name' => 'Korisnik', 'phone' => ''])
+            ->assertUnprocessable()->assertJsonValidationErrors(['phone']);
+        $this->withJwt($this->admin)->patchJson("/api/admin/users/{$this->user->id}", ['blocked' => true])->assertOk();
+    }
+
     public function test_admin_adds_user_who_gets_link_for_password(): void
     {
         Mail::fake();
 
-        $payload = ['name' => 'Rade Test', 'email' => 'Rade@Example.com', 'role' => 'user', 'school' => 'OŠ Vuk', 'district' => 'Borski'];
+        $payload = ['name' => 'Rade Test', 'email' => 'Rade@Example.com', 'phone' => '060 1234567', 'role' => 'user', 'school' => 'OŠ Vuk', 'district' => 'Borski'];
         $this->withJwt($this->editor)->postJson('/api/admin/users', $payload)->assertForbidden();
 
         $this->withJwt($this->admin)->postJson('/api/admin/users', $payload)

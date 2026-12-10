@@ -14,7 +14,7 @@ import { DISTRICTS } from '../../content/districts';
 import { cleanSchools, SchoolsField } from '../../shared/school-field/schools-field';
 import { UserSchool } from '../../core/auth/user.model';
 import { Institution, matchDistrict } from '../community/institution.model';
-import { formatPhone, isValidPhone } from '../../core/phone';
+import { formatPhone, isPhoneFilled } from '../../core/phone';
 import { PhoneField } from '../../shared/phone-field/phone-field';
 import { CARD_IMPORTS } from '../../../theme/ui/card';
 import { FieldLabel } from '../../shared/field-label/field-label';
@@ -51,7 +51,7 @@ interface Invitation {
                   <input id="complete-ime-i-prezime" matInput name="name" required maxlength="120" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
                 </mat-form-field>
               </div>
-              <app-phone-field class="mb-4" label="Telefon (nije obavezno)" [(value)]="phone" />
+              <app-phone-field class="mb-4" [(value)]="phone" [(touched)]="phoneTouched" />
               <div class="labeled-field">
                 <app-field-label for="complete-status" text="Status" />
                 <mat-form-field appearance="outline">
@@ -132,6 +132,7 @@ export class CompleteRegistration {
 
   protected readonly name = linkedSignal(() => this.invitation()?.name ?? '');
   protected readonly phone = linkedSignal(() => this.invitation()?.phone ?? '');
+  protected readonly phoneTouched = signal(false);
   protected readonly memberStatus = linkedSignal<MemberStatus | null>(() => this.invitation()?.member_status ?? null);
   protected readonly schools = linkedSignal<UserSchool[]>(() => this.invitation()?.schools ?? []);
   protected readonly municipality = linkedSignal(() => this.invitation()?.municipality ?? '');
@@ -144,7 +145,8 @@ export class CompleteRegistration {
   protected readonly doneMessage = signal<string | null>(null);
 
   protected submit(): void {
-    if (this.busy() || !this.name().trim() || this.password().length < 8 || !isValidPhone(this.phone())) {
+    this.phoneTouched.set(true);
+    if (this.busy() || !this.name().trim() || this.password().length < 8 || !isPhoneFilled(this.phone())) {
       return;
     }
     this.busy.set(true);

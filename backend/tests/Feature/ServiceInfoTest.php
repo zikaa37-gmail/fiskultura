@@ -150,7 +150,7 @@ class ServiceInfoTest extends TestCase
             ->assertJsonPath('email', 'sekretarijat@os.skola.test')
             ->assertJsonPath('email_source', 'kolega');
         $this->assertSame(['service_info' => true], ['service_info' => $this->withJwt($own)->getJson('/api/auth/me')->json('service_info')]);
-        $this->withJwt($own)->patchJson('/api/auth/me', ['name' => 'Ana', 'service_info' => false])->assertOk()->assertJsonPath('service_info', false);
+        $this->withJwt($own)->patchJson('/api/auth/me', ['phone' => '060 1234567', 'name' => 'Ana', 'service_info' => false])->assertOk()->assertJsonPath('service_info', false);
     }
 
     public function test_finder_prefers_secretary_and_mpn_rows_take_email_and_website(): void

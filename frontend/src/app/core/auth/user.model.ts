@@ -14,6 +14,7 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  phone?: string | null;
   role: UserRole;
   member_status: MemberStatus | null;
   school: string | null;
@@ -41,6 +42,7 @@ export interface MessageResponse {
 
 export interface ProfilePayload {
   name: string;
+  phone: string;
   member_status: MemberStatus | null;
   schools: UserSchool[];
   municipality: string | null;
@@ -58,6 +60,7 @@ export interface RegisterPayload {
   email: string;
   password: string;
   password_confirmation: string;
+  phone: string;
   member_status: MemberStatus | null;
   directory_consent: boolean;
   surveys_consent: boolean;

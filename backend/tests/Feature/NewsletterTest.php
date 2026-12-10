@@ -134,9 +134,9 @@ class NewsletterTest extends TestCase
         $user = $this->user('ana@example.com');
 
         $this->withJwt($user)->getJson('/api/auth/me')->assertJsonPath('newsletter', true);
-        $this->withJwt($user)->patchJson('/api/auth/me', ['name' => 'Ana', 'newsletter' => false])->assertOk()->assertJsonPath('newsletter', false);
+        $this->withJwt($user)->patchJson('/api/auth/me', ['phone' => '060 1234567', 'name' => 'Ana', 'newsletter' => false])->assertOk()->assertJsonPath('newsletter', false);
         $this->assertNotNull($user->fresh()->newsletter_unsubscribed_at);
-        $this->withJwt($user)->patchJson('/api/auth/me', ['name' => 'Ana', 'newsletter' => true])->assertOk()->assertJsonPath('newsletter', true);
+        $this->withJwt($user)->patchJson('/api/auth/me', ['phone' => '060 1234567', 'name' => 'Ana', 'newsletter' => true])->assertOk()->assertJsonPath('newsletter', true);
         $this->assertNull($user->fresh()->newsletter_unsubscribed_at);
     }
 
