@@ -52,6 +52,8 @@ class SeoController extends Controller
         '/obavestenja' => ['monthly', '0.4'],
     ];
 
+    public const MEMBERS_ONLY_SECTIONS = ['/sportovi', '/propisi', '/pitanja', '/debate', '/ishodi'];
+
     public function routes()
     {
         return response()->json([
@@ -82,8 +84,13 @@ class SeoController extends Controller
             '/pitanja' => Question::visible()->max('updated_at'),
         ];
         foreach (self::STATIC_PAGES as $path => [$frequency, $priority]) {
+            if (self::membersOnlySubpage($path)) {
+                continue;
+            }
             $urls[] = ['loc' => $base.($path === '/' ? '/' : $path), 'lastmod' => $latest($newest[$path] ?? null), 'changefreq' => $frequency, 'priority' => $priority];
         }
+        $routes['organizations'] = Organization::indexable()->orderBy('name')->get(['slug', 'updated_at'])
+            ->map(fn (Organization $organization) => ['slug' => $organization->slug, 'updated_at' => $organization->updated_at?->toIso8601String()])->all();
         foreach (['news' => ['/vesti/', 'monthly', '0.7'], 'organizations' => ['/udruzenja/', 'weekly', '0.6'], 'articles' => ['/tekstovi/', 'monthly', '0.7']] as $kind => [$prefix, $frequency, $priority]) {
             foreach ($routes[$kind] as $item) {
                 $urls[] = ['loc' => $base.$prefix.rawurlencode($item['slug']), 'lastmod' => $latest($item['updated_at']), 'changefreq' => $frequency, 'priority' => $priority];
@@ -99,6 +106,17 @@ class SeoController extends Controller
         $xml .= '</urlset>'."\n";
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);
+    }
+
+    public static function membersOnlySubpage(string $path): bool
+    {
+        foreach (self::MEMBERS_ONLY_SECTIONS as $section) {
+            if (str_starts_with($path, $section.'/')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public const RSS_CATEGORIES = [

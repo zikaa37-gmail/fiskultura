@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -39,5 +40,19 @@ class Organization extends Model
     public function news(): HasMany
     {
         return $this->hasMany(News::class);
+    }
+
+    public function scopeIndexable(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->where(fn (Builder $query) => $query->whereNotNull('website')->where('website', '!=', ''))
+            ->orWhere(fn (Builder $query) => $query->whereNotNull('email')->where('email', '!=', ''))
+            ->orWhereHas('news', fn (Builder $news) => $news->visible())
+            ->orWhereHas('members'));
+    }
+
+    public function isIndexable(): bool
+    {
+        return self::indexable()->whereKey($this->getKey())->exists();
     }
 }

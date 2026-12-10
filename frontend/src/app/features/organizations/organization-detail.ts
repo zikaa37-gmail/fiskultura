@@ -114,6 +114,7 @@ export class OrganizationDetail {
         title: item.short_name && item.short_name !== item.name ? `${item.name} (${item.short_name})` : item.name,
         description,
         path,
+        noindex: item.indexable === false,
         jsonLd: [
           {
             '@type': 'Organization',
