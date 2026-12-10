@@ -11,6 +11,7 @@ import { NotificationService } from '../../core/notification.service';
 import { ListHeader } from '../../shared/list-header/list-header';
 import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu';
 import { UserPickerData, UserPickerDialog } from './user-picker-dialog';
+import { openRoleDialog } from './role-dialog';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 import { LIST_IMPORTS } from '../../../theme/ui/list';
 
@@ -95,7 +96,7 @@ const REASON_LABELS: Record<LogEntry['reason'], string> = {
               </span>
             </div>
           </div>
-          <app-options-menu [options]="menuFor(row)" [label]="'Opcije za: ' + row.name" (selected)="setPool(row, $event === 'add')" />
+          <app-options-menu [options]="menuFor(row)" [label]="'Opcije za: ' + row.name" (selected)="onAction(row, $event)" />
         </mat-list-item>
       } @empty {
         @if (!moderators.isLoading()) {
@@ -180,10 +181,13 @@ export class AdminModerators {
     return formatDate(value);
   }
 
-  protected menuFor(row: ModeratorRow): MenuOption<'add' | 'remove'>[] {
-    return row.in_pool
-      ? [{ value: 'remove', label: 'Isključi iz rotacije', icon: 'ban' }]
-      : [{ value: 'add', label: 'Uključi u rotaciju', icon: 'check', disabled: row.blocked }];
+  protected menuFor(row: ModeratorRow): MenuOption<'add' | 'remove' | 'role'>[] {
+    return [
+      row.in_pool
+        ? { value: 'remove', label: 'Isključi iz rotacije', icon: 'ban' }
+        : { value: 'add', label: 'Uključi u rotaciju', icon: 'check', disabled: row.blocked },
+      { value: 'role', label: 'Promeni ulogu', icon: 'people' },
+    ];
   }
 
   protected addToPool(): void {
@@ -202,6 +206,19 @@ export class AdminModerators {
       })
       .afterClosed()
       .subscribe((id) => id && this.#update(id, true));
+  }
+
+  protected onAction(row: ModeratorRow, action: 'add' | 'remove' | 'role'): void {
+    if (action !== 'role') {
+      this.setPool(row, action === 'add');
+      return;
+    }
+    openRoleDialog(this.#dialog, row).subscribe((role) => {
+      if (role) {
+        this.#notifications.show(`${row.name} je sada: ${this.roleLabels[role]}.`);
+        this.moderators.reload();
+      }
+    });
   }
 
   protected setPool(row: ModeratorRow, inPool: boolean): void {

@@ -11,6 +11,7 @@ import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth/auth.service';
+import { FieldLabel } from '../../shared/field-label/field-label';
 import {
   MEMBER_STATUS_LABELS,
   MEMBER_STATUSES,
@@ -36,7 +37,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-profile',
-  imports: [CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
+  imports: [FieldLabel, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './profile.scss',
   template: `
@@ -110,51 +111,61 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
             <mat-card class="auth-card" size="lg">
               <form class="auth-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
                 <h2>Podaci</h2>
-                <mat-form-field appearance="outline">
-                  <mat-label>Ime i prezime</mat-label>
-                  <input matInput formControlName="name" autocomplete="name" />
-                </mat-form-field>
-                <div class="form-row">
+                <div class="labeled-field">
+                  <app-field-label for="profile-ime-i-prezime" text="Ime i prezime" />
                   <mat-form-field appearance="outline">
-                    <mat-label>Ja sam</mat-label>
-                    <mat-select formControlName="member_status">
-                      <mat-option value="">—</mat-option>
-                      @for (status of statuses; track status) {
-                        <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
-                      }
-                    </mat-select>
+                    <input id="profile-ime-i-prezime" matInput formControlName="name" autocomplete="name" />
                   </mat-form-field>
+                </div>
+                <div class="form-row">
+                  <div class="labeled-field">
+                    <app-field-label for="profile-ja-sam" text="Ja sam" />
+                    <mat-form-field appearance="outline">
+                      <mat-select id="profile-ja-sam" formControlName="member_status">
+                        <mat-option value="">—</mat-option>
+                        @for (status of statuses; track status) {
+                          <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
                 </div>
                 <app-schools-field class="mb-4" [value]="schools()" (valueChange)="schools.set($event); profileForm.markAsDirty()" (picked)="pickSchool($event)" />
                 <div class="form-row">
-                  <mat-form-field appearance="outline">
-                    <mat-label>Opština / grad</mat-label>
-                    <input matInput formControlName="municipality" />
-                  </mat-form-field>
-                  <mat-form-field appearance="outline">
-                    <mat-label>Okrug</mat-label>
-                    <mat-select formControlName="district">
-                      <mat-option value="">—</mat-option>
-                      @for (district of districts; track district) {
-                        <mat-option [value]="district">{{ district }}</mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
+                  <div class="labeled-field">
+                    <app-field-label for="profile-opstina-grad" text="Opština / grad" />
+                    <mat-form-field appearance="outline">
+                      <input id="profile-opstina-grad" matInput formControlName="municipality" />
+                    </mat-form-field>
+                  </div>
+                  <div class="labeled-field">
+                    <app-field-label for="profile-okrug" text="Okrug" />
+                    <mat-form-field appearance="outline">
+                      <mat-select id="profile-okrug" formControlName="district">
+                        <mat-option value="">—</mat-option>
+                        @for (district of districts; track district) {
+                          <mat-option [value]="district">{{ district }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
                 </div>
 
                 @if (auth.isStaff()) {
                   <h3 class="mb-1">Potpis autora</h3>
                   <p class="small muted mb-2">Ide ispod imena na svakom tvom tekstu.</p>
-                  <mat-form-field subscriptSizing="dynamic" appearance="outline">
-                    <mat-label>Zvanje, specijalnost i mesto</mat-label>
-                    <input matInput formControlName="byline" maxlength="160" placeholder="npr. profesor FV, instruktor skijanja, Kopaonik" />
-                    <mat-hint>Obavezno pre slanja teksta uredniku.</mat-hint>
-                  </mat-form-field>
-                  <mat-form-field subscriptSizing="dynamic" appearance="outline" class="mb-4">
-                    <mat-label>Kratka biografija (nije obavezno)</mat-label>
-                    <textarea matInput formControlName="bio" rows="3" maxlength="1000"></textarea>
-                    <mat-hint>Gde radiš, šta si završio i koje licence ili zvanja imaš.</mat-hint>
-                  </mat-form-field>
+                  <div class="labeled-field">
+                    <app-field-label for="profile-zvanje-specijalnost-i-mesto" text="Zvanje, specijalnost i mesto" info="Obavezno pre slanja teksta uredniku." />
+                    <mat-form-field subscriptSizing="dynamic" appearance="outline">
+                      <input id="profile-zvanje-specijalnost-i-mesto" matInput formControlName="byline" maxlength="160" placeholder="npr. profesor FV, instruktor skijanja, Kopaonik" />
+                    </mat-form-field>
+                  </div>
+                  <div class="labeled-field mb-4">
+                    <app-field-label for="profile-kratka-biografija-nije-obavezn" text="Kratka biografija (nije obavezno)" info="Gde radiš, šta si završio i koje licence ili zvanja imaš." />
+                    <mat-form-field subscriptSizing="dynamic" appearance="outline">
+                      <textarea id="profile-kratka-biografija-nije-obavezn" matInput formControlName="bio" rows="3" maxlength="1000"></textarea>
+                    </mat-form-field>
+                  </div>
                 }
 
                 <h3 class="mb-1">Saglasnosti</h3>
@@ -242,16 +253,20 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
               <mat-card class="auth-card" size="lg">
                 <form class="auth-form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
                   <h2>Promena lozinke</h2>
-                  <mat-form-field appearance="outline">
-                    <mat-label>Trenutna lozinka</mat-label>
-                    <input #pw1 matInput type="password" formControlName="current" autocomplete="current-password" />
-                    <app-password-toggle matSuffix [input]="pw1" />
-                  </mat-form-field>
-                  <mat-form-field appearance="outline">
-                    <mat-label>Nova lozinka</mat-label>
-                    <input #pw2 matInput type="password" formControlName="password" autocomplete="new-password" />
-                    <app-password-toggle matSuffix [input]="pw2" /><mat-hint>Najmanje 8 znakova</mat-hint>
-                  </mat-form-field>
+                  <div class="labeled-field">
+                    <app-field-label for="profile-trenutna-lozinka" text="Trenutna lozinka" />
+                    <mat-form-field appearance="outline">
+                      <input id="profile-trenutna-lozinka" #pw1 matInput type="password" formControlName="current" autocomplete="current-password" />
+                      <app-password-toggle matSuffix [input]="pw1" />
+                    </mat-form-field>
+                  </div>
+                  <div class="labeled-field">
+                    <app-field-label for="profile-nova-lozinka" text="Nova lozinka" info="Najmanje 8 znakova" />
+                    <mat-form-field appearance="outline">
+                      <input id="profile-nova-lozinka" #pw2 matInput type="password" formControlName="password" autocomplete="new-password" />
+                      <app-password-toggle matSuffix [input]="pw2" />
+                    </mat-form-field>
+                  </div>
                   <button type="submit" mat-stroked-button [disabled]="busy()">
                     Promeni lozinku
                   </button>
@@ -289,11 +304,13 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
                       Brišu se nalog, profil i prijava na obaveštenja. Objavljena pitanja ostaju,
                       bez veze sa tobom.
                     </p>
-                    <mat-form-field appearance="outline">
-                      <mat-label>Lozinka</mat-label>
-                      <input #pw3 matInput type="password" formControlName="password" autocomplete="current-password" />
-                      <app-password-toggle matSuffix [input]="pw3" />
-                    </mat-form-field>
+                    <div class="labeled-field">
+                      <app-field-label for="profile-lozinka" text="Lozinka" />
+                      <mat-form-field appearance="outline">
+                        <input id="profile-lozinka" #pw3 matInput type="password" formControlName="password" autocomplete="current-password" />
+                        <app-password-toggle matSuffix [input]="pw3" />
+                      </mat-form-field>
+                    </div>
                     <button type="submit" mat-flat-button theme="danger" [disabled]="busy()">
                       Obriši nalog
                     </button>
