@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -83,6 +83,17 @@ import { FieldLabel } from '../../shared/field-label/field-label';
               </mat-select>
             </mat-form-field>
           </div>
+          @if (needsPassword()) {
+            <div class="labeled-field">
+              <app-field-label for="user-admin-password" text="Vaša lozinka" info="Za ulogu urednika ili admina traži se lozinka vašeg naloga (ne korisnikova), da niko ne može da podigne pristup sa vašeg otključanog računara." />
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <input id="user-admin-password" #passwordInput matInput type="password" autocomplete="current-password" [ngModel]="adminPassword()" (ngModelChange)="adminPassword.set($event); passwordError.set('')" />
+              </mat-form-field>
+              @if (passwordError(); as message) {
+                <p class="danger-text small" role="alert">{{ message }}</p>
+              }
+            </div>
+          }
         }
         <div class="labeled-field">
           <app-field-label for="user-status" text="Status" />
@@ -113,16 +124,8 @@ import { FieldLabel } from '../../shared/field-label/field-label';
             </mat-select>
           </mat-form-field>
         </div>
-        @if (needsPassword()) {
-          <div class="labeled-field">
-            <app-field-label for="user-tvoja-lozinka-potvrda-za-ovu-u" text="Tvoja lozinka (potvrda za ovu ulogu)" />
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <input id="user-tvoja-lozinka-potvrda-za-ovu-u" matInput type="password" autocomplete="current-password" [ngModel]="adminPassword()" (ngModelChange)="adminPassword.set($event)" />
-            </mat-form-field>
-          </div>
-        }
         @if (error(); as message) {
-          <p class="danger-text small" role="alert">{{ message }}</p>
+          <p #errorText class="danger-text small" role="alert">{{ message }}</p>
         }
       </div>
       <ng-container dialogActions>
@@ -165,6 +168,10 @@ export class UserFormDialog {
   protected readonly district = signal(this.user?.district ?? '');
   protected readonly adminPassword = signal('');
   protected readonly error = signal('');
+  protected readonly passwordError = signal('');
+  private readonly passwordInput = viewChild<ElementRef<HTMLInputElement>>('passwordInput');
+  private readonly errorText = viewChild<ElementRef<HTMLElement>>('errorText');
+  readonly #injector = inject(Injector);
   protected readonly saving = signal(false);
 
   protected readonly needsPassword = computed(() => roleNeedsPassword(this.user?.role ?? 'user', this.role()));
@@ -192,11 +199,18 @@ export class UserFormDialog {
       : this.#http.post<AdminUser>(`${API_URL}/admin/users`, { ...profile, role: this.role(), password: this.adminPassword() || null, invite: false });
     this.saving.set(true);
     this.error.set('');
+    this.passwordError.set('');
     request.subscribe({
       next: (saved) => this.#dialogRef.close(saved),
       error: (error) => {
         this.saving.set(false);
+        if (error?.error?.errors?.password && this.needsPassword()) {
+          this.passwordError.set(apiErrorMessage(error));
+          afterNextRender(() => this.passwordInput()?.nativeElement.focus(), { injector: this.#injector });
+          return;
+        }
         this.error.set(apiErrorMessage(error));
+        afterNextRender(() => this.errorText()?.nativeElement.scrollIntoView({ block: 'center' }), { injector: this.#injector });
       },
     });
   }
