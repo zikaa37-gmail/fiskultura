@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -14,12 +14,16 @@ import { UserSchool } from '../../core/auth/user.model';
 import { Institution, matchDistrict } from '../community/institution.model';
 import { DialogShell } from '../../shared/dialog-shell/dialog-shell';
 import { PhoneField } from '../../shared/phone-field/phone-field';
-import { formatPhone, isValidPhone } from '../../core/phone';
+import { formatPhone, isPhoneFilled } from '../../core/phone';
 import { AdminUser } from './admin.model';
+import { AuthService } from '../../core/auth/auth.service';
+import { CHIP_IMPORTS } from '../../../theme/ui/chip';
+import { ROLE_DESCRIPTIONS, roleNeedsPassword } from './role-dialog';
+import { FieldLabel } from '../../shared/field-label/field-label';
 
 @Component({
   selector: 'app-user-form-dialog',
-  imports: [FormsModule, MatDialogModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, DialogShell, PhoneField, SchoolsField],
+  imports: [FieldLabel, FormsModule, MatDialogModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, DialogShell, PhoneField, SchoolsField, CHIP_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .user-form {
@@ -30,60 +34,98 @@ import { AdminUser } from './admin.model';
     mat-form-field {
       width: 100%;
     }
+    .author-request {
+      display: grid;
+      gap: 4px;
+      justify-items: start;
+      padding: 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+    }
   `,
   template: `
     <app-dialog-shell [title]="user ? 'Izmena korisnika' : 'Novi korisnik'">
       <div class="user-form">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Ime i prezime</mat-label>
-          <input matInput cdkFocusInitial maxlength="120" [ngModel]="name()" (ngModelChange)="name.set($event)" />
-        </mat-form-field>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Mejl</mat-label>
-          <input matInput type="email" maxlength="190" [ngModel]="email()" (ngModelChange)="email.set($event)" />
-        </mat-form-field>
-        <app-phone-field [(value)]="phone" />
-        @if (!user) {
+        <div class="labeled-field">
+          <app-field-label for="user-ime-i-prezime" text="Ime i prezime" />
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>Uloga</mat-label>
-            <mat-select [value]="role()" (selectionChange)="role.set($event.value)">
-              @for (option of roles; track option) {
-                <mat-option [value]="option">{{ roleLabels[option] }}</mat-option>
+            <input id="user-ime-i-prezime" matInput cdkFocusInitial maxlength="120" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+          </mat-form-field>
+        </div>
+        <div class="labeled-field">
+          <app-field-label for="user-mejl" text="Mejl" />
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input id="user-mejl" matInput type="email" maxlength="190" [ngModel]="email()" (ngModelChange)="email.set($event)" />
+          </mat-form-field>
+        </div>
+        <app-phone-field [(value)]="phone" [(touched)]="phoneTouched" />
+        @if (user?.author_request; as request) {
+          @if (user?.role === 'user') {
+            <div class="author-request">
+              <mat-chip tone="warn">Želi da piše</mat-chip>
+              <span class="small">Potpis: {{ request.byline || 'nije naveden' }}</span>
+              @if (request.note) {
+                <span class="small muted">{{ request.note }}</span>
+              }
+            </div>
+          }
+        }
+        @if (isSelf) {
+          <p class="small muted">Uloga: {{ roleLabels[role()] }} (svoju ulogu ne možete menjati)</p>
+        } @else {
+          <div class="labeled-field">
+            <app-field-label for="user-uloga" text="Uloga" [info]="roleInfo" />
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-select id="user-uloga" [value]="role()" (selectionChange)="role.set($event.value)">
+                @for (option of roles; track option) {
+                  <mat-option [value]="option">{{ roleLabels[option] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          @if (needsPassword()) {
+            <div class="labeled-field">
+              <app-field-label for="user-admin-password" text="Vaša lozinka" info="Za ulogu urednika ili admina traži se lozinka vašeg naloga (ne korisnikova), da niko ne može da podigne pristup sa vašeg otključanog računara." />
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <input id="user-admin-password" #passwordInput matInput type="password" autocomplete="current-password" [ngModel]="adminPassword()" (ngModelChange)="adminPassword.set($event); passwordError.set('')" />
+              </mat-form-field>
+              @if (passwordError(); as message) {
+                <p class="danger-text small" role="alert">{{ message }}</p>
+              }
+            </div>
+          }
+        }
+        <div class="labeled-field">
+          <app-field-label for="user-status" text="Status" />
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select id="user-status" [value]="memberStatus()" (selectionChange)="memberStatus.set($event.value)">
+              <mat-option value="">Nije navedeno</mat-option>
+              @for (option of statuses; track option) {
+                <mat-option [value]="option">{{ statusLabels[option] }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
-        }
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Status</mat-label>
-          <mat-select [value]="memberStatus()" (selectionChange)="memberStatus.set($event.value)">
-            <mat-option value="">Nije navedeno</mat-option>
-            @for (option of statuses; track option) {
-              <mat-option [value]="option">{{ statusLabels[option] }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+        </div>
         <app-schools-field [(value)]="schools" (picked)="pickSchool($event)" />
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Opština</mat-label>
-          <input matInput maxlength="120" [ngModel]="municipality()" (ngModelChange)="municipality.set($event)" />
-        </mat-form-field>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Okrug</mat-label>
-          <mat-select [value]="district()" (selectionChange)="district.set($event.value)">
-            <mat-option value="">Nije navedeno</mat-option>
-            @for (option of districts; track option) {
-              <mat-option [value]="option">{{ option }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        @if (needsPassword()) {
+        <div class="labeled-field">
+          <app-field-label for="user-opstina" text="Opština" />
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-label>Tvoja lozinka (potvrda za ovu ulogu)</mat-label>
-            <input matInput type="password" autocomplete="current-password" [ngModel]="adminPassword()" (ngModelChange)="adminPassword.set($event)" />
+            <input id="user-opstina" matInput maxlength="120" [ngModel]="municipality()" (ngModelChange)="municipality.set($event)" />
           </mat-form-field>
-        }
+        </div>
+        <div class="labeled-field">
+          <app-field-label for="user-okrug" text="Okrug" />
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select id="user-okrug" [value]="district()" (selectionChange)="district.set($event.value)">
+              <mat-option value="">Nije navedeno</mat-option>
+              @for (option of districts; track option) {
+                <mat-option [value]="option">{{ option }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
         @if (error(); as message) {
-          <p class="danger-text small" role="alert">{{ message }}</p>
+          <p #errorText class="danger-text small" role="alert">{{ message }}</p>
         }
       </div>
       <ng-container dialogActions>
@@ -99,6 +141,8 @@ export class UserFormDialog {
 
   protected readonly user = inject<AdminUser | null>(MAT_DIALOG_DATA);
   protected readonly roleLabels = ROLE_LABELS;
+  protected readonly roleInfo = (Object.keys(ROLE_LABELS) as UserRole[]).map((role) => `${ROLE_LABELS[role]}: ${ROLE_DESCRIPTIONS[role]}`).join(' ');
+  protected readonly isSelf = !!this.user && this.user.id === inject(AuthService).currentUser()?.id;
   protected readonly roles = Object.keys(ROLE_LABELS) as UserRole[];
   protected readonly statuses = Object.keys(MEMBER_STATUS_LABELS) as MemberStatus[];
   protected readonly statusLabels = MEMBER_STATUS_LABELS;
@@ -117,20 +161,26 @@ export class UserFormDialog {
   protected readonly name = signal(this.user?.name ?? '');
   protected readonly email = signal(this.user?.email ?? '');
   protected readonly phone = signal(this.user?.phone ?? '');
-  protected readonly role = signal<UserRole>('user');
+  protected readonly role = signal<UserRole>(this.user?.role ?? 'user');
   protected readonly memberStatus = signal<MemberStatus | ''>(this.user?.member_status ?? '');
   protected readonly schools = signal<UserSchool[]>(this.user?.schools ?? []);
   protected readonly municipality = signal(this.user?.municipality ?? '');
   protected readonly district = signal(this.user?.district ?? '');
   protected readonly adminPassword = signal('');
+  protected readonly phoneTouched = signal(false);
   protected readonly error = signal('');
+  protected readonly passwordError = signal('');
+  private readonly passwordInput = viewChild<ElementRef<HTMLInputElement>>('passwordInput');
+  private readonly errorText = viewChild<ElementRef<HTMLElement>>('errorText');
+  readonly #injector = inject(Injector);
   protected readonly saving = signal(false);
 
-  protected readonly needsPassword = computed(() => !this.user && (this.role() === 'editor' || this.role() === 'admin'));
-  protected readonly canSave = computed(() => !this.saving() && !!this.name().trim() && !!this.email().trim() && isValidPhone(this.phone()) && (!this.needsPassword() || !!this.adminPassword()));
+  protected readonly needsPassword = computed(() => roleNeedsPassword(this.user?.role ?? 'user', this.role()));
+  protected readonly canSave = computed(() => !this.saving() && !!this.name().trim() && !!this.email().trim() && (!this.needsPassword() || !!this.adminPassword()));
 
   protected save(): void {
-    if (!this.canSave()) {
+    this.phoneTouched.set(true);
+    if (!this.canSave() || !isPhoneFilled(this.phone())) {
       return;
     }
     const profile = {
@@ -143,15 +193,26 @@ export class UserFormDialog {
       district: this.district() || null,
     };
     const request = this.user
-      ? this.#http.patch<AdminUser>(`${API_URL}/admin/users/${this.user.id}`, profile)
+      ? this.#http.patch<AdminUser>(`${API_URL}/admin/users/${this.user.id}`, {
+          ...profile,
+          ...(this.role() !== this.user.role ? { role: this.role() } : {}),
+          ...(this.needsPassword() ? { password: this.adminPassword() } : {}),
+        })
       : this.#http.post<AdminUser>(`${API_URL}/admin/users`, { ...profile, role: this.role(), password: this.adminPassword() || null, invite: false });
     this.saving.set(true);
     this.error.set('');
+    this.passwordError.set('');
     request.subscribe({
       next: (saved) => this.#dialogRef.close(saved),
       error: (error) => {
         this.saving.set(false);
+        if (error?.error?.errors?.password && this.needsPassword()) {
+          this.passwordError.set(apiErrorMessage(error));
+          afterNextRender(() => this.passwordInput()?.nativeElement.focus(), { injector: this.#injector });
+          return;
+        }
         this.error.set(apiErrorMessage(error));
+        afterNextRender(() => this.errorText()?.nativeElement.scrollIntoView({ block: 'center' }), { injector: this.#injector });
       },
     });
   }

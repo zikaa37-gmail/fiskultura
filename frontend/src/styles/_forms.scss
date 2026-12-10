@@ -44,6 +44,15 @@
   min-height: 44px;
 }
 
+.labeled-field {
+  display: grid;
+  min-width: 0;
+}
+
+.labeled-field > mat-form-field {
+  width: 100%;
+}
+
 .form-row {
   display: grid;
   gap: 0 12px;

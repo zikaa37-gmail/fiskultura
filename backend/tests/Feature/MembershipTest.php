@@ -36,6 +36,7 @@ class MembershipTest extends TestCase
         Mail::fake();
 
         $this->postJson('/api/auth/register', [
+            'phone' => '060 1234567',
             'name' => 'Student Niš',
             'email' => 'student@fsfv.rs',
             'password' => 'tajna-lozinka',
@@ -45,6 +46,7 @@ class MembershipTest extends TestCase
         ])->assertCreated();
 
         $this->postJson('/api/auth/register', [
+            'phone' => '060 1234567',
             'name' => 'Drugi',
             'email' => 'drugi@skola.rs',
             'password' => 'tajna-lozinka',
@@ -57,6 +59,7 @@ class MembershipTest extends TestCase
         $this->assertNull(User::where('email', 'drugi@skola.rs')->value('source'));
 
         $this->postJson('/api/auth/register', [
+            'phone' => '060 1234567',
             'name' => 'Treći',
             'email' => 'treci@skola.rs',
             'password' => 'tajna-lozinka',
@@ -70,6 +73,7 @@ class MembershipTest extends TestCase
         $user = $this->member();
 
         $this->withJwt($user)->patchJson('/api/auth/me', [
+            'phone' => '060 1234567',
             'name' => $user->name,
             'member_status' => 'nastavnik-os',
             'directory_consent' => true,
@@ -82,10 +86,10 @@ class MembershipTest extends TestCase
         $first = $user->fresh()->directory_consent_at;
         $this->assertNotNull($first);
 
-        $this->withJwt($user)->patchJson('/api/auth/me', ['name' => $user->name, 'directory_consent' => true])->assertOk();
+        $this->withJwt($user)->patchJson('/api/auth/me', ['phone' => '060 1234567', 'name' => $user->name, 'directory_consent' => true])->assertOk();
         $this->assertEquals($first, $user->fresh()->directory_consent_at);
 
-        $this->withJwt($user)->patchJson('/api/auth/me', ['name' => $user->name, 'directory_consent' => false])
+        $this->withJwt($user)->patchJson('/api/auth/me', ['phone' => '060 1234567', 'name' => $user->name, 'directory_consent' => false])
             ->assertOk()
             ->assertJsonPath('directory_consent', false)
             ->assertJsonPath('surveys_consent', true);

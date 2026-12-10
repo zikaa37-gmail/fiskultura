@@ -3,19 +3,23 @@ import { httpResource } from '@angular/common/http';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatInputModule } from '@angular/material/input';
 import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
+import { FieldLabel } from '../field-label/field-label';
+
+let nextId = 0;
 import { API_URL } from '../../core/http/api';
 import { Institution, INSTITUTION_TYPE_LABELS } from '../../features/community/institution.model';
 import { debouncedSearch } from '../list-filters/search-input';
 
 @Component({
   selector: 'app-school-field',
-  imports: [MatAutocompleteModule, MatInputModule, FORM_FIELD_IMPORTS],
+  imports: [MatAutocompleteModule, MatInputModule, FORM_FIELD_IMPORTS, FieldLabel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'school-field' },
   template: `
+    <app-field-label [for]="id" [text]="label()" [info]="hint()" />
     <mat-form-field appearance="outline" [subscriptSizing]="subscriptSizing()">
-      <mat-label>{{ label() }}</mat-label>
       <input
+        [id]="id"
         matInput
         [attr.name]="name()"
         maxlength="190"
@@ -35,12 +39,11 @@ import { debouncedSearch } from '../list-filters/search-input';
           </mat-option>
         }
       </mat-autocomplete>
-      <mat-hint>{{ hint() }}</mat-hint>
     </mat-form-field>
   `,
   styles: `
     :host {
-      display: block;
+      display: grid;
     }
     mat-form-field {
       width: 100%;
@@ -59,6 +62,7 @@ export class SchoolField {
   readonly subscriptSizing = input<'fixed' | 'dynamic'>('dynamic');
   readonly hint = input('Počnite da kucate naziv ili mesto. Ako ustanove nema na spisku, upišite je.');
   readonly picked = output<Institution>();
+  protected readonly id = `school-${nextId++}`;
 
   protected readonly typeLabels = INSTITUTION_TYPE_LABELS;
   readonly #query = signal('');

@@ -10,6 +10,7 @@ use App\Models\RefreshToken;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserToken;
+use App\Rules\PhoneNumber;
 use App\Services\Inbox;
 use App\Services\JwtService;
 use App\Services\UserTokenService;
@@ -36,6 +37,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'phone' => ['required', 'string', 'max:40', new PhoneNumber],
             'password' => ['required', 'string', Password::min(8), 'confirmed'],
             'member_status' => ['nullable', Rule::in(User::MEMBER_STATUSES)],
             'school' => ['nullable', 'string', 'max:190'],
@@ -193,6 +195,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:40', new PhoneNumber],
             'member_status' => ['nullable', Rule::in(User::MEMBER_STATUSES)],
             'school' => ['nullable', 'string', 'max:190'],
             ...User::schoolRules(),
@@ -365,6 +368,7 @@ class AuthController extends Controller
         return [
             'id' => $user->id,
             'name' => $user->name,
+            'phone' => $user->phone,
             'email' => $user->email,
             'role' => $user->role,
             'member_status' => $user->member_status,

@@ -21,14 +21,14 @@ import { MenuOption, OptionsMenu } from '../../shared/options-menu/options-menu'
 import { FilterPanel } from '../../shared/filter-panel/filter-panel';
 import { ListHeader } from '../../shared/list-header/list-header';
 import { AdminUser, Page } from './admin.model';
-import { RoleDialog } from './role-dialog';
+import { openRoleDialog } from './role-dialog';
 import { Icon } from '../../shared/icon/icon';
 import { UserFormDialog } from './user-form-dialog';
 import { Pagination } from '../../shared/pagination/pagination';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 import { LIST_IMPORTS } from '../../../theme/ui/list';
 
-type UserAction = 'invite' | 'edit' | 'block' | 'unblock' | 'remove';
+type UserAction = 'invite' | 'edit' | 'role' | 'block' | 'unblock' | 'remove';
 
 @Component({
   selector: 'app-admin-users',
@@ -165,15 +165,12 @@ export class AdminUsers {
   }
 
   protected openRole(user: AdminUser): void {
-    this.#dialog
-      .open<RoleDialog, AdminUser, UserRole | null>(RoleDialog, { data: user, width: '520px', maxWidth: 'calc(100vw - 32px)', panelClass: 'app-dialog-panel' })
-      .afterClosed()
-      .subscribe((role) => {
-        if (role) {
-          this.#notifications.show(`${user.name} je sada: ${this.roleLabels[role]}.`);
-          this.resource.reload();
-        }
-      });
+    openRoleDialog(this.#dialog, user).subscribe((role) => {
+      if (role) {
+        this.#notifications.show(`${user.name} je sada: ${this.roleLabels[role]}.`);
+        this.resource.reload();
+      }
+    });
   }
 
   protected menuFor(user: AdminUser): MenuOption<UserAction>[] {
@@ -181,7 +178,7 @@ export class AdminUsers {
     if (!user.verified && !user.blocked) {
       options.push({ value: 'invite', label: user.invited_at ? 'Pošalji poziv ponovo' : 'Pošalji poziv', icon: 'mail', disabled: this.sending() });
     }
-    options.push({ value: 'edit', label: 'Izmeni', icon: 'edit' });
+    options.push({ value: 'edit', label: 'Izmeni', icon: 'edit' }, { value: 'role', label: 'Promeni ulogu', icon: 'people' });
     options.push(
       user.blocked
         ? { value: 'unblock', label: 'Odblokiraj', icon: 'check', dividerBefore: true }
@@ -198,6 +195,9 @@ export class AdminUsers {
         break;
       case 'edit':
         this.openForm(user);
+        break;
+      case 'role':
+        this.openRole(user);
         break;
       case 'block':
       case 'unblock':
@@ -241,7 +241,7 @@ export class AdminUsers {
         }
         this.resource.reload();
         if (user) {
-          this.#notifications.show('Izmene su sačuvane.');
+          this.#notifications.show(saved.role !== user.role ? `${saved.name} je sada: ${this.roleLabels[saved.role]}.` : 'Izmene su sačuvane.');
           return;
         }
         this.#confirm

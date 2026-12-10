@@ -162,8 +162,8 @@ class FacilityTest extends TestCase
     public function test_profile_keeps_several_schools_with_share(): void
     {
         $school = Institution::where('name', 'OŠ „Prva”')->firstOrFail();
-        $this->withJwt($this->member)->patchJson('/api/auth/me', ['name' => 'Korisnik', 'schools' => [['institution_id' => $school->id, 'name' => $school->name, 'share' => 50], ['name' => 'OŠ „Druga”', 'share' => 150]]])->assertUnprocessable();
-        $this->withJwt($this->member)->patchJson('/api/auth/me', ['name' => 'Korisnik', 'schools' => [['institution_id' => $school->id, 'name' => $school->name, 'share' => 50], ['name' => 'OŠ „Druga”']]])
+        $this->withJwt($this->member)->patchJson('/api/auth/me', ['phone' => '060 1234567', 'name' => 'Korisnik', 'schools' => [['institution_id' => $school->id, 'name' => $school->name, 'share' => 50], ['name' => 'OŠ „Druga”', 'share' => 150]]])->assertUnprocessable();
+        $this->withJwt($this->member)->patchJson('/api/auth/me', ['phone' => '060 1234567', 'name' => 'Korisnik', 'schools' => [['institution_id' => $school->id, 'name' => $school->name, 'share' => 50], ['name' => 'OŠ „Druga”']]])
             ->assertOk()
             ->assertJsonPath('schools.0.share', 50)
             ->assertJsonPath('schools.1.share', 100)

@@ -28,3 +28,7 @@ export function isValidPhone(value: string | null | undefined): boolean {
 export function phoneHref(phone: string): string {
   return `tel:${(formatPhone(phone) ?? phone).replace(/[^\d+]/g, '')}`;
 }
+
+export function isPhoneFilled(value: string | null | undefined): boolean {
+  return formatPhone(value) !== null;
+}

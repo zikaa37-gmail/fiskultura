@@ -14,9 +14,10 @@ import { DISTRICTS } from '../../content/districts';
 import { cleanSchools, SchoolsField } from '../../shared/school-field/schools-field';
 import { UserSchool } from '../../core/auth/user.model';
 import { Institution, matchDistrict } from '../community/institution.model';
-import { formatPhone, isValidPhone } from '../../core/phone';
+import { formatPhone, isPhoneFilled } from '../../core/phone';
 import { PhoneField } from '../../shared/phone-field/phone-field';
 import { CARD_IMPORTS } from '../../../theme/ui/card';
+import { FieldLabel } from '../../shared/field-label/field-label';
 
 interface Invitation {
   name: string;
@@ -31,7 +32,7 @@ interface Invitation {
 
 @Component({
   selector: 'app-complete-registration',
-  imports: [CARD_IMPORTS, PasswordToggle, FormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, PhoneField, SchoolsField],
+  imports: [FieldLabel, CARD_IMPORTS, PasswordToggle, FormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, PhoneField, SchoolsField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -44,38 +45,47 @@ interface Invitation {
               <a mat-flat-button routerLink="/prijava">Prijavi se</a>
             } @else if (invitation(); as data) {
               <p>Dobro došli, {{ data.name }}. Proverite podatke za nalog <strong>{{ data.email }}</strong> i postavite lozinku.</p>
-              <mat-form-field appearance="outline">
-                <mat-label>Ime i prezime</mat-label>
-                <input matInput name="name" required maxlength="120" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
-              </mat-form-field>
-              <app-phone-field class="mb-4" label="Telefon (nije obavezno)" [(value)]="phone" />
-              <mat-form-field appearance="outline">
-                <mat-label>Status</mat-label>
-                <mat-select name="member_status" [ngModel]="memberStatus()" (ngModelChange)="memberStatus.set($event)">
-                  @for (option of statuses; track option) {
-                    <mat-option [value]="option">{{ statusLabels[option] }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
+              <div class="labeled-field">
+                <app-field-label for="complete-ime-i-prezime" text="Ime i prezime" />
+                <mat-form-field appearance="outline">
+                  <input id="complete-ime-i-prezime" matInput name="name" required maxlength="120" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+                </mat-form-field>
+              </div>
+              <app-phone-field class="mb-4" [(value)]="phone" [(touched)]="phoneTouched" />
+              <div class="labeled-field">
+                <app-field-label for="complete-status" text="Status" />
+                <mat-form-field appearance="outline">
+                  <mat-select id="complete-status" name="member_status" [ngModel]="memberStatus()" (ngModelChange)="memberStatus.set($event)">
+                    @for (option of statuses; track option) {
+                      <mat-option [value]="option">{{ statusLabels[option] }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
               <app-schools-field class="mb-4" [(value)]="schools" (picked)="pickSchool($event)" />
-              <mat-form-field appearance="outline">
-                <mat-label>Opština</mat-label>
-                <input matInput name="municipality" maxlength="120" [ngModel]="municipality()" (ngModelChange)="municipality.set($event)" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Okrug</mat-label>
-                <mat-select name="district" [ngModel]="district()" (ngModelChange)="district.set($event)">
-                  @for (option of districts; track option) {
-                    <mat-option [value]="option">{{ option }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Lozinka</mat-label>
-                <input #pwc matInput name="password" type="password" required minlength="8" autocomplete="new-password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
-                <app-password-toggle matSuffix [input]="pwc" />
-                <mat-hint>Najmanje 8 znakova</mat-hint>
-              </mat-form-field>
+              <div class="labeled-field">
+                <app-field-label for="complete-opstina" text="Opština" />
+                <mat-form-field appearance="outline">
+                  <input id="complete-opstina" matInput name="municipality" maxlength="120" [ngModel]="municipality()" (ngModelChange)="municipality.set($event)" />
+                </mat-form-field>
+              </div>
+              <div class="labeled-field">
+                <app-field-label for="complete-okrug" text="Okrug" />
+                <mat-form-field appearance="outline">
+                  <mat-select id="complete-okrug" name="district" [ngModel]="district()" (ngModelChange)="district.set($event)">
+                    @for (option of districts; track option) {
+                      <mat-option [value]="option">{{ option }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <div class="labeled-field">
+                <app-field-label for="complete-lozinka" text="Lozinka" info="Najmanje 8 znakova" />
+                <mat-form-field appearance="outline">
+                  <input id="complete-lozinka" #pwc matInput name="password" type="password" required minlength="8" autocomplete="new-password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+                  <app-password-toggle matSuffix [input]="pwc" />
+                </mat-form-field>
+              </div>
               <mat-slide-toggle name="directory_consent" [ngModel]="directoryConsent()" (ngModelChange)="directoryConsent.set($event)">Prikaži me u imeniku članova</mat-slide-toggle>
               <mat-slide-toggle name="surveys_consent" [ngModel]="surveysConsent()" (ngModelChange)="surveysConsent.set($event)">Povremeno me pozovite na stručne ankete</mat-slide-toggle>
               @if (error(); as message) {
@@ -122,6 +132,7 @@ export class CompleteRegistration {
 
   protected readonly name = linkedSignal(() => this.invitation()?.name ?? '');
   protected readonly phone = linkedSignal(() => this.invitation()?.phone ?? '');
+  protected readonly phoneTouched = signal(false);
   protected readonly memberStatus = linkedSignal<MemberStatus | null>(() => this.invitation()?.member_status ?? null);
   protected readonly schools = linkedSignal<UserSchool[]>(() => this.invitation()?.schools ?? []);
   protected readonly municipality = linkedSignal(() => this.invitation()?.municipality ?? '');
@@ -134,7 +145,8 @@ export class CompleteRegistration {
   protected readonly doneMessage = signal<string | null>(null);
 
   protected submit(): void {
-    if (this.busy() || !this.name().trim() || this.password().length < 8 || !isValidPhone(this.phone())) {
+    this.phoneTouched.set(true);
+    if (this.busy() || !this.name().trim() || this.password().length < 8 || !isPhoneFilled(this.phone())) {
       return;
     }
     this.busy.set(true);

@@ -10,11 +10,14 @@ import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth/auth.service';
 import { MEMBER_STATUS_LABELS, MEMBER_STATUSES, MemberStatus } from '../../core/auth/user.model';
 import { apiErrorMessage } from '../../core/http/api';
+import { formatPhone, isPhoneFilled } from '../../core/phone';
+import { PhoneField } from '../../shared/phone-field/phone-field';
 import { CARD_IMPORTS } from '../../../theme/ui/card';
+import { FieldLabel } from '../../shared/field-label/field-label';
 
 @Component({
   selector: 'app-register',
-  imports: [CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
+  imports: [FieldLabel, PhoneField, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -37,27 +40,36 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
                 Vesti i udruženja su javni. Nalog je besplatan i otvara propise, pitanja i odgovore, pravila sportova sa PDF uputstvima, obaveštenja po izboru,
                 pitanja uredništvu, imenik kolega i glas struke u anketama.
               </p>
-              <mat-form-field appearance="outline">
-                <mat-label>Ime i prezime</mat-label>
-                <input matInput formControlName="name" autocomplete="name" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Mejl</mat-label>
-                <input matInput type="email" formControlName="email" autocomplete="email" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Lozinka</mat-label>
-                <input #pw1 matInput type="password" formControlName="password" autocomplete="new-password" />
-                <app-password-toggle matSuffix [input]="pw1" /><mat-hint>Najmanje 8 znakova</mat-hint>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Ja sam</mat-label>
-                <mat-select formControlName="member_status">
-                  @for (status of statuses; track status) {
-                    <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
+              <div class="labeled-field">
+                <app-field-label for="reg-ime-i-prezime" text="Ime i prezime" />
+                <mat-form-field appearance="outline">
+                  <input id="reg-ime-i-prezime" matInput formControlName="name" autocomplete="name" />
+                </mat-form-field>
+              </div>
+              <div class="labeled-field">
+                <app-field-label for="reg-mejl" text="Mejl" />
+                <mat-form-field appearance="outline">
+                  <input id="reg-mejl" matInput type="email" formControlName="email" autocomplete="email" />
+                </mat-form-field>
+              </div>
+              <app-phone-field [(value)]="phone" [(touched)]="phoneTouched" />
+              <div class="labeled-field">
+                <app-field-label for="reg-lozinka" text="Lozinka" info="Najmanje 8 znakova" />
+                <mat-form-field appearance="outline">
+                  <input id="reg-lozinka" #pw1 matInput type="password" formControlName="password" autocomplete="new-password" />
+                  <app-password-toggle matSuffix [input]="pw1" />
+                </mat-form-field>
+              </div>
+              <div class="labeled-field">
+                <app-field-label for="reg-ja-sam" text="Ja sam" />
+                <mat-form-field appearance="outline">
+                  <mat-select id="reg-ja-sam" formControlName="member_status">
+                    @for (status of statuses; track status) {
+                      <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
               <p class="small muted">Školu, opštinu i okrug možeš da dodaš kasnije u profilu.</p>
               <mat-slide-toggle formControlName="directory_consent">
                 Prikaži me u imeniku struke
@@ -94,12 +106,15 @@ export class Register {
     directory_consent: [true],
     surveys_consent: [true],
   });
+  protected readonly phone = signal('');
+  protected readonly phoneTouched = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly sentMessage = signal<string | null>(null);
 
   protected submit(): void {
-    if (this.form.invalid) {
+    this.phoneTouched.set(true);
+    if (this.form.invalid || !isPhoneFilled(this.phone())) {
       this.form.markAllAsTouched();
       return;
     }
@@ -110,6 +125,7 @@ export class Register {
       .register({
         name: value.name,
         email: value.email,
+        phone: formatPhone(this.phone()) ?? '',
         password: value.password,
         password_confirmation: value.password,
         member_status: value.member_status || null,

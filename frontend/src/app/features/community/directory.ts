@@ -239,10 +239,16 @@ export class Directory {
     if (!user) {
       return;
     }
+    if (!user.phone) {
+      this.#notifications.show('Upišite broj telefona u profilu, pa se uključite u imenik.');
+      this.#router.navigateByUrl('/profil');
+      return;
+    }
     this.busy.set(true);
     this.#auth
       .updateProfile({
         name: user.name,
+        phone: user.phone,
         member_status: user.member_status,
         schools: user.schools ?? [],
         municipality: user.municipality,

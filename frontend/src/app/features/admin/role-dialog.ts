@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { Observable } from 'rxjs';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { FORM_FIELD_IMPORTS } from '../../../theme/ui/form-field';
@@ -12,6 +13,21 @@ import { DialogShell } from '../../shared/dialog-shell/dialog-shell';
 import { AdminUser } from './admin.model';
 
 const ROLES = Object.keys(ROLE_LABELS) as UserRole[];
+
+export type RoleTarget = Pick<AdminUser, 'id' | 'name' | 'role'>;
+
+export const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
+  user: 'Čita sadržaj za članove, prima obaveštenja i postavlja pitanja.',
+  author: 'Piše kolumne i autorske tekstove pod svojim imenom i odgovara na dodeljena pitanja; objavljuje urednik.',
+  editor: 'Uređuje i objavljuje vesti, propise, pitanja i udruženja.',
+  admin: 'Sve, uključujući korisnike i uloge.',
+};
+
+export function openRoleDialog(dialog: MatDialog, user: RoleTarget): Observable<UserRole | null | undefined> {
+  return dialog
+    .open<RoleDialog, RoleTarget, UserRole | null>(RoleDialog, { data: user, width: '520px', maxWidth: 'calc(100vw - 32px)', panelClass: 'app-dialog-panel' })
+    .afterClosed();
+}
 
 export function roleNeedsPassword(current: UserRole, next: UserRole): boolean {
   return (next === 'editor' || next === 'admin') && ROLES.indexOf(next) > ROLES.indexOf(current);
@@ -75,15 +91,10 @@ export class RoleDialog {
   readonly #http = inject(HttpClient);
   readonly #dialogRef = inject<MatDialogRef<RoleDialog, UserRole | null>>(MatDialogRef);
 
-  protected readonly user = inject<AdminUser>(MAT_DIALOG_DATA);
+  protected readonly user = inject<RoleTarget>(MAT_DIALOG_DATA);
   protected readonly roles = ROLES;
   protected readonly roleLabels = ROLE_LABELS;
-  protected readonly descriptions: Record<UserRole, string> = {
-    user: 'Čita sadržaj za članove, prima obaveštenja i postavlja pitanja.',
-    author: 'Piše kolumne i autorske tekstove pod svojim imenom i odgovara na dodeljena pitanja; objavljuje urednik.',
-    editor: 'Uređuje i objavljuje vesti, propise, pitanja i udruženja.',
-    admin: 'Sve, uključujući korisnike i uloge.',
-  };
+  protected readonly descriptions = ROLE_DESCRIPTIONS;
   protected readonly role = signal<UserRole>(this.user.role);
   protected readonly password = signal('');
   protected readonly error = signal('');
