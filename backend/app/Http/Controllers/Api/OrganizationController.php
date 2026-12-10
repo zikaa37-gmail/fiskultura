@@ -30,6 +30,7 @@ class OrganizationController extends Controller
 
         return response()->json([
             ...self::present($organization),
+            'indexable' => $organization->isIndexable(),
             'members' => $organization->members->sortBy('city')->map(fn (Organization $member) => [
                 'slug' => $member->slug,
                 'name' => $member->name,

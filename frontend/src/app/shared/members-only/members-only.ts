@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { AuthService } from '../../core/auth/auth.service';
-import { SeoService } from '../../core/seo/seo.service';
 import { GateSection, MEMBERS_GATE } from '../../content/members-gate';
 import { Icon } from '../icon/icon';
 import { CARD_IMPORTS } from '../../../theme/ui/card';
@@ -48,14 +47,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
 export class MembersOnly {
   protected readonly auth = inject(AuthService);
   readonly #route = inject(ActivatedRoute);
-  readonly #seo = inject(SeoService);
 
   protected readonly gate = MEMBERS_GATE[this.#route.snapshot.data['gate'] as GateSection];
   protected readonly url = '/' + this.#route.snapshot.pathFromRoot.flatMap((route) => route.url.map((segment) => segment.path)).join('/');
-
-  constructor() {
-    if (!this.auth.isAuthenticated() && this.#route.snapshot.data['dynamicSeo']) {
-      this.#seo.set({ title: this.gate.title, description: this.gate.intro, path: this.gate.path });
-    }
-  }
 }

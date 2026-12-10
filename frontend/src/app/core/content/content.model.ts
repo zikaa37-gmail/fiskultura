@@ -61,6 +61,7 @@ export type LinkField = 'website' | 'facebook' | 'instagram' | 'youtube' | 'memb
 export type LinkStatus = 'ok' | 'broken' | 'unknown';
 
 export interface OrganizationDetail extends Organization {
+  indexable?: boolean;
   members: (OrganizationRef & { city: string | null })[];
   news: NewsItem[];
 }

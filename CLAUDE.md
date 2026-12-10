@@ -12,7 +12,8 @@ aplikacijama (e-pripreme, Evidencija FV, Jadžent, Zdravitas). Koncept: `docs/ko
   `main.js`, `deploy/deploy.py`). Ostaje dok portal ne zameni naslovnu (zadatak #5).
 - `frontend/`: Angular 22 sa SSR-om (zoneless, OnPush, signali): javne stranice se prerenderuju pri deploy-u
   (`app.routes.server.ts`), SEO svake stranice ide kroz `core/seo/seo.service.ts` (ruta `data.seo` ili detalj sam
-  zove `SeoService.set`); kod koji dira `localStorage`/`window` mora da radi i na serveru. Angular Material M3 (`mat.theme` u
+  zove `SeoService.set`); podstranica sekcije samo za članove (`MEMBERS_ONLY`) za neprijavljene ima SEO i canonical sekcije
+  (`SeoTitleStrategy`) i nije u sitemap-u, a udruženje bez sajta, mejla, objava i članica je `noindex` (`Organization::indexable`); kod koji dira `localStorage`/`window` mora da radi i na serveru. Angular Material M3 (`mat.theme` u
   `src/styles.scss`, boje i tokeni u `src/theme/styles/colors.scss`, preneti iz statičke naslovne). Bez biblioteke za prevode: sav tekst je na
   srpskom, direktno u šablonima; duži sadržaj stranica je u `src/app/content/*.ts`. Port 5190, `/api` ide preko `proxy.conf.json` na `127.0.0.1:8190`.
 - `backend/`: Laravel 13 API, prefiks tabela `fk_` (`DB_PREFIX`), MySQL lokalno (baza `fiskultura`, testovi `fiskultura_test`) i na serveru.
