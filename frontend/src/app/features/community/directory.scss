@@ -15,3 +15,10 @@
   vertical-align: 1px;
   white-space: nowrap;
 }
+
+.member-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}

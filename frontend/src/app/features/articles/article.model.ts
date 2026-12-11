@@ -28,6 +28,7 @@ export interface ArticleAuthor {
   name: string | null;
   byline: string | null;
   bio?: string | null;
+  photo_url?: string | null;
 }
 
 export interface ArticleItem {

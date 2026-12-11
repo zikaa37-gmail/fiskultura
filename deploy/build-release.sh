@@ -29,7 +29,7 @@ if [[ "$PART" != "frontend" ]]; then
     --exclude='./.env' --exclude='./.env.backup' --exclude='./.git*' --exclude='./phpunit.xml' \
     --exclude='./.phpunit.result.cache' \
     --exclude='./storage/logs/*.log' --exclude='./bootstrap/cache/*.php' \
-    --exclude='./storage/framework/views/*.php' --exclude='./database/database.sqlite' \
+    --exclude='./storage/framework/views/*.php' --exclude='./database/database.sqlite' --exclude='./storage/app/private/photos' \
     -cf - .) | (cd "$BUILD" && tar -xf -)
 
   echo "==> Backend: composer install --no-dev"

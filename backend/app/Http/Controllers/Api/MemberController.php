@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Services\UserPhoto;
 
 class MemberController extends Controller
 {
@@ -40,6 +41,7 @@ class MemberController extends Controller
             'data' => $page->getCollection()->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,
+                'photo_url' => UserPhoto::url($user->photo),
                 'member_status' => $user->member_status,
                 'school' => $user->school,
                 'schools' => $user->schools ?? [],
