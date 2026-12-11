@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PersonalLetterMail;
 use App\Mail\UserInvitationMail;
 use App\Models\Subscription;
 use App\Models\User;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Throwable;
+use App\Services\UserPhoto;
 
 class AdminUserController extends Controller
 {
@@ -38,6 +40,7 @@ class AdminUserController extends Controller
         ]);
 
         $page = User::query()
+            ->with('personalLetter')
             ->when($filters['role'] ?? null, fn (Builder $query, string $role) => $query->where('role', $role))
             ->when($filters['pending'] ?? false, fn (Builder $query) => $query->whereNull('email_verified_at')->whereNull('blocked_at'))
             ->when($filters['author_requests'] ?? false, fn (Builder $query) => $query->whereNotNull('author_requested_at')->where('role', User::USER))
@@ -219,6 +222,55 @@ class AdminUserController extends Controller
             && array_search($new, User::ROLES, true) > array_search($current, User::ROLES, true);
     }
 
+    public function letterDraft(Request $request, User $user)
+    {
+        $mail = new PersonalLetterMail($user, $request->user());
+
+        return response()->json([
+            'subject' => $mail->subjectLine(),
+            'body' => $mail->body(),
+            'from' => "{$request->user()->name} (fiskultura.rs)",
+            'reply_to' => $request->user()->email,
+            'sent_at' => $user->personalLetter?->sent_at?->toIso8601String(),
+        ]);
+    }
+
+    public function sendLetter(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:190'],
+            'body' => ['required', 'string', 'max:10000'],
+        ]);
+
+        if ($user->is($request->user()) || $user->isBlocked()) {
+            return response()->json(['message' => 'Ovom nalogu se pismo ne šalje.', 'errors' => ['user' => ['Ovom nalogu se pismo ne šalje.']]], 422);
+        }
+
+        if ($user->personalLetter()->exists()) {
+            return response()->json(['message' => 'Lično pismo je već poslato.', 'errors' => ['user' => ['Lično pismo je već poslato.']]], 422);
+        }
+
+        $subject = trim($data['subject']);
+        $body = trim(str_replace("\r\n", "\n", $data['body']));
+        Mail::to($user->email)->send(new PersonalLetterMail($user, $request->user(), $subject, $body));
+        $user->personalLetter()->create(['sent_by' => $request->user()->id, 'subject' => $subject, 'body' => $body, 'sent_at' => now()]);
+        $this->inbox->record($user, 'personal_letter', "Lično pismo od: {$request->user()->name}", $subject);
+
+        return response()->json($this->present($user->load('personalLetter')));
+    }
+
+    public function uploadPhoto(Request $request, User $user, UserPhoto $photos)
+    {
+        $request->validate(['photo' => ['required', ...UserPhoto::RULES]]);
+
+        return response()->json($this->present($photos->store($user, $request->file('photo'))));
+    }
+
+    public function deletePhoto(User $user, UserPhoto $photos)
+    {
+        return response()->json($this->present($photos->remove($user)));
+    }
+
     private function present(User $user): array
     {
         return [
@@ -226,6 +278,7 @@ class AdminUserController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'phone' => $user->phone,
+            'photo_url' => UserPhoto::url($user->photo),
             'role' => $user->role,
             'member_status' => $user->member_status,
             'school' => $user->school,
@@ -236,6 +289,7 @@ class AdminUserController extends Controller
             'verified' => $user->email_verified_at !== null,
             'blocked' => $user->isBlocked(),
             'invited_at' => $user->invited_at?->toIso8601String(),
+            'letter_sent_at' => $user->personalLetter?->sent_at?->toIso8601String(),
             'created_at' => $user->created_at?->toIso8601String(),
             'last_active_at' => $user->last_active_at?->toIso8601String(),
             'author_request' => $user->author_requested_at ? [

@@ -133,6 +133,32 @@
   },
   {
     "type": "fakultet",
+    "name": "Vojna akademija, Univerzitet odbrane",
+    "place": "Beograd",
+    "municipality": "Voždovac",
+    "district": "Grad Beograd",
+    "address": "Veljka Lukića Kurjaka 33",
+    "postal_code": "11040",
+    "phone": "+381 11 3603 065",
+    "email": "kancelarija@va.mod.gov.rs",
+    "website": "https://www.va.mod.gov.rs",
+    "source_url": "https://www.va.mod.gov.rs/eng/210/kontakt-210"
+  },
+  {
+    "type": "fakultet",
+    "name": "Kriminalističko-policijski univerzitet (Policijska akademija)",
+    "place": "Beograd",
+    "municipality": "Zemun",
+    "district": "Grad Beograd",
+    "address": "Cara Dušana 196",
+    "postal_code": "11080",
+    "phone": "+381 11 3107 129",
+    "email": "rektorat@kpu.edu.rs",
+    "website": "https://www.kpu.edu.rs",
+    "source_url": "https://www.kpu.edu.rs"
+  },
+  {
+    "type": "fakultet",
     "region": "Republika Srpska",
     "name": "Fakultet fizičkog vaspitanja i sporta Univerziteta u Banjoj Luci",
     "place": "Banja Luka",

@@ -51,8 +51,13 @@ class Institution extends Model
 
     public function scopeMatching(Builder $query, ?string $text): Builder
     {
-        foreach (array_slice(array_filter(explode(' ', SerbianText::fold($text))), 0, 6) as $word) {
-            $query->where('search', 'like', "%{$word}%");
+        $words = array_filter(explode(' ', SerbianText::fold($text)), fn (string $word) => $word !== '' && ! in_array($word, ['skola', 'skole', 'skolu'], true));
+        if (! $words) {
+            return $query->whereRaw('1 = 0');
+        }
+        foreach (array_slice($words, 0, 6) as $word) {
+            $type = ['osnovna' => self::PRIMARY, 'osnovne' => self::PRIMARY, 'srednja' => self::SECONDARY, 'srednje' => self::SECONDARY][$word] ?? null;
+            $query->where(fn (Builder $query) => $query->where('search', 'like', "%{$word}%")->when($type, fn (Builder $query) => $query->orWhere('type', $type)));
         }
 
         return $query;

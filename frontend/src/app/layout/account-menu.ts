@@ -7,16 +7,21 @@ import { InboxService } from '../core/inbox/inbox.service';
 import { ScriptService } from '../core/script/script.service';
 import { User } from '../core/auth/user.model';
 import { Icon } from '../shared/icon/icon';
+import { UserAvatar } from '../shared/user-avatar/user-avatar';
 import { BUTTON_IMPORTS } from '../../theme/ui/button';
 
 @Component({
   selector: 'app-account-menu',
-  imports: [BUTTON_IMPORTS, RouterLink, MatDivider, MatMenu, MatMenuItem, MatMenuTrigger, Icon],
+  imports: [BUTTON_IMPORTS, RouterLink, MatDivider, MatMenu, MatMenuItem, MatMenuTrigger, Icon, UserAvatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './account-menu.scss',
   template: `
     <button type="button" mat-stroked-button theme="tertiary" class="account-button" [matMenuTriggerFor]="accountMenu" aria-label="Moj nalog" (click)="opened.emit()">
-      <app-icon matButtonIcon name="user" [size]="20" />
+      @if (user().photo_url) {
+        <app-user-avatar matButtonIcon [name]="user().name" [photoUrl]="user().photo_url" [size]="24" />
+      } @else {
+        <app-icon matButtonIcon name="user" [size]="20" />
+      }
       <span class="account-name">{{ firstName() }}</span>
       <app-icon matButtonIcon iconPositionEnd name="chevron-down" [size]="16" />
     </button>
