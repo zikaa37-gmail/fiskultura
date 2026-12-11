@@ -15,7 +15,7 @@ class UserPhoto
 
     public const DIRECTORY = 'photos';
 
-    public const RULES = ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'];
+    public const RULES = ['file', 'mimes:jpg,jpeg,png,webp', 'max:8192'];
 
     public static function url(?string $photo): ?string
     {

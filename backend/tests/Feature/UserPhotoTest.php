@@ -88,4 +88,20 @@ class UserPhotoTest extends TestCase
         $this->get('/api/photos/'.$photo)->assertNotFound();
         $this->get('/api/photos/..%2F.env')->assertNotFound();
     }
+
+    public function test_registration_accepts_optional_photo(): void
+    {
+        $payload = ['name' => 'Nova Koleginica', 'phone' => '+381 64 1234567', 'password' => 'lozinka123', 'password_confirmation' => 'lozinka123', 'directory_consent' => '1', 'surveys_consent' => '0'];
+
+        $this->post('/api/auth/register', [...$payload, 'email' => 'nova@fiskultura.test', 'photo' => UploadedFile::fake()->image('ja.jpg', 600, 600)], ['Accept' => 'application/json'])->assertCreated();
+        $photo = User::where('email', 'nova@fiskultura.test')->value('photo');
+        $this->assertNotNull($photo);
+        Storage::disk('local')->assertExists(UserPhoto::path($photo));
+
+        $this->post('/api/auth/register', [...$payload, 'email' => 'bez@fiskultura.test'], ['Accept' => 'application/json'])->assertCreated();
+        $this->assertNull(User::where('email', 'bez@fiskultura.test')->value('photo'));
+
+        $this->post('/api/auth/register', [...$payload, 'email' => 'pdf@fiskultura.test', 'photo' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf')], ['Accept' => 'application/json'])->assertUnprocessable();
+        $this->assertFalse(User::where('email', 'pdf@fiskultura.test')->exists());
+    }
 }

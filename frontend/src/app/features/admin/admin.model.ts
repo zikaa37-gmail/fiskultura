@@ -95,6 +95,7 @@ export interface AdminUser {
   verified: boolean;
   blocked: boolean;
   invited_at: string | null;
+  letter_sent_at?: string | null;
   created_at: string | null;
   last_active_at: string | null;
   author_request: { requested_at: string; byline: string | null; note: string | null } | null;

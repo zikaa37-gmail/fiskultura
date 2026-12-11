@@ -215,6 +215,8 @@ Route::middleware('jwt')->group(function () {
         Route::delete('/regulations/{regulation}', [AdminRegulationController::class, 'destroy']);
         Route::post('/users', [AdminUserController::class, 'store'])->middleware('throttle:10,1');
         Route::post('/users/invitations', [AdminUserController::class, 'invite'])->middleware('throttle:10,1');
+        Route::get('/users/{user}/letter', [AdminUserController::class, 'letterDraft']);
+        Route::post('/users/{user}/letter', [AdminUserController::class, 'sendLetter'])->middleware('throttle:20,60');
         Route::patch('/users/{user}', [AdminUserController::class, 'update'])->middleware('throttle:10,1');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
         Route::get('/subscriptions/stats', [AdminSubscriptionController::class, 'stats']);

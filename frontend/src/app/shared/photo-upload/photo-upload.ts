@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
 import { apiErrorMessage } from '../../core/http/api';
@@ -17,7 +17,7 @@ export interface PhotoOwner {
   imports: [BUTTON_IMPORTS, InfoTip, UserAvatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-user-avatar [name]="name()" [photoUrl]="photoUrl()" [size]="88" />
+    <app-user-avatar [name]="name()" [photoUrl]="shown()" [size]="88" />
     <div class="photo-actions">
       <div class="photo-title">
         <strong>Fotografija</strong>
@@ -27,9 +27,9 @@ export interface PhotoOwner {
       </div>
       <div class="photo-buttons">
         <button type="button" mat-stroked-button theme="tertiary" size="sm" (click)="file.click()">
-          {{ photoUrl() ? 'Promeni fotografiju' : 'Dodaj fotografiju' }}
+          {{ shown() ? 'Promeni fotografiju' : 'Dodaj fotografiju' }}
         </button>
-        @if (photoUrl()) {
+        @if (shown()) {
           <button type="button" mat-button theme="danger" size="sm" (click)="remove()">Ukloni</button>
         }
       </div>
@@ -68,10 +68,17 @@ export class PhotoUpload<T extends PhotoOwner = PhotoOwner> {
 
   readonly name = input<string | null>('');
   readonly photoUrl = input<string | null | undefined>(null);
-  readonly url = input.required<string>();
+  readonly url = input('');
   readonly changed = output<T>();
+  readonly picked = output<Blob | null>();
 
   protected readonly error = signal('');
+  readonly #local = signal<string | null>(null);
+  protected readonly shown = computed(() => this.#local() ?? this.photoUrl() ?? null);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.#setLocal(null));
+  }
 
   protected async pick(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
@@ -85,6 +92,11 @@ export class PhotoUpload<T extends PhotoOwner = PhotoOwner> {
       this.error.set('Ovu sliku ne možemo da pročitamo. Pošaljite JPG ili PNG fotografiju.');
       return;
     }
+    if (!this.url()) {
+      this.#setLocal(URL.createObjectURL(blob));
+      this.picked.emit(blob);
+      return;
+    }
     const body = new FormData();
     body.append('photo', blob, 'fotografija.jpg');
     this.#http.post<T>(this.url(), body).subscribe({
@@ -94,6 +106,11 @@ export class PhotoUpload<T extends PhotoOwner = PhotoOwner> {
   }
 
   protected remove(): void {
+    if (!this.url()) {
+      this.#setLocal(null);
+      this.picked.emit(null);
+      return;
+    }
     this.#confirm
       .confirm({ title: 'Ukloniti fotografiju?', message: 'Umesto fotografije prikazivaće se inicijali.', confirmLabel: 'Ukloni', theme: 'danger' })
       .subscribe((confirmed) => {
@@ -105,6 +122,14 @@ export class PhotoUpload<T extends PhotoOwner = PhotoOwner> {
           error: (error) => this.error.set(apiErrorMessage(error)),
         });
       });
+  }
+
+  #setLocal(url: string | null): void {
+    const previous = this.#local();
+    if (previous) {
+      URL.revokeObjectURL(previous);
+    }
+    this.#local.set(url);
   }
 
   async #square(file: File): Promise<Blob | null> {

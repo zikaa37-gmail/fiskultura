@@ -24,13 +24,13 @@ import { AdminUser, Page } from './admin.model';
 import { openRoleDialog } from './role-dialog';
 import { Icon } from '../../shared/icon/icon';
 import { UserFormDialog } from './user-form-dialog';
-import { UserPhotoDialog } from './user-photo-dialog';
+import { PersonalLetterDialog } from './personal-letter-dialog';
 import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 import { Pagination } from '../../shared/pagination/pagination';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 import { LIST_IMPORTS } from '../../../theme/ui/list';
 
-type UserAction = 'invite' | 'edit' | 'photo' | 'role' | 'block' | 'unblock' | 'remove';
+type UserAction = 'invite' | 'edit' | 'letter' | 'role' | 'block' | 'unblock' | 'remove';
 
 @Component({
   selector: 'app-admin-users',
@@ -88,6 +88,9 @@ type UserAction = 'invite' | 'edit' | 'photo' | 'role' | 'block' | 'unblock' | '
               @if (user.invited_at && !user.verified) {
                 <span>poziv poslat {{ date(user.invited_at) }} ·</span>
               }
+              @if (user.letter_sent_at) {
+                <span>pismo poslato {{ date(user.letter_sent_at) }} ·</span>
+              }
               <span>od {{ date(user.created_at) }}</span>
               @if (isSelf || !auth.isAdmin()) {
                 <mat-chip>{{ roleLabels[user.role] }}</mat-chip>
@@ -113,7 +116,7 @@ type UserAction = 'invite' | 'edit' | 'photo' | 'role' | 'block' | 'unblock' | '
             }
             <span class="muted small"><a [href]="'mailto:' + user.email">{{ user.email }}</a>@if (user.phone; as phone) { · <a class="nowrap" [href]="phoneHref(phone)">{{ phone }}</a> }@if (user.school) { · {{ user.school }} }</span>
           </div>
-          @if (!isSelf || !auth.isAdmin()) {
+          @if (!isSelf && auth.isAdmin()) {
             <app-options-menu [options]="menuFor(user)" [label]="'Opcije za: ' + user.name" (selected)="onAction(user, $event)" />
           }
         </mat-list-item>
@@ -182,13 +185,12 @@ export class AdminUsers {
 
   protected menuFor(user: AdminUser): MenuOption<UserAction>[] {
     const options: MenuOption<UserAction>[] = [];
-    if (!this.auth.isAdmin()) {
-      return [{ value: 'photo', label: 'Fotografija', icon: 'user' }];
-    }
     if (!user.verified && !user.blocked) {
       options.push({ value: 'invite', label: user.invited_at ? 'Pošalji poziv ponovo' : 'Pošalji poziv', icon: 'mail', disabled: this.sending() });
     }
-    options.push({ value: 'edit', label: 'Izmeni', icon: 'edit' }, { value: 'photo', label: 'Fotografija', icon: 'user' }, { value: 'role', label: 'Promeni ulogu', icon: 'people' });
+    options.push({ value: 'edit', label: 'Izmeni', icon: 'edit' }, user.letter_sent_at
+        ? { value: 'letter', label: 'Poslato lično pismo', icon: 'mail', disabled: true }
+        : { value: 'letter', label: 'Pošalji lično pismo', icon: 'mail', disabled: user.blocked }, { value: 'role', label: 'Promeni ulogu', icon: 'people' });
     options.push(
       user.blocked
         ? { value: 'unblock', label: 'Odblokiraj', icon: 'check', dividerBefore: true }
@@ -206,8 +208,8 @@ export class AdminUsers {
       case 'edit':
         this.openForm(user);
         break;
-      case 'photo':
-        this.#openPhoto(user);
+      case 'letter':
+        this.#openLetter(user);
         break;
       case 'role':
         this.openRole(user);
@@ -222,11 +224,16 @@ export class AdminUsers {
     }
   }
 
-  #openPhoto(user: AdminUser): void {
+  #openLetter(user: AdminUser): void {
     this.#dialog
-      .open(UserPhotoDialog, { data: user, width: '480px', maxWidth: 'calc(100vw - 32px)', panelClass: 'app-dialog-panel' })
+      .open<PersonalLetterDialog, AdminUser, AdminUser | null>(PersonalLetterDialog, { data: user, width: '720px', maxWidth: 'calc(100vw - 32px)', panelClass: 'app-dialog-panel', disableClose: true })
       .afterClosed()
-      .subscribe(() => this.resource.reload());
+      .subscribe((sent) => {
+        if (sent) {
+          this.#notifications.show(`Pismo je poslato: ${user.name}.`);
+          this.resource.reload();
+        }
+      });
   }
 
   protected inviteAll(): void {

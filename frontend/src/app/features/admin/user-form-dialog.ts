@@ -49,6 +49,8 @@ import { PhotoUpload } from '../../shared/photo-upload/photo-upload';
       <div class="user-form">
         @if (user) {
           <app-photo-upload [name]="user.name" [photoUrl]="photo()" [url]="photoEndpoint" (changed)="photo.set($any($event).photo_url ?? null)" />
+        } @else {
+          <app-photo-upload [name]="name()" (picked)="newPhoto.set($event)" />
         }
         <div class="labeled-field">
           <app-field-label for="user-ime-i-prezime" text="Ime i prezime" />
@@ -172,6 +174,7 @@ export class UserFormDialog {
   protected readonly district = signal(this.user?.district ?? '');
   protected readonly photo = signal<string | null>(this.user?.photo_url ?? null);
   protected readonly photoEndpoint = this.user ? `${API_URL}/admin/users/${this.user.id}/photo` : '';
+  protected readonly newPhoto = signal<Blob | null>(null);
   protected readonly adminPassword = signal('');
   protected readonly phoneTouched = signal(false);
   protected readonly error = signal('');
@@ -209,7 +212,7 @@ export class UserFormDialog {
     this.error.set('');
     this.passwordError.set('');
     request.subscribe({
-      next: (saved) => this.#dialogRef.close(saved),
+      next: (saved) => this.#finish(saved),
       error: (error) => {
         this.saving.set(false);
         if (error?.error?.errors?.password && this.needsPassword()) {
@@ -220,6 +223,20 @@ export class UserFormDialog {
         this.error.set(apiErrorMessage(error));
         afterNextRender(() => this.errorText()?.nativeElement.scrollIntoView({ block: 'center' }), { injector: this.#injector });
       },
+    });
+  }
+
+  #finish(saved: AdminUser): void {
+    const photo = this.newPhoto();
+    if (this.user || !photo) {
+      this.#dialogRef.close(saved);
+      return;
+    }
+    const body = new FormData();
+    body.append('photo', photo, 'fotografija.jpg');
+    this.#http.post<AdminUser>(`${API_URL}/admin/users/${saved.id}/photo`, body).subscribe({
+      next: (withPhoto) => this.#dialogRef.close(withPhoto),
+      error: () => this.#dialogRef.close(saved),
     });
   }
 }

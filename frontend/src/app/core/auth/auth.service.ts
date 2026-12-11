@@ -35,8 +35,8 @@ export class AuthService {
       .pipe(tap((response) => this.#storeSession(response)));
   }
 
-  register(payload: RegisterPayload): Observable<MessageResponse> {
-    return this.#http.post<MessageResponse>(`${this.#apiUrl}/auth/register`, payload).pipe(tap(() => this.#storage?.removeItem(SOURCE_KEY)));
+  register(payload: RegisterPayload, photo: Blob | null = null): Observable<MessageResponse> {
+    return this.#http.post<MessageResponse>(`${this.#apiUrl}/auth/register`, photo ? registerForm(payload, photo) : payload).pipe(tap(() => this.#storage?.removeItem(SOURCE_KEY)));
   }
 
   rememberSource(value: string | null): void {
@@ -177,4 +177,16 @@ export class AuthService {
       return null;
     }
   }
+}
+
+function registerForm(payload: RegisterPayload, photo: Blob): FormData {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(payload)) {
+    if (value === null || value === undefined || Array.isArray(value)) {
+      continue;
+    }
+    form.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
+  }
+  form.append('photo', photo, 'fotografija.jpg');
+  return form;
 }
