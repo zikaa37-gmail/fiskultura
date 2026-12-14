@@ -66,6 +66,7 @@ export interface RegisterPayload {
   directory_consent: boolean;
   surveys_consent: boolean;
   source: string | null;
+  website?: string;
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {

@@ -249,7 +249,8 @@ class NewsSuggestionTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['sender_organization', 'excerpt']);
         $this->postJson('/api/news-suggestions', ['sender_name' => 'Ana', 'sender_email' => 'ana@example.com', 'sender_organization' => 'DPFK Kraljevo', 'title' => 'Kros u Kraljevu', 'excerpt' => 'Opis', 'website' => 'bot'])
-            ->assertUnprocessable();
+            ->assertCreated();
+        $this->assertSame(0, NewsSuggestion::count());
 
         $payload = ['sender_name' => 'Ana', 'sender_email' => 'Ana@Example.com', 'sender_organization' => 'DPFK Kraljevo', 'title' => 'Kros u Kraljevu', 'url' => 'https://dpfk.example.org/kros'];
         $this->postJson('/api/news-suggestions', $payload)->assertCreated();

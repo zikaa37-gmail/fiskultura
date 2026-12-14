@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { Honeypot } from '../../shared/honeypot/honeypot';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,7 +17,7 @@ const OTHER = 0;
 
 @Component({
   selector: 'app-send-post',
-  imports: [CARD_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
+  imports: [Honeypot, CARD_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     form {
@@ -79,7 +80,7 @@ const OTHER = 0;
                 <mat-label>Mejl za pitanja urednika</mat-label>
                 <input matInput formControlName="sender_email" type="email" autocomplete="email" />
               </mat-form-field>
-              <input class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" formControlName="website" />
+              <app-honeypot [control]="form.controls.website" />
               @if (error(); as message) {
                 <p class="form-error" role="alert">{{ message }}</p>
               }

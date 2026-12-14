@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { Honeypot } from '../../shared/honeypot/honeypot';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BUTTON_IMPORTS } from '../../../theme/ui/button';
@@ -10,7 +11,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [CARD_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule],
+  imports: [Honeypot, CARD_IMPORTS, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -30,6 +31,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
               @if (error(); as message) {
                 <p class="form-error" role="alert">{{ message }}</p>
               }
+              <app-honeypot [control]="form.controls.website" />
               <button type="submit" mat-flat-button [disabled]="busy()">Pošalji link</button>
             }
           </form>
@@ -43,7 +45,7 @@ export class ForgotPassword {
 
   readonly #auth = inject(AuthService);
 
-  protected readonly form = inject(NonNullableFormBuilder).group({ email: ['', [Validators.required, Validators.email]] });
+  protected readonly form = inject(NonNullableFormBuilder).group({ email: ['', [Validators.required, Validators.email]], website: [''] });
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly sentMessage = signal<string | null>(null);
@@ -63,7 +65,7 @@ export class ForgotPassword {
       return;
     }
     this.busy.set(true);
-    this.#auth.forgotPassword(this.form.controls.email.value).subscribe({
+    this.#auth.forgotPassword(this.form.controls.email.value, this.form.controls.website.value).subscribe({
       next: (response) => this.sentMessage.set(response.message),
       error: (error) => {
         this.error.set(apiErrorMessage(error));

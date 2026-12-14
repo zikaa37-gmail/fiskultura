@@ -24,6 +24,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use App\Services\UserPhoto;
+use App\Support\Honeypot;
 
 class AuthController extends Controller
 {
@@ -35,6 +36,10 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        if (Honeypot::tripped($request)) {
+            return response()->json(['message' => 'Neispravni podaci.'], 422);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
@@ -91,7 +96,7 @@ class AuthController extends Controller
 
         $user = User::where('email', Str::lower($data['email']))->first();
 
-        if ($user && ! $user->email_verified_at) {
+        if ($user && ! $user->email_verified_at && ! Honeypot::tripped($request) && Honeypot::allowMail('resend-verification', $user->email)) {
             $this->sendVerification($user);
         }
 
@@ -161,7 +166,7 @@ class AuthController extends Controller
 
         $user = User::where('email', Str::lower($data['email']))->first();
 
-        if ($user && ! $user->isBlocked()) {
+        if ($user && ! $user->isBlocked() && ! Honeypot::tripped($request) && Honeypot::allowMail('forgot-password', $user->email)) {
             $token = $this->tokens->issue($user, UserToken::RESET_PASSWORD, self::RESET_TTL_MINUTES);
             Mail::to($user->email)->send(new PasswordResetMail($user, $this->frontendUrl('nova-lozinka', $token)));
             app(Inbox::class)->record($user, 'password_reset', 'Zatražena je nova lozinka', 'Link za novu lozinku je poslat mejlom. Ako to niste bili vi, slobodno zanemarite mejl; lozinka ostaje ista.');

@@ -211,4 +211,25 @@ class AuthTest extends TestCase
         $this->withJwt($user)->getJson('/api/test-editor')->assertForbidden();
         $this->withJwt($editor)->getJson('/api/test-editor')->assertOk();
     }
+
+    public function test_bot_protection_honeypot_and_mail_limits(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/api/auth/register', [
+            'phone' => '060 1234567', 'name' => 'Bot', 'email' => 'bot@skola.rs', 'password' => 'tajna-lozinka', 'password_confirmation' => 'tajna-lozinka', 'website' => 'http://spam',
+        ])->assertUnprocessable();
+        $this->assertFalse(User::where('email', 'bot@skola.rs')->exists());
+
+        $this->postJson('/api/auth/forgot-password', ['email' => 'korisnik@fiskultura.test', 'website' => 'x'])->assertOk();
+        Mail::assertNothingSent();
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->postJson('/api/auth/forgot-password', ['email' => 'korisnik@fiskultura.test'])->assertOk();
+        }
+        Mail::assertSent(PasswordResetMail::class, 3);
+        $this->postJson('/api/auth/forgot-password', ['email' => 'korisnik@fiskultura.test'])->assertTooManyRequests();
+
+        $this->postJson('/api/auth/login', ['email' => 'admin@fiskultura.test', 'password' => UserSeeder::DEV_PASSWORD])->assertOk();
+    }
 }

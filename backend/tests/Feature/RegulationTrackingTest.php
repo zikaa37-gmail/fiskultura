@@ -118,7 +118,8 @@ class RegulationTrackingTest extends TestCase
         $this->postJson('/api/contact', $payload)->assertCreated();
         Mail::assertSent(ContactMessageMail::class, fn (ContactMessageMail $mail) => $mail->hasTo('admin@fiskultura.test') && $mail->hasReplyTo('kolega@example.org'));
 
-        $this->postJson('/api/contact', [...$payload, 'website' => 'http://spam'])->assertUnprocessable();
+        $this->postJson('/api/contact', [...$payload, 'website' => 'http://spam'])->assertCreated();
+        Mail::assertSentCount(1);
         $this->postJson('/api/contact', [...$payload, 'topic' => 'reklama', 'message' => 'kratko'])->assertJsonValidationErrors(['topic', 'message']);
     }
 }

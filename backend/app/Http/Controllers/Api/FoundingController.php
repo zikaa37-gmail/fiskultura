@@ -8,6 +8,7 @@ use App\Mail\FoundingInterestMail;
 use App\Models\FoundingInterest;
 use App\Models\Organization;
 use App\Support\Districts;
+use App\Support\Honeypot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -19,6 +20,8 @@ use Throwable;
 class FoundingController extends Controller
 {
     private const RESEND_AFTER_MINUTES = 5;
+
+    private const SENT = 'Proverite mejl: prijava se računa tek kada je potvrdite linkom iz poruke.';
 
     private const LOCAL_LEVELS = ['okružni', 'gradski', 'opštinski'];
 
@@ -73,6 +76,10 @@ class FoundingController extends Controller
             'consent.accepted' => 'Potrebna je saglasnost da kolege i SSPFVS dobiju vaše ime i mejl.',
         ]);
 
+        if (Honeypot::tripped($request)) {
+            return response()->json(['message' => self::SENT]);
+        }
+
         $city = trim($data['city']);
         $interest = FoundingInterest::firstOrNew([
             'email' => Str::lower($data['email']),
@@ -92,7 +99,7 @@ class FoundingController extends Controller
 
         $this->sendConfirmation($interest);
 
-        return response()->json(['message' => 'Proverite mejl: prijava se računa tek kada je potvrdite linkom iz poruke.']);
+        return response()->json(['message' => self::SENT]);
     }
 
     public function confirm(Request $request)
