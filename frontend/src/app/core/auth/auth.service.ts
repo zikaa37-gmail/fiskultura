@@ -56,12 +56,12 @@ export class AuthService {
       .pipe(tap((response) => this.#storeSession(response)));
   }
 
-  resendVerification(email: string): Observable<MessageResponse> {
-    return this.#http.post<MessageResponse>(`${this.#apiUrl}/auth/resend-verification`, { email });
+  resendVerification(email: string, website = ''): Observable<MessageResponse> {
+    return this.#http.post<MessageResponse>(`${this.#apiUrl}/auth/resend-verification`, { email, website });
   }
 
-  forgotPassword(email: string): Observable<MessageResponse> {
-    return this.#http.post<MessageResponse>(`${this.#apiUrl}/auth/forgot-password`, { email });
+  forgotPassword(email: string, website = ''): Observable<MessageResponse> {
+    return this.#http.post<MessageResponse>(`${this.#apiUrl}/auth/forgot-password`, { email, website });
   }
 
   resetPassword(token: string, password: string): Observable<MessageResponse & { email?: string }> {

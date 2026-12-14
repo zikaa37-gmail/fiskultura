@@ -8,6 +8,7 @@ use App\Models\News;
 use App\Models\Subscription;
 use App\Services\Inbox;
 use App\Services\Notifications\NewsNotifier;
+use App\Support\Honeypot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -18,6 +19,8 @@ class SubscriptionController extends Controller
 {
     private const RESEND_AFTER_MINUTES = 5;
 
+    private const SENT = 'Proverite mejl: poslali smo link kojim potvrđujete prijavu ili menjate podešavanja.';
+
     public function __construct(private NewsNotifier $notifier) {}
 
     public function subscribe(Request $request)
@@ -26,6 +29,10 @@ class SubscriptionController extends Controller
             'email' => ['required', 'email', 'max:190'],
             ...$this->preferenceRules(),
         ]);
+
+        if (Honeypot::tripped($request)) {
+            return response()->json(['message' => self::SENT]);
+        }
 
         $subscription = Subscription::firstOrNew(['email' => Str::lower($data['email'])]);
 
@@ -37,7 +44,7 @@ class SubscriptionController extends Controller
             $this->sendMail($subscription, Subscription::CONFIRM);
         }
 
-        return response()->json(['message' => 'Proverite mejl: poslali smo link kojim potvrđujete prijavu ili menjate podešavanja.']);
+        return response()->json(['message' => self::SENT]);
     }
 
     public function confirm(Request $request)

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { Honeypot } from '../../shared/honeypot/honeypot';
 import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-login',
-  imports: [CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule],
+  imports: [Honeypot, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -36,6 +37,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
             @if (unverified()) {
               <button type="button" mat-button (click)="resend()">Pošalji ponovo link za potvrdu</button>
             }
+            <app-honeypot [control]="form.controls.website" />
             <button type="submit" mat-flat-button [disabled]="busy()">Prijavi se</button>
             <div class="auth-links">
               <a class="inline-link" routerLink="/zaboravljena-lozinka" [queryParams]="{ email: form.controls.email.value || null }">Zaboravljena lozinka</a>
@@ -58,6 +60,7 @@ export class Login {
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
+    website: [''],
   });
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -92,7 +95,7 @@ export class Login {
   }
 
   protected resend(): void {
-    this.#auth.resendVerification(this.form.controls.email.value).subscribe({
+    this.#auth.resendVerification(this.form.controls.email.value, this.form.controls.website.value).subscribe({
       next: (response) => this.#notifications.show(response.message),
       error: (error) => this.#notifications.show(apiErrorMessage(error)),
     });

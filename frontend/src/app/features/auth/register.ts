@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Honeypot } from '../../shared/honeypot/honeypot';
 import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ import { PhotoUpload } from '../../shared/photo-upload/photo-upload';
 
 @Component({
   selector: 'app-register',
-  imports: [PhotoUpload, FieldLabel, PhoneField, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
+  imports: [Honeypot, PhotoUpload, FieldLabel, PhoneField, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -84,6 +85,7 @@ import { PhotoUpload } from '../../shared/photo-upload/photo-upload';
               @if (error(); as message) {
                 <p class="form-error" role="alert">{{ message }}</p>
               }
+              <app-honeypot [control]="form.controls.website" />
               <button type="submit" mat-flat-button [disabled]="busy()">Napravi nalog</button>
               <div class="auth-links">
                 <a class="inline-link" routerLink="/prijava">Već imam nalog</a>
@@ -107,6 +109,7 @@ export class Register {
     member_status: ['' as MemberStatus | '', Validators.required],
     directory_consent: [true],
     surveys_consent: [true],
+    website: [''],
   });
   protected readonly phone = signal('');
   protected readonly photo = signal<Blob | null>(null);
@@ -135,6 +138,7 @@ export class Register {
         directory_consent: value.directory_consent,
         surveys_consent: value.surveys_consent,
         source: this.#auth.source(),
+        website: value.website,
       }, this.photo())
       .subscribe({
         next: (response) => this.sentMessage.set(response.message),

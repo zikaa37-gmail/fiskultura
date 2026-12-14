@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { Honeypot } from '../../shared/honeypot/honeypot';
 import { HttpClient } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -14,7 +15,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-contact-page',
-  imports: [CARD_IMPORTS, ReactiveFormsModule, RouterLink, SubscribeLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
+  imports: [Honeypot, CARD_IMPORTS, ReactiveFormsModule, RouterLink, SubscribeLink, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './contact-page.scss',
   template: `
@@ -58,7 +59,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
                 <textarea matInput formControlName="message" rows="7"></textarea>
                 <mat-hint>Ako pišete o propisu ili stranici, navedite koju.</mat-hint>
               </mat-form-field>
-              <input class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" formControlName="website" />
+              <app-honeypot [control]="form.controls.website" />
               @if (error()) {
                 <p class="form-error" role="alert">{{ error() }}</p>
               }

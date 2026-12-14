@@ -8,6 +8,7 @@ use App\Models\NewsSuggestion;
 use App\Services\Ai\NewsDrafter;
 use App\Services\Inbox;
 use App\Services\SuggestionNotifier;
+use App\Support\Honeypot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -15,8 +16,14 @@ use Illuminate\Support\Str;
 
 class NewsSuggestionController extends Controller
 {
+    private const SENT = 'Objava je poslata uredništvu. Urednik je pregleda i, ako je za portal, objavljuje kratku vest sa linkom na vaš izvor.';
+
     public function store(Request $request)
     {
+        if (Honeypot::tripped($request)) {
+            return response()->json(['message' => self::SENT], 201);
+        }
+
         $data = $request->validate([
             'sender_name' => ['required', 'string', 'min:2', 'max:120'],
             'sender_email' => ['required', 'email', 'max:190'],
@@ -25,13 +32,10 @@ class NewsSuggestionController extends Controller
             'title' => ['required', 'string', 'min:5', 'max:250'],
             'url' => ['nullable', 'url:http,https', 'max:500'],
             'excerpt' => ['required_without:url', 'nullable', 'string', 'max:3000'],
-            'website' => ['nullable', 'max:0'],
         ], [
             'sender_organization.required_without' => 'Izaberite organizaciju ili upišite njen naziv.',
             'excerpt.required_without' => 'Pošaljite link na objavu ili ukratko opišite o čemu je reč.',
-            'website.max' => 'Objava nije poslata.',
         ]);
-        unset($data['website']);
 
         $hash = NewsSuggestion::hashUrl($data['url'] ?? null);
         if ($hash && NewsSuggestion::where('url_hash', $hash)->exists()) {
@@ -63,6 +67,6 @@ class NewsSuggestionController extends Controller
             app(Inbox::class)->recordForEmails($recipients, 'news_suggestion', "Poslata objava: {$suggestion->title}", $suggestion->organization?->name ?? $suggestion->sender_organization, '/admin/predlozi');
         }
 
-        return response()->json(['message' => 'Objava je poslata uredništvu. Urednik je pregleda i, ako je za portal, objavljuje kratku vest sa linkom na vaš izvor.'], 201);
+        return response()->json(['message' => self::SENT], 201);
     }
 }

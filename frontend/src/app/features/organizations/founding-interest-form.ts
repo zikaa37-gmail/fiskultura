@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { Honeypot } from '../../shared/honeypot/honeypot';
 import { HttpClient } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
@@ -13,7 +14,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-founding-interest-form',
-  imports: [CARD_IMPORTS, ReactiveFormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, TOGGLE_IMPORTS],
+  imports: [Honeypot, CARD_IMPORTS, ReactiveFormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, TOGGLE_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     form {
@@ -68,6 +69,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
           @if (error(); as message) {
             <p class="form-error" role="alert">{{ message }}</p>
           }
+          <app-honeypot [control]="form.controls.website" />
           <button type="submit" mat-flat-button [disabled]="busy()">Prijavi interesovanje</button>
         </form>
       }
@@ -89,6 +91,7 @@ export class FoundingInterestForm {
     email: ['', [Validators.required, Validators.email]],
     school: [''],
     consent: [false, Validators.requiredTrue],
+    website: [''],
   });
 
   constructor() {
