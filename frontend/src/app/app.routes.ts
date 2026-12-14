@@ -538,7 +538,7 @@ const allRoutes: Routes = [
       { path: 'clanstvo', title: 'Admin: članstvo — Fiskultura', canActivate: [adminGuard], loadComponent: () => import('./features/admin/admin-members').then((m) => m.AdminMembers) },
       { path: 'posta', title: 'Admin: pošta — Fiskultura', canActivate: [adminGuard], loadComponent: () => import('./features/admin/mailbox/admin-mailbox').then((m) => m.AdminMailbox) },
       { path: 'moderatori', title: 'Admin: moderatori — Fiskultura', canActivate: [adminGuard], loadComponent: () => import('./features/admin/admin-moderators').then((m) => m.AdminModerators) },
-      { path: 'korisnici', title: 'Admin: korisnici — Fiskultura', canActivate: [adminGuard], loadComponent: () => import('./features/admin/admin-users').then((m) => m.AdminUsers) },
+      { path: 'korisnici', title: 'Admin: korisnici — Fiskultura', canActivate: [editorGuard], loadComponent: () => import('./features/admin/admin-users').then((m) => m.AdminUsers) },
     ],
   },
   {

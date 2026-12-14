@@ -7,6 +7,7 @@
     python deploy/deploy.py --seed          # i db:seed (u produkciji samo osnovni podaci, bez probnih naloga)
     python deploy/deploy.py --check-links   # i provera linkova udruženja (organizations:check-links, 1–3 min)
     python deploy/deploy.py --institutions  # i uvoz ustanova (institutions.json + škole iz otvorenih podataka MPN), korak po korak
+    python deploy/deploy.py --portal-institutions  # i uvoz samo ustanova iz institutions.json (fakulteti, akademije), bez MPN-a
     python deploy/deploy.py --school-emails # i mejlovi iz podataka MPN samo za škole koje ih još nemaju
     python deploy/deploy.py --import-only --school-emails  # samo uvoz, bez slanja koda
     python deploy/deploy.py --users         # i nalozi iz DEPLOY_USERS (email:uloga:Ime, zarezom) sa DEPLOY_USERS_PASSWORD
@@ -155,7 +156,7 @@ def remove_unpacker(env: dict, remote: str) -> None:
 
 
 def import_steps(args: set) -> list[str]:
-    steps = ['portal', 'mpn:srednja', 'mpn:osnovna'] if '--institutions' in args else []
+    steps = ['portal', 'mpn:srednja', 'mpn:osnovna'] if '--institutions' in args else ['portal'] if '--portal-institutions' in args else []
     if '--school-emails' in args:
         steps += ['emails:srednja', 'emails:osnovna']
     return steps

@@ -10,8 +10,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Services\UserPhoto;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'phone', 'role', 'member_status', 'school', 'schools', 'municipality', 'district', 'byline', 'bio', 'script', 'source', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -30,7 +33,7 @@ class User extends Authenticatable
 
     public const ROLES = [self::USER, self::AUTHOR, self::EDITOR, self::ADMIN];
 
-    public const MEMBER_STATUSES = ['nastavnik-os', 'nastavnik-ss', 'pripravnik', 'student', 'penzija', 'drugo'];
+    public const MEMBER_STATUSES = ['nastavnik-os', 'nastavnik-ss', 'pripravnik', 'student', 'vojska-policija', 'prosvetna-uprava', 'penzija', 'drugo'];
 
     public const LATIN = 'lat';
 
@@ -42,6 +45,12 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
+        static::deleted(function (User $user) {
+            if ($user->photo) {
+                Storage::disk('local')->delete(UserPhoto::path($user->photo));
+            }
+        });
+
         static::saving(function (User $user) {
             if ($user->isDirty('schools')) {
                 $user->schools = self::cleanSchools($user->schools);
@@ -81,6 +90,11 @@ class User extends Authenticatable
             'password' => 'hashed',
             'schools' => 'array',
         ];
+    }
+
+    public function personalLetter(): HasOne
+    {
+        return $this->hasOne(PersonalLetter::class);
     }
 
     public function refreshTokens(): HasMany

@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use App\Services\UserPhoto;
 
 class AuthController extends Controller
 {
@@ -47,15 +48,20 @@ class AuthController extends Controller
             'source' => ['nullable', 'string'],
             'directory_consent' => ['sometimes', 'boolean'],
             'surveys_consent' => ['sometimes', 'boolean'],
+            'photo' => ['nullable', ...UserPhoto::RULES],
         ]);
 
         $source = isset($data['source']) && preg_match(User::SOURCE_PATTERN, $data['source']) ? $data['source'] : null;
 
-        $user = User::create([...Arr::except($data, ['directory_consent', 'surveys_consent']), 'email' => Str::lower($data['email']), 'role' => User::USER, 'source' => $source]);
-        $user->forceFill([
-            'directory_consent_at' => ($data['directory_consent'] ?? true) ? now() : null,
-            'surveys_consent_at' => ($data['surveys_consent'] ?? true) ? now() : null,
-        ])->save();
+        $user = DB::transaction(function () use ($data, $source, $request) {
+            $user = User::create([...Arr::except($data, ['directory_consent', 'surveys_consent', 'photo']), 'email' => Str::lower($data['email']), 'role' => User::USER, 'source' => $source]);
+            $user->forceFill([
+                'directory_consent_at' => ($data['directory_consent'] ?? true) ? now() : null,
+                'surveys_consent_at' => ($data['surveys_consent'] ?? true) ? now() : null,
+            ])->save();
+
+            return $request->hasFile('photo') ? app(UserPhoto::class)->store($user, $request->file('photo')) : $user;
+        });
 
         $this->sendVerification($user);
 
@@ -363,6 +369,18 @@ class AuthController extends Controller
         ];
     }
 
+    public function uploadPhoto(Request $request, UserPhoto $photos)
+    {
+        $request->validate(['photo' => ['required', ...UserPhoto::RULES]]);
+
+        return response()->json($this->presentUser($photos->store($request->user(), $request->file('photo'))));
+    }
+
+    public function deletePhoto(Request $request, UserPhoto $photos)
+    {
+        return response()->json($this->presentUser($photos->remove($request->user())));
+    }
+
     private function presentUser(User $user): array
     {
         return [
@@ -378,6 +396,7 @@ class AuthController extends Controller
             'district' => $user->district,
             'byline' => $user->byline,
             'bio' => $user->bio,
+            'photo_url' => UserPhoto::url($user->photo),
             'script' => $user->script ?? User::LATIN,
             'directory_consent' => $user->directory_consent_at !== null,
             'surveys_consent' => $user->surveys_consent_at !== null,

@@ -149,11 +149,10 @@ export class AdminShell {
     {
       title: 'Korisnici',
       section: 'manage',
-      adminOnly: true,
       links: [
-        { route: 'korisnici', label: 'Korisnici', icon: 'user' },
-        { route: 'moderatori', label: 'Moderatori', icon: 'people' },
-        { route: 'clanstvo', label: 'Članstvo', icon: 'people' },
+        { route: 'korisnici', label: 'Korisnici', icon: 'user', editorOnly: true },
+        { route: 'moderatori', label: 'Moderatori', icon: 'people', adminOnly: true },
+        { route: 'clanstvo', label: 'Članstvo', icon: 'people', adminOnly: true },
       ],
     },
     {

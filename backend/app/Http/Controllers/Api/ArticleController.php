@@ -9,6 +9,7 @@ use App\Models\Topic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Services\UserPhoto;
 
 class ArticleController extends Controller
 {
@@ -95,6 +96,7 @@ class ArticleController extends Controller
             'author' => [
                 'name' => $author?->name,
                 'byline' => $author?->byline,
+                'photo_url' => UserPhoto::url($author?->photo),
                 ...($withBody ? ['bio' => $author?->bio] : []),
             ],
         ];

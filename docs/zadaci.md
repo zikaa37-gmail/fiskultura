@@ -955,3 +955,24 @@ Prvo SSPFVS, pa članice.
 ### #36 Prilozi nastavnika (vesti, tekstovi, igre) na odobrenje (faza-6)
 
 ### #37 Vežbaj kod kuće i izazov odeljenja (faza-6)
+
+### #63 Lično pismo kolegama (faza-6)
+
+Admin (Igor) lično piše kolegi koji se registrovao: kako je našao portal, da li želi da se uključi (tekst o svom
+radu, povremeno pisanje, podaci za svoj kraj) i kako mu se čini portal, uz podsetnik na fotografiju i telefon (samo
+ako fale) i Instagram i Facebook. Pismo nije feed ni grupno slanje: ide jednom kolegi, jednom, i pre slanja se menja.
+
+- Meni reda u `/admin/korisnici`: „Pošalji lično pismo”, posle slanja „Poslato lično pismo” (onemogućeno) i u redu
+  „pismo poslato <datum>”. Samo admin, ne sebi ni blokiranom.
+- Modal (`PersonalLetterDialog`): predlog naslova i teksta (`GET api/admin/users/{user}/letter`), sve se menja pre
+  slanja; „Otkaži” posle izmene traži potvrdu. Slanje `POST api/admin/users/{user}/letter` (`subject`, `body`).
+- Mejl (`PersonalLetterMail`): HTML + tekstualni deo, „Zdravo kolega,”, ličan ton, bez rodnih oblika („uradio/la”).
+  U tekstu za izmenu `{profil}` postaje link „Otvori svoj profil na fiskultura.rs”, a `{mreže}` ikonice Instagrama i
+  Facebooka (PNG ugrađen u mejl iz `backend/resources/mail/`, jer klijenti ne prikazuju SVG ni slike sa nepoznatog
+  domena); font Inter sa `/fonts/inter/` (Gmail ga ignoriše i prikazuje sistemski). Pošiljalac „<ime> (fiskultura.rs)” sa
+  SMTP adrese, `Reply-To` je mejl admina koji šalje (`igor.zivanovic@fiskultura.rs`), pa odgovori stižu lično.
+- Evidencija: `personal_letters` (`user_id` unique, `sent_by`, `subject`, `body`, `sent_at`) čuva tačno poslat tekst;
+  drugo pismo istom nalogu backend odbija. Upis u notifikacije (`Inbox::record`).
+
+- [x] predlog pisma, izmena u modalu, slanje jednom, evidencija, oznaka u listi
+- [ ] kasnije, po potrebi: beleška o odgovoru („odgovorio”, kratak sažetak) uz pismo u adminu

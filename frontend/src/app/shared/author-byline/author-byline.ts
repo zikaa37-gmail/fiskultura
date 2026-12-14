@@ -1,13 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ArticleAuthor } from '../../features/articles/article.model';
+import { UserAvatar } from '../user-avatar/user-avatar';
 
 @Component({
   selector: 'app-author-byline',
+  imports: [UserAvatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './author-byline.scss',
   host: { class: 'author-byline', '[class.author-byline-large]': 'large()' },
   template: `
-    <span class="author-avatar" aria-hidden="true">{{ initials() }}</span>
+    <app-user-avatar class="author-avatar" [name]="author().name" [photoUrl]="author().photo_url" [size]="large() ? 48 : 36" />
     <span class="author-text">
       <strong>{{ author().name }}</strong>
       @if (author().byline) {
@@ -24,12 +26,4 @@ export class AuthorByline {
   readonly date = input('');
   readonly large = input(false);
 
-  protected readonly initials = computed(() =>
-    (this.author().name ?? '')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join(''),
-  );
 }

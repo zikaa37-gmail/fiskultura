@@ -24,15 +24,17 @@ import { AdminUser, Page } from './admin.model';
 import { openRoleDialog } from './role-dialog';
 import { Icon } from '../../shared/icon/icon';
 import { UserFormDialog } from './user-form-dialog';
+import { PersonalLetterDialog } from './personal-letter-dialog';
+import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 import { Pagination } from '../../shared/pagination/pagination';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 import { LIST_IMPORTS } from '../../../theme/ui/list';
 
-type UserAction = 'invite' | 'edit' | 'role' | 'block' | 'unblock' | 'remove';
+type UserAction = 'invite' | 'edit' | 'letter' | 'role' | 'block' | 'unblock' | 'remove';
 
 @Component({
   selector: 'app-admin-users',
-  imports: [LIST_IMPORTS, CHIP_IMPORTS, Pagination, FormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, OptionsMenu, Icon, FilterPanel, ListHeader],
+  imports: [LIST_IMPORTS, CHIP_IMPORTS, Pagination, FormsModule, BUTTON_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatProgressBarModule, MatSelectModule, OptionsMenu, Icon, FilterPanel, ListHeader, UserAvatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './admin-users.scss',
   template: `
@@ -62,10 +64,12 @@ type UserAction = 'invite' | 'edit' | 'role' | 'block' | 'unblock' | 'remove';
       </form>
     </app-filter-panel>
     <app-list-header [count]="meta()?.total ?? null" [page]="page()" [lastPage]="meta()?.last_page ?? null">
-      @if (invitable().length) {
+      @if (auth.isAdmin() && invitable().length) {
         <button type="button" mat-flat-button theme="tertiary" [disabled]="sending()" [attr.aria-label]="'Pošalji poziv svima koji čekaju aktivaciju (' + invitable().length + ')'" (click)="inviteAll()">Pozovi sve ({{ invitable().length }})</button>
       }
-      <button type="button" mat-flat-button (click)="openForm(null)">Dodaj korisnika</button>
+      @if (auth.isAdmin()) {
+        <button type="button" mat-flat-button (click)="openForm(null)">Dodaj korisnika</button>
+      }
     </app-list-header>
     @if (resource.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
@@ -84,8 +88,11 @@ type UserAction = 'invite' | 'edit' | 'role' | 'block' | 'unblock' | 'remove';
               @if (user.invited_at && !user.verified) {
                 <span>poziv poslat {{ date(user.invited_at) }} ·</span>
               }
+              @if (user.letter_sent_at) {
+                <span>pismo poslato {{ date(user.letter_sent_at) }} ·</span>
+              }
               <span>od {{ date(user.created_at) }}</span>
-              @if (isSelf) {
+              @if (isSelf || !auth.isAdmin()) {
                 <mat-chip>{{ roleLabels[user.role] }}</mat-chip>
               } @else {
                 <button type="button" class="role-chip" [attr.aria-label]="'Uloga: ' + roleLabels[user.role] + ' (promeni)'" (click)="openRole(user)">
@@ -97,7 +104,10 @@ type UserAction = 'invite' | 'edit' | 'role' | 'block' | 'unblock' | 'remove';
                 <span>· {{ user.municipality }}{{ user.municipality && user.district ? ', ' : '' }}{{ user.district }}</span>
               }
             </span>
-            <strong>{{ user.name }}</strong>
+            <span class="user-name">
+              <app-user-avatar [name]="user.name" [photoUrl]="user.photo_url" [size]="32" />
+              <strong>{{ user.name }}</strong>
+            </span>
             @if (user.author_request; as request) {
               @if (user.role === 'user') {
                 <span class="small"><mat-chip tone="warn">Želi da piše</mat-chip> {{ request.byline }} · prijava {{ date(request.requested_at) }}</span>
@@ -106,7 +116,7 @@ type UserAction = 'invite' | 'edit' | 'role' | 'block' | 'unblock' | 'remove';
             }
             <span class="muted small"><a [href]="'mailto:' + user.email">{{ user.email }}</a>@if (user.phone; as phone) { · <a class="nowrap" [href]="phoneHref(phone)">{{ phone }}</a> }@if (user.school) { · {{ user.school }} }</span>
           </div>
-          @if (!isSelf) {
+          @if (!isSelf && auth.isAdmin()) {
             <app-options-menu [options]="menuFor(user)" [label]="'Opcije za: ' + user.name" (selected)="onAction(user, $event)" />
           }
         </mat-list-item>
@@ -178,7 +188,9 @@ export class AdminUsers {
     if (!user.verified && !user.blocked) {
       options.push({ value: 'invite', label: user.invited_at ? 'Pošalji poziv ponovo' : 'Pošalji poziv', icon: 'mail', disabled: this.sending() });
     }
-    options.push({ value: 'edit', label: 'Izmeni', icon: 'edit' }, { value: 'role', label: 'Promeni ulogu', icon: 'people' });
+    options.push({ value: 'edit', label: 'Izmeni', icon: 'edit' }, user.letter_sent_at
+        ? { value: 'letter', label: 'Poslato lično pismo', icon: 'mail', disabled: true }
+        : { value: 'letter', label: 'Pošalji lično pismo', icon: 'mail', disabled: user.blocked }, { value: 'role', label: 'Promeni ulogu', icon: 'people' });
     options.push(
       user.blocked
         ? { value: 'unblock', label: 'Odblokiraj', icon: 'check', dividerBefore: true }
@@ -196,6 +208,9 @@ export class AdminUsers {
       case 'edit':
         this.openForm(user);
         break;
+      case 'letter':
+        this.#openLetter(user);
+        break;
       case 'role':
         this.openRole(user);
         break;
@@ -207,6 +222,18 @@ export class AdminUsers {
         this.#remove(user);
         break;
     }
+  }
+
+  #openLetter(user: AdminUser): void {
+    this.#dialog
+      .open<PersonalLetterDialog, AdminUser, AdminUser | null>(PersonalLetterDialog, { data: user, width: '720px', maxWidth: 'calc(100vw - 32px)', panelClass: 'app-dialog-panel', disableClose: true })
+      .afterClosed()
+      .subscribe((sent) => {
+        if (sent) {
+          this.#notifications.show(`Pismo je poslato: ${user.name}.`);
+          this.resource.reload();
+        }
+      });
   }
 
   protected inviteAll(): void {
@@ -236,10 +263,10 @@ export class AdminUsers {
       .open<UserFormDialog, AdminUser | null, AdminUser>(UserFormDialog, { data: user, width: '520px', maxWidth: 'calc(100vw - 32px)', panelClass: 'app-dialog-panel' })
       .afterClosed()
       .subscribe((saved) => {
+        this.resource.reload();
         if (!saved) {
           return;
         }
-        this.resource.reload();
         if (user) {
           this.#notifications.show(saved.role !== user.role ? `${saved.name} je sada: ${this.roleLabels[saved.role]}.` : 'Izmene su sačuvane.');
           return;

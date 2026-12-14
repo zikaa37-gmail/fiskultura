@@ -121,6 +121,13 @@ class InstitutionTest extends TestCase
         $this->getJson('/api/institutions/search?q=a')->assertOk()->assertJsonCount(0);
     }
 
+    public function test_search_understands_school_type_words(): void
+    {
+        $this->getJson('/api/institutions/search?q='.urlencode('vuk karadžić osnovna škola'))->assertOk()->assertJsonPath('0.label', 'OŠ „Vuk Karadžić”, Čačak');
+        $this->getJson('/api/institutions/search?q='.urlencode('vuk karadžić srednja'))->assertOk()->assertJsonCount(0);
+        $this->getJson('/api/institutions/search?q='.urlencode('škola'))->assertOk()->assertJsonCount(0);
+    }
+
     public function test_every_member_gets_full_list_of_one_type(): void
     {
         $member = User::where('email', 'korisnik@fiskultura.test')->firstOrFail();

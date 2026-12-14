@@ -14,10 +14,11 @@ import { formatPhone, isPhoneFilled } from '../../core/phone';
 import { PhoneField } from '../../shared/phone-field/phone-field';
 import { CARD_IMPORTS } from '../../../theme/ui/card';
 import { FieldLabel } from '../../shared/field-label/field-label';
+import { PhotoUpload } from '../../shared/photo-upload/photo-upload';
 
 @Component({
   selector: 'app-register',
-  imports: [FieldLabel, PhoneField, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
+  imports: [PhotoUpload, FieldLabel, PhoneField, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="section">
@@ -53,6 +54,7 @@ import { FieldLabel } from '../../shared/field-label/field-label';
                 </mat-form-field>
               </div>
               <app-phone-field [(value)]="phone" [(touched)]="phoneTouched" />
+              <app-photo-upload [name]="form.controls.name.value" (picked)="photo.set($event)" />
               <div class="labeled-field">
                 <app-field-label for="reg-lozinka" text="Lozinka" info="Najmanje 8 znakova" />
                 <mat-form-field appearance="outline">
@@ -107,6 +109,7 @@ export class Register {
     surveys_consent: [true],
   });
   protected readonly phone = signal('');
+  protected readonly photo = signal<Blob | null>(null);
   protected readonly phoneTouched = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -132,7 +135,7 @@ export class Register {
         directory_consent: value.directory_consent,
         surveys_consent: value.surveys_consent,
         source: this.#auth.source(),
-      })
+      }, this.photo())
       .subscribe({
         next: (response) => this.sentMessage.set(response.message),
         error: (error) => {

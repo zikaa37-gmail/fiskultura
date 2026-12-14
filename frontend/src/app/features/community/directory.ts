@@ -26,10 +26,12 @@ import { DirectoryTabs } from './directory-tabs';
 import { MemberPlacesStore } from './member-places.store';
 import { CHIP_IMPORTS } from '../../../theme/ui/chip';
 import { CARD_IMPORTS } from '../../../theme/ui/card';
+import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 
 interface Member {
   id: number;
   name: string;
+  photo_url?: string | null;
   member_status: MemberStatus | null;
   school: string | null;
   schools: UserSchool[];
@@ -39,7 +41,7 @@ interface Member {
 
 @Component({
   selector: 'app-directory',
-  imports: [CARD_IMPORTS, CHIP_IMPORTS, 
+  imports: [UserAvatar, CARD_IMPORTS, CHIP_IMPORTS, 
     Pagination,
     RouterLink,
     BUTTON_IMPORTS,
@@ -94,7 +96,10 @@ interface Member {
           <div class="directory-grid">
             @for (member of items(); track member.id) {
               <mat-card class="directory-card" size="sm">
-                  <strong>{{ member.name }}</strong>
+                  <span class="member-name">
+                    <app-user-avatar [name]="member.name" [photoUrl]="member.photo_url" [size]="40" />
+                    <strong>{{ member.name }}</strong>
+                  </span>
                   @if (member.member_status) {
                     <mat-chip tone="muted">{{ statusLabels[member.member_status] }}</mat-chip>
                   }

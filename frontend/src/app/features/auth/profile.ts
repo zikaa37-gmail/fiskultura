@@ -12,6 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth/auth.service';
 import { FieldLabel } from '../../shared/field-label/field-label';
+import { PhotoUpload } from '../../shared/photo-upload/photo-upload';
 import { PhoneField } from '../../shared/phone-field/phone-field';
 import { formatPhone, isPhoneFilled } from '../../core/phone';
 import {
@@ -39,7 +40,7 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
 
 @Component({
   selector: 'app-profile',
-  imports: [FieldLabel, PhoneField, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
+  imports: [PhotoUpload, FieldLabel, PhoneField, CARD_IMPORTS, PasswordToggle, ReactiveFormsModule, RouterLink, BUTTON_IMPORTS, MatButtonToggleModule, TOGGLE_IMPORTS, FORM_FIELD_IMPORTS, MatInputModule, MatSelectModule, Icon, SchoolsField, SchoolEmailRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './profile.scss',
   template: `
@@ -113,6 +114,9 @@ import { CARD_IMPORTS } from '../../../theme/ui/card';
             <mat-card class="auth-card" size="lg">
               <form class="auth-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
                 <h2>Podaci</h2>
+                @if (auth.currentUser(); as me) {
+                  <app-photo-upload class="mb-2" [name]="me.name" [photoUrl]="me.photo_url" [url]="photoUrl" (changed)="auth.storeUser($any($event))" />
+                }
                 <div class="labeled-field">
                   <app-field-label for="profile-ime-i-prezime" text="Ime i prezime" />
                   <mat-form-field appearance="outline">
@@ -379,6 +383,7 @@ export class Profile {
       : `Nedeljni pregled: ${scope}.`;
   });
 
+  protected readonly photoUrl = `${API_URL}/auth/me/photo`;
   protected readonly phone = signal('');
   protected readonly phoneTouched = signal(false);
   protected readonly profileForm = this.#formBuilder.group({
